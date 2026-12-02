@@ -177,24 +177,11 @@
 .demo-role-box {
   background: var(--white);
   border-radius: var(--radius-md);
-  padding: 16px 18px;
-  margin-bottom: 14px;
+  padding: 14px 18px;
+  margin-bottom: 12px;
   border: 1.5px solid var(--grey-border);
-  cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   overflow: hidden;
-}
-
-.demo-role-box:hover {
-  border-color: var(--orange-primary);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(255, 107, 0, 0.12);
-}
-
-.demo-role-box:focus {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.25);
 }
 
 .demo-role-box::after {
@@ -214,6 +201,21 @@
 
 .demo-role-staff::after {
   background: #4338CA;
+}
+
+.demo-role-user::after {
+  background: #FF6B00;
+}
+
+/* the User badge (Administrator and Staff use global.css's badge colours) */
+.badge-user {
+  background: #FFF1E6;
+  color: #B54A00;
+}
+
+/* the Sign in as switch sits above the email field */
+#login-form .lm-role {
+  margin-bottom: 20px;
 }
 
 .demo-role-header {
@@ -311,4 +313,8 @@
   .login-header h1 {
     font-size: 1.5rem;
   }
+}
+
+.login-info-card .badge {
+  gap: 6px;
 }

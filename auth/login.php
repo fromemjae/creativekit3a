@@ -29,6 +29,11 @@ if (!csrf_valid()) {
 // Retrieve and sanitize inputs ($_POST)
 $email    = trim($_POST['email'] ?? '');
 $password = $_POST['password'] ?? '';
+// "Sign in as" (includes/login-role.php): customer = User, staff = Admin (admins and staff). Kept for the form's next showing.
+$login_as = ($_POST['login_as'] ?? '') === 'staff' ? 'staff' : (($_POST['login_as'] ?? '') === 'customer' ? 'customer' : null);
+if ($login_as !== null) {
+    $_SESSION['login_as'] = $login_as;
+}
 
 // Server-side validation
 $errors = [];
@@ -75,6 +80,18 @@ if (!$user || !password_verify($password, $user['password_hash'])) {
     $_SESSION['login_email']  = $email;
     header('Location: ' . $fail_url);
     exit;
+} elseif ($login_as === 'staff' && !in_array($user['role'], ['admin', 'staff'], true)) {
+    // signed in through Admin with a customer account (the password was right, so naming the account type is safe)
+    $_SESSION['login_errors'] = ['This is a user account. Choose "User" above to sign in.'];
+    $_SESSION['login_email']  = $email;
+    header('Location: ' . $fail_url);
+    exit;
+} elseif ($login_as === 'customer' && in_array($user['role'], ['admin', 'staff'], true)) {
+    // signed in through User with an admin or staff account
+    $_SESSION['login_errors'] = ['This is an admin account. Choose "Admin" above to sign in.'];
+    $_SESSION['login_email']  = $email;
+    header('Location: ' . $fail_url);
+    exit;
 } elseif (!$user['is_active']) {
     // Account deactivated
     $_SESSION['login_errors'] = ['This account has been deactivated. Please contact an administrator.'];
@@ -90,6 +107,7 @@ if (!$user || !password_verify($password, $user['password_hash'])) {
 } else {
     // Successful login — set session variables (new session id prevents fixation)
     session_regenerate_id(true);
+    unset($_SESSION['login_as']);
     $_SESSION['user_id']    = (int)$user['id'];
     $_SESSION['user_role']  = $user['role'];
     $_SESSION['user_name']  = $user['first_name'] . ' ' . $user['last_name'];

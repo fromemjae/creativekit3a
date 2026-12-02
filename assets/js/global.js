@@ -389,3 +389,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 });
+
+// ============================================================
+// "Sign in as: User | Admin" (includes/login-role.php): the chosen option shows its own hint, button
+// label and links ([data-role-only="customer" | "staff"]) within the same form; Register is for users only.
+// ============================================================
+document.addEventListener('change', (e) => {
+  const radio = e.target;
+  if (!radio.matches('[data-login-role] input[name="login_as"]')) return;
+  const form = radio.closest('form') || document;
+  form.querySelectorAll('[data-role-only]').forEach((el) => { el.hidden = el.dataset.roleOnly !== radio.value; });
+  form.querySelector('.lm-msg--error')?.setAttribute('hidden', '');   // an old error was about the other choice
+});

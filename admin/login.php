@@ -21,7 +21,9 @@ $extra_js   = ['/assets/js/login.js'];
 // Retrieve and clear flash errors from session
 $login_errors = $_SESSION['login_errors'] ?? [];
 $login_email  = $_SESSION['login_email'] ?? '';
-unset($_SESSION['login_errors'], $_SESSION['login_email']);
+$login_as     = $_SESSION['login_as'] ?? 'staff';   // this page starts on Admin; a failed attempt keeps the choice
+unset($_SESSION['login_errors'], $_SESSION['login_email'], $_SESSION['login_as']);
+require_once __DIR__ . '/../includes/login-role.php';
 
 $flash = get_flash();
 
@@ -80,16 +82,17 @@ include __DIR__ . '/../includes/navbar.php';
         <!-- Login Form -->
         <form action="<?= BASE_URL ?>/auth/login.php" method="POST" id="login-form" novalidate>
           <?= csrf_field() ?>
+          <?php ck_login_role($login_as); ?>
           <div class="form-group">
             <label for="email">
-              <i class="fas fa-envelope"></i> Work Email Address
+              <i class="fas fa-envelope"></i> Email Address
             </label>
             <input 
               type="email" 
               name="email" 
               id="email" 
               class="form-control" 
-              placeholder="e.g. admin@creativekit3a.com"
+              placeholder="name@company.com"
               value="<?= htmlspecialchars($login_email) ?>" 
               required 
               autocomplete="email"
@@ -120,7 +123,7 @@ include __DIR__ . '/../includes/navbar.php';
           </div>
 
           <button type="submit" class="btn btn-primary btn-block btn-lg" id="btn-submit-login">
-            <i class="fas fa-sign-in-alt"></i> Sign In to Portal
+            <i class="fas fa-sign-in-alt"></i> <span data-role-only="staff"<?= $login_as === 'staff' ? '' : ' hidden' ?>>Sign In to Portal</span><span data-role-only="customer"<?= $login_as === 'staff' ? ' hidden' : '' ?>>Sign In</span>
           </button>
         </form>
 
@@ -129,36 +132,37 @@ include __DIR__ . '/../includes/navbar.php';
         </div>
       </div>
 
-      <!-- Right Column: Demo Accounts & Role Preview Guide -->
+      <!-- Right Column: what each kind of account can do (no sign-in details are shown) -->
       <div class="login-info-card">
-        <h3><i class="fas fa-key" style="color:var(--orange-primary);"></i> Quick Demo Credentials</h3>
+        <h3><i class="fas fa-users-cog" style="color:var(--orange-primary);"></i> Who signs in here</h3>
         <p style="font-size:0.875rem; color:var(--grey-dark); margin-bottom:18px;">
-          For evaluation and project defense, you can click either role below to automatically fill in the credentials:
+          Choose <strong>Admin</strong> for a CreativeKit3A admin or staff account, or <strong>User</strong> for a customer account.
         </p>
 
-        <!-- Role 1: Administrator Card -->
-        <div class="demo-role-box demo-role-admin" id="autofill-admin" role="button" tabindex="0" data-tooltip="Click to autofill Admin credentials">
+        <div class="demo-role-box demo-role-admin">
           <div class="demo-role-header">
             <span class="badge badge-admin"><i class="fas fa-user-shield"></i> Administrator</span>
-            <span class="demo-click-hint">1-Click Fill <i class="fas fa-arrow-right"></i></span>
           </div>
           <div class="demo-role-body">
-            <p><strong>Email:</strong> <code>admin@creativekit3a.com</code></p>
-            <p><strong>Password:</strong> <code>admin123</code></p>
             <p class="demo-perm-text"><i class="fas fa-check-circle"></i> Full CRUD, Delete Products, Assign Quotes, User Audit</p>
           </div>
         </div>
 
-        <!-- Role 2: Staff Member Card -->
-        <div class="demo-role-box demo-role-staff" id="autofill-staff" role="button" tabindex="0" data-tooltip="Click to autofill Staff credentials">
+        <div class="demo-role-box demo-role-staff">
           <div class="demo-role-header">
             <span class="badge badge-staff"><i class="fas fa-user-tie"></i> Staff Member</span>
-            <span class="demo-click-hint">1-Click Fill <i class="fas fa-arrow-right"></i></span>
           </div>
           <div class="demo-role-body">
-            <p><strong>Email:</strong> <code>maria@creativekit3a.com</code></p>
-            <p><strong>Password:</strong> <code>staff123</code></p>
             <p class="demo-perm-text"><i class="fas fa-check-circle"></i> Product Catalog, Edit Products, Update Quote Workflow</p>
+          </div>
+        </div>
+
+        <div class="demo-role-box demo-role-user">
+          <div class="demo-role-header">
+            <span class="badge badge-user"><i class="fas fa-user"></i> User</span>
+          </div>
+          <div class="demo-role-body">
+            <p class="demo-perm-text"><i class="fas fa-check-circle"></i> Request Quotes, Keep a Quote List, Saved Details</p>
           </div>
         </div>
 

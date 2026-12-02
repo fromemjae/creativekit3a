@@ -1247,3 +1247,22 @@ button.ck-card__link { background: none; border: 0; padding: 0; text-align: left
 .qm-file[hidden] { display: none; }
 .qm-file i { color: #c25000; }
 .qm-file__remove { margin-left: auto; min-height: 44px; padding: 0 4px; border: 0; background: none; color: #a33a00; font: 500 14px/1 var(--font-text); text-decoration: underline; cursor: pointer; }
+
+/* "Sign in as: User | Admin" (includes/login-role.php) on the Sign In window and admin/login.php:
+   a two-option switch; the chosen side is white (User) or ink (Admin), its icon orange */
+.lm-role { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 8px; }
+.lm-role__legend { padding: 0; margin: 0 0 8px; font: 500 14px/1.4 var(--font-text); color: var(--p-ink); }
+.lm-role__opts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--p-surface); border: 1px solid color-mix(in oklab, var(--p-ink) 10%, transparent); }
+.lm-role__opt { position: relative; display: block; cursor: pointer; }
+.lm-role__opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.lm-role__opt span { display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; border-radius: 9px;
+  font: 600 15px/1 var(--font-text); color: var(--p-muted); transition: background-color .2s ease, color .2s ease, box-shadow .2s ease; }
+.lm-role__opt span i { font-size: 14px; }
+.lm-role__opt:hover span { color: var(--p-ink); }
+.lm-role__opt input:checked + span { background: #fff; color: var(--p-ink); box-shadow: 0 1px 3px rgb(17 17 17 / .14); }
+.lm-role__opt input[value="staff"]:checked + span { background: var(--p-ink); color: #fff; }
+.lm-role__opt input:checked + span i { color: #FF6B00; }
+.lm-role__opt input:focus-visible + span { outline: 2px solid #FF6B00; outline-offset: 2px; }
+.lm-role__opt:active span { transform: scale(.98); }
+.lm-role__hint { margin: 0; font-size: 13px; line-height: 1.45; color: var(--p-muted); }
+[data-role-only][hidden] { display: none !important; }

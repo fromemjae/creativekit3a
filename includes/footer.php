@@ -16,7 +16,9 @@ $login_errors    = $_SESSION['login_errors']    ?? [];
 $login_email     = $_SESSION['login_email']     ?? '';
 $register_errors = $_SESSION['register_errors'] ?? [];
 $register_old    = $_SESSION['register_old']    ?? [];
-unset($_SESSION['login_errors'], $_SESSION['login_email'], $_SESSION['register_errors'], $_SESSION['register_old']);
+$login_as        = $_SESSION['login_as']        ?? 'customer';   // the Sign in as choice (User / Admin) to restore
+unset($_SESSION['login_errors'], $_SESSION['login_email'], $_SESSION['register_errors'], $_SESSION['register_old'], $_SESSION['login_as']);
+require_once __DIR__ . '/login-role.php';
 
 // Storefront pages don't render flash alerts themselves → show them as a toast
 $footer_flash = function_exists('get_flash') ? get_flash() : null;
@@ -101,6 +103,8 @@ $footer_flash = function_exists('get_flash') ? get_flash() : null;
       <input type="hidden" name="from_modal" value="1">
       <input type="hidden" name="return_to" value="<?= htmlspecialchars($return_to) ?>">
 
+      <?php ck_login_role($login_as); ?>
+
       <div class="lm-field">
         <label for="lm-login-email"><i class="fas fa-envelope"></i> Email Address</label>
         <input type="email" id="lm-login-email" name="email" placeholder="you@email.com"
@@ -127,10 +131,10 @@ $footer_flash = function_exists('get_flash') ? get_flash() : null;
       <div class="lm-msg lm-msg--error" id="lm-login-error" <?= $login_errors ? '' : 'hidden' ?>><?= htmlspecialchars(implode(' ', $login_errors)) ?></div>
 
       <button type="submit" class="btn btn-primary lm-submit" id="lm-login-btn">
-        <i class="fas fa-sign-in-alt"></i> Sign In
+        <i class="fas fa-sign-in-alt"></i> <span data-role-only="customer"<?= $login_as === 'staff' ? ' hidden' : '' ?>>Sign In</span><span data-role-only="staff"<?= $login_as === 'staff' ? '' : ' hidden' ?>>Sign In to the Portal</span>
       </button>
 
-      <p class="lm-switch">
+      <p class="lm-switch" data-role-only="customer"<?= $login_as === 'staff' ? ' hidden' : '' ?>>
         Don't have an account?
         <a href="#register-modal" onclick="openModal('register-modal'); return false;">Register here</a>
       </p>

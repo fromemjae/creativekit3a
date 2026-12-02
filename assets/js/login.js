@@ -4,7 +4,7 @@
  * Paired with: /admin/login.php
  * Demonstrates:
  *   - 'submit' event for client-side form validation
- *   - 'click' events for password toggle & demo autofills
+ *   - 'click' event for the password toggle
  *   - 'input' events for real-time error clearing
  * ============================================================
  */
@@ -26,9 +26,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const togglePwIcon   = document.getElementById('toggle-pw-icon');
   const togglePwText   = document.getElementById('toggle-pw-text');
 
-  const autofillAdmin  = document.getElementById('autofill-admin');
-  const autofillStaff  = document.getElementById('autofill-staff');
-
   // ============================================================
   // 1. Password Visibility Toggle (click event)
   // ============================================================
@@ -47,57 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ============================================================
-  // 2. Demo Credentials 1-Click Autofill (click events)
-  // ============================================================
-  function fillCredentials(email, pass, label) {
-    if (emailInput && passwordInput) {
-      emailInput.value = email;
-      passwordInput.value = pass;
-
-      // Clear any prior errors
-      clearErrors();
-
-      // Visual feedback: pulse the form fields
-      emailInput.style.transition = 'all 0.3s ease';
-      passwordInput.style.transition = 'all 0.3s ease';
-      emailInput.style.borderColor = 'var(--orange-primary)';
-      passwordInput.style.borderColor = 'var(--orange-primary)';
-
-      setTimeout(() => {
-        emailInput.style.borderColor = '';
-        passwordInput.style.borderColor = '';
-      }, 600);
-
-      emailInput.focus();
-    }
-  }
-
-  if (autofillAdmin) {
-    autofillAdmin.addEventListener('click', () => {
-      fillCredentials('admin@creativekit3a.com', 'admin123', 'Administrator');
-    });
-    autofillAdmin.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        autofillAdmin.click();
-      }
-    });
-  }
-
-  if (autofillStaff) {
-    autofillStaff.addEventListener('click', () => {
-      fillCredentials('maria@creativekit3a.com', 'staff123', 'Staff Member');
-    });
-    autofillStaff.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        autofillStaff.click();
-      }
-    });
-  }
-
-  // ============================================================
-  // 3. Real-time Input Clearing (input event)
+  // 2. Real-time Input Clearing (input event)
   // ============================================================
   function clearErrors() {
     if (emailInput) emailInput.classList.remove('is-invalid');
@@ -122,7 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ============================================================
-  // 4. Client-Side Form Validation (submit event)
+  // 3. Client-Side Form Validation (submit event)
   //    REQUIRED EVENT: Validates fields before sending to PHP.
   //    Blocks submission and displays clear error feedback.
   // ============================================================
@@ -142,7 +89,7 @@ document.addEventListener('DOMContentLoaded', () => {
         isValid = false;
         emailInput.classList.add('is-invalid');
         emailError.textContent = 'Email address is required.';
-        errors.push('Please enter your work email.');
+        errors.push('Please enter your email address.');
       } else if (!emailRegex.test(emailVal)) {
         isValid = false;
         emailInput.classList.add('is-invalid');
