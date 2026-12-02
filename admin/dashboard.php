@@ -10,6 +10,7 @@
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../auth/guard.php';
 require_once __DIR__ . '/../includes/bulk-bar.php';
+require_once __DIR__ . '/../config/quotes.php';   // quote_quantity_label(): "50–99", "1,000+"
 
 $page_title    = 'Dashboard | CreativeKit3A';
 $extra_css     = ['/assets/css/admin.css', '/assets/css/super-admin.css', '/assets/css/bulk-actions.css'];   // the super admin console's components
@@ -145,7 +146,7 @@ include __DIR__ . '/../includes/head.php';
       <li class="sa-stat">
         <span class="sa-stat__label"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i> Quote requests</span>
         <strong class="sa-stat__value"><?= $total_quotes ?></strong>
-        <span class="sa-stat__note"><?= number_format($pipeline_units) ?> pieces asked</span>
+        <span class="sa-stat__note"><?= number_format($pipeline_units) ?> pieces at least</span>
       </li>
       <li class="sa-stat">
         <span class="sa-stat__label"><i class="fas fa-box-open" aria-hidden="true"></i> Products</span>
@@ -233,7 +234,7 @@ include __DIR__ . '/../includes/head.php';
                 <td class="col-check"><?php ck_bulk_check('bulk-recent', (int)$q['id'], 'quote #' . $q['id'] . ' from ' . $q['customer_name']); ?></td>
                 <th scope="row"><span class="dash-who"><?= e($q['customer_name']) ?><small><?= e($q['company'] ?: 'No company') ?></small></span></th>
                 <td><?= e($q['product_name'] ?: ($q['product_type'] ?: 'Mixed items')) ?></td>
-                <td><?= number_format((int)$q['quantity']) ?></td>
+                <td><?= e(quote_quantity_label((int)$q['quantity'], $q['quantity_range'] ?? null)) ?></td>
                 <td><span class="sa-state <?= $status_class[$q['status']] ?? 'sa-state--off' ?>"><?= $status_labels[$q['status']] ?? e(ucfirst($q['status'])) ?></span></td>
                 <td><?= e(date('M j, Y', strtotime($q['created_at']))) ?></td>
                 <td><a class="sa-btn sa-btn--ghost sa-btn--small" href="<?= BASE_URL ?>/admin/quotes.php?id=<?= (int)$q['id'] ?>">Open</a></td>

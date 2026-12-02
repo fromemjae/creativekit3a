@@ -10,6 +10,18 @@
 
 require_once __DIR__ . '/config/db.php';
 
+function homepage_image_url(string $path): string
+{
+    if (str_starts_with($path, '/assets/images/') && str_ends_with($path, '.png')) {
+        $webp_path = substr($path, 0, -4) . '.webp';
+        if (is_file(__DIR__ . $webp_path)) {
+            return url($webp_path);
+        }
+    }
+
+    return url($path);
+}
+
 $title      = 'CreativeKit3A: corporate giveaways with your logo, Manila';
 $meta_desc  = 'Jackets, tumblers, bags, gadgets and gift sets printed, engraved or embroidered with your company logo. A quote within 24 hours, from Tondo, Manila.';
 $extra_css  = ['/assets/css/home.css'];
@@ -97,7 +109,7 @@ include __DIR__ . '/includes/navbar.php';
               ? product_url($hb['cat_slug'], $hb['subcat_slug'], $hb['product_slug'], (int)$hb['variant_count'])
               : '/category-page.php'; ?>
           <a class="ck-range__item" href="<?= e(url($hb_url)) ?>">
-            <img class="is-cutout" src="<?= e(url($hb['image'])) ?>" alt="<?= e(ucwords(strtolower($hb['title']))) ?>" width="900" height="800"<?= $i === 0 ? ' fetchpriority="high"' : '' ?>>
+            <img class="is-cutout" src="<?= e(homepage_image_url($hb['image'])) ?>" alt="<?= e(ucwords(strtolower($hb['title']))) ?>" width="900" height="800"<?= $i === 0 ? ' fetchpriority="high"' : '' ?>>
           </a>
         <?php endforeach; ?>
       </div>
@@ -116,7 +128,7 @@ include __DIR__ . '/includes/navbar.php';
       <div class="grid ck-cards">
         <?php foreach ($featured_products as $prod):
           $prod_url = product_url($prod['cat_slug'], $prod['subcat_slug'], $prod['slug'], (int)$prod['variant_count']); ?>
-          <?php $prod_img = url($prod['image'] ?: '/assets/images/placeholder.png');
+          <?php $prod_img = homepage_image_url($prod['image'] ?: '/assets/images/placeholder.png');   // the smaller WebP copy when there is one
                 $prod_price = ((float)$prod['price_min'] > 0) ? 'From ₱' . number_format((float)$prod['price_min'], 2) . ' each' : 'Price on request'; ?>
           <div class="card ck-card product-card span-3" data-product-id="<?= (int)$prod['id'] ?>">
             <a class="ck-card__link" href="<?= e(url($prod_url)) ?>">

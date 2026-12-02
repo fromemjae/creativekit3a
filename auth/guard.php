@@ -82,3 +82,6 @@ $current_user_role  = $_SESSION['user_role'] ?? 'staff';
 $current_user_name  = $_SESSION['user_name'] ?? 'User';
 $current_user_email = $_SESSION['user_email'] ?? '';
 $is_admin           = ($current_user_role === 'admin');
+
+// CSRF: one token per session for every form that changes data (csrf_token() / csrf_field() / csrf_valid()
+// in config/db.php); each handler in actions/ checks it.

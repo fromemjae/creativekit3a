@@ -2,35 +2,44 @@
    quote-modal.js
    Logic for the "Request a Quote" multi-step modal.
 
-   Load AFTER global.js (which defines openModal / closeModal).
-   <script src="/quote-modal.js"></script>
-
-   API endpoint:
-     POST actions/quote-actions.php (action=submit)
-     Body JSON: { name, company, email, phone, product_type,
-                  quantity, budget, deadline, details,
-                  customization[], source }
-     Expected response: { success: true }
-                     OR { success: false, message: 'Reason...' }
+   Posts quote requests to actions/quote-actions.php.
    ============================================================ */
 
 (function () {
   'use strict';
 
+  const modal = document.getElementById('quote-modal');
+  // the step that holds each field the server can name in an error (quote-actions.php 'field')
+  const fieldSteps = { name: 1, company: 1, email: 1, phone: 1, 'product-type': 2, quantity: 2, budget: 2, deadline: 2, details: 3, logo: 3 };
+  let submitting = false;
+  let modalVersion = 0;
+
   /* ── Helpers ───────────────────────────────────────────── */
 
   /** Show an error message in the given element id */
-  function showErr(id, msg) {
+  function showErr(id, msg, fieldId) {
     const el = document.getElementById(id);
     if (!el) return;
-    el.textContent = '⚠️ ' + msg;
+    el.textContent = msg;
     el.hidden = false;
+    const field = document.getElementById(fieldId);
+    if (field) {
+      el.dataset.field = fieldId;
+      field.setAttribute('aria-invalid', 'true');
+      field.setAttribute('aria-describedby', id);
+      field.focus();
+    }
   }
 
   /** Hide an error/success message */
   function hideMsg(id) {
     const el = document.getElementById(id);
-    if (el) el.hidden = true;
+    if (!el) return;
+    el.hidden = true;
+    const field = document.getElementById(el.dataset.field);
+    field?.removeAttribute('aria-invalid');
+    field?.removeAttribute('aria-describedby');
+    delete el.dataset.field;
   }
 
   /** Returns trimmed value of an input/select by id */
@@ -71,7 +80,6 @@
 
   /* ── Step management ────────────────────────────────────── */
 
-  let currentStep = 1;
   const TOTAL_STEPS = 3;
 
   /** Advance to next step after validating the current one */
@@ -83,19 +91,20 @@
       const email = val('qm-email');
       const phone = val('qm-phone');
 
-      if (!name)          return showErr('qm-err-1', 'Please enter your full name.');
-      if (!email)         return showErr('qm-err-1', 'Please enter your email address.');
-      if (!isEmail(email)) return showErr('qm-err-1', 'Please enter a valid email address.');
-      if (!phone)         return showErr('qm-err-1', 'Please enter your mobile number.');
-      if (!isPhone(phone)) return showErr('qm-err-1', 'Please enter a valid PH mobile number (e.g. +63 917 000 0000).');
+      if (!name) return showErr('qm-err-1', 'Please enter your full name.', 'qm-name');
+      if ([...name].length < 2) return showErr('qm-err-1', 'Enter at least two characters for your full name.', 'qm-name');
+      if (!email) return showErr('qm-err-1', 'Please enter your email address.', 'qm-email');
+      if (!isEmail(email)) return showErr('qm-err-1', 'Please enter a valid email address.', 'qm-email');
+      if (!phone) return showErr('qm-err-1', 'Please enter your mobile number.', 'qm-phone');
+      if (!isPhone(phone)) return showErr('qm-err-1', 'Please enter a valid PH mobile number (e.g. +63 917 000 0000).', 'qm-phone');
     }
 
     if (fromStep === 2) {
       const product  = val('qm-product-type');
       const quantity = val('qm-quantity');
 
-      if (!product)  return showErr('qm-err-2', 'Please select a product category.');
-      if (!quantity) return showErr('qm-err-2', 'Please select a quantity range.');
+      if (!product) return showErr('qm-err-2', 'Please select a product category.', 'qm-product-type');
+      if (!quantity) return showErr('qm-err-2', 'Please select a quantity range.', 'qm-quantity');
     }
 
     goToStep(fromStep + 1);
@@ -107,7 +116,7 @@
   };
 
   /** Show the target step panel and update step dots */
-  function goToStep(step) {
+  function goToStep(step, moveFocus = true) {
     // Hide all panels
     for (let i = 1; i <= TOTAL_STEPS; i++) {
       const panel = document.getElementById('qm-panel-' + i);
@@ -130,11 +139,12 @@
       line.classList.toggle('done', idx + 2 <= step);
     });
 
-    currentStep = step;
-
-    // Scroll modal to top on step change
-    const modal = document.getElementById('quote-modal');
-    if (modal) modal.scrollTop = 0;
+    if (modal) {
+      modal.scrollTop = 0;
+      if (moveFocus) {
+        document.getElementById('qm-panel-' + step)?.querySelector('input:not([type="hidden"]), select, textarea')?.focus();
+      }
+    }
   }
 
 
@@ -197,6 +207,9 @@
   /* ── Submit ─────────────────────────────────────────────── */
 
   window.submitQuote = async function () {
+    if (submitting) return;
+    const version = modalVersion;
+    submitting = true;
     hideMsg('qm-err-3');
     hideMsg('qm-success');
 
@@ -204,7 +217,7 @@
     const backBtn   = document.getElementById('qm-back-btn-3');
 
     // Collect customization checkboxes
-    const customization = [...document.querySelectorAll('input[name="qm-custom"]:checked')]
+    const customization = [...modal.querySelectorAll('input[name="qm-custom"]:checked')]
       .map(cb => cb.value);
 
     // Build payload
@@ -246,6 +259,10 @@
     // the items from the quote list (quote-list.js), above what the customer wrote
     const listLines = (window.QuoteList && typeof window.QuoteList.formLines === 'function') ? window.QuoteList.formLines() : '';
     formData.append('details', listLines + payload.details);
+    for (const option of payload.customization) {
+      formData.append('customization[]', option);
+    }
+    formData.append('source', payload.source);
     const logo = logoInput && logoInput.files && logoInput.files[0];
     if (logo) formData.append('logo', logo);
 
@@ -254,9 +271,10 @@
         method: 'POST',
         body: formData,
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (version !== modalVersion) return;
 
-      if (data.success) {
+      if (res.ok && data.success) {
         // Show success panel
         const confirmEmail = document.getElementById('qm-confirm-email');
         if (confirmEmail) confirmEmail.textContent = payload.email;
@@ -267,7 +285,10 @@
         }
 
         const successPanel = document.getElementById('qm-panel-success');
-        if (successPanel) successPanel.hidden = false;
+        if (successPanel) {
+          successPanel.hidden = false;
+          successPanel.querySelector('.qm-success-title')?.focus();
+        }
 
         // tell the quote list (quote-list.js) the request went through, so it can empty itself
         document.dispatchEvent(new CustomEvent('ck:quote-sent'));
@@ -277,13 +298,23 @@
         if (stepsEl) stepsEl.style.display = 'none';
 
       } else {
-        showErr('qm-err-3', data.message || (Array.isArray(data.errors) && data.errors.join(' ')) || 'Something went wrong. Please try again.');
+        const step = fieldSteps[data.field];
+        const message = data.errors?.[0] || data.message || 'We could not send your quote request. Please try again.';
+        if (step) {
+          goToStep(step);
+          showErr('qm-err-' + step, message, 'qm-' + data.field);
+        } else {
+          showErr('qm-err-3', message);
+        }
       }
 
     } catch (err) {
       console.error('[QuoteModal] Submit error:', err);
-      showErr('qm-err-3', 'Network error. Please check your connection and try again.');
+      if (version === modalVersion) {
+        showErr('qm-err-3', 'Network error. Please check your connection and try again.');
+      }
     } finally {
+      submitting = false;
       // Re-enable buttons
       if (submitBtn) {
         submitBtn.disabled = false;
@@ -295,21 +326,11 @@
 
 
   /* ── Reset modal state on close ─────────────────────────── */
-  /**
-   * Call this when the modal closes so the next open starts fresh.
-   * Hook into closeModal by patching it after global.js loads.
-   */
-  const _originalClose = window.closeModal;
-  window.closeModal = function (id) {
-    _originalClose(id);
-    if (id === 'quote-modal') {
-      resetQuoteModal();
-    }
-  };
+  modal?.addEventListener('modalclose', resetQuoteModal);
 
   function resetQuoteModal() {
-    // Reset step
-    goToStep(1);
+    modalVersion++;
+    goToStep(1, false);
 
     // Show steps bar again (in case success panel hid it)
     const stepsEl = document.querySelector('#quote-modal .qm-steps');
@@ -345,12 +366,6 @@
     // Hide all messages
     ['qm-err-1','qm-err-2','qm-err-3','qm-success'].forEach(hideMsg);
 
-    // Reset submit button
-    const submitBtn = document.getElementById('qm-submit-btn');
-    if (submitBtn) {
-      submitBtn.disabled = false;
-      submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Quote Request';
-    }
   }
 
 })();
