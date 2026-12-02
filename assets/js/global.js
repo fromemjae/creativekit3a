@@ -36,49 +36,68 @@ document.addEventListener('error', (e) => {
 //    Main UI modals (.lm-modal: Sign In, Register, Request a Quote) use the
 //    .open class + #lm-overlay; admin dialogs (.modal-overlay) use .active.
 // ============================================================
-window.openModal = function (modalId) {
+let modalTrigger = null;   // the control that opened the storefront window, focused again when it closes
+
+/** Keyboard users start inside the window: its first empty field, else its first field or control */
+function focusInside(modal) {
+  requestAnimationFrame(() => {
+    const fields = [...modal.querySelectorAll('input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled])')]
+      .filter((el) => el.getClientRects().length);
+    const target = fields.find((el) => !el.value) || fields[0]
+      || modal.querySelector('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])');
+    if (target) target.focus({ preventScroll: true });
+    else { modal.tabIndex = -1; modal.focus({ preventScroll: true }); }
+  });
+}
+
+window.openModal = function (modalId, trigger = document.activeElement) {
   const modal = document.getElementById(modalId);
   if (!modal) return;
   if (modal.classList.contains('lm-modal')) {
-    document.querySelectorAll('.lm-modal.open').forEach((m) => m.classList.remove('open', 'active'));
+    // one storefront window at a time: switching (Sign in -> Register) closes the other and keeps the first trigger
+    const previous = document.querySelector('.lm-modal.open');
+    if (previous === modal) return;
+    if (previous) {
+      previous.classList.remove('open', 'active');
+      previous.dispatchEvent(new Event('modalclose'));
+    } else {
+      modalTrigger = trigger;
+    }
     document.getElementById('lm-overlay')?.classList.add('open');
-  }
-  // remember where focus was, so closing the window can put it back
-  if (!modal.classList.contains('open') && document.activeElement && !modal.contains(document.activeElement)) {
-    modal._returnFocus = document.activeElement;
+  } else if (!modal.classList.contains('active') && document.activeElement && !modal.contains(document.activeElement)) {
+    modal._returnFocus = document.activeElement;   // an admin dialog remembers its own trigger
   }
   modal.classList.add('open', 'active');
   document.body.style.overflow = 'hidden';
-  // keyboard users start inside the window: its first empty field, else its first control
-  requestAnimationFrame(() => {
-    const fields = [...modal.querySelectorAll('input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled])')]
-      .filter((el) => el.offsetParent !== null);
-    const target = fields.find((el) => !el.value) || fields[0]
-      || modal.querySelector('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])');
-    target?.focus({ preventScroll: true });
-  });
+  focusInside(modal);
 };
 
 window.closeModal = function (modalId) {
   const modal = document.getElementById(modalId);
-  if (modal) modal.classList.remove('open', 'active');
-  // focus goes back to the button that opened the window (when it is still on the page)
-  if (modal && modal._returnFocus && document.contains(modal._returnFocus) && !document.querySelector('.lm-modal.open, .modal-overlay.active')) {
-    modal._returnFocus.focus({ preventScroll: true });
-  }
-  if (modal) modal._returnFocus = null;
+  const closingStorefront = modal?.matches('.lm-modal.open');
+  modal?.classList.remove('open', 'active');
   if (!document.querySelector('.lm-modal.open')) {
     document.getElementById('lm-overlay')?.classList.remove('open');
   }
   if (!document.querySelector('.lm-modal.open, .modal-overlay.active')) {
     document.body.style.overflow = '';
   }
+  if (closingStorefront) {
+    // listeners (quote-modal.js) reset the window; focus returns to the control that opened it
+    modal.dispatchEvent(new Event('modalclose'));
+    const trigger = modalTrigger;
+    modalTrigger = null;
+    if (trigger?.getClientRects().length) trigger.focus({ preventScroll: true });
+  } else if (modal && modal._returnFocus) {
+    if (document.contains(modal._returnFocus) && !document.querySelector('.lm-modal.open, .modal-overlay.active')) {
+      modal._returnFocus.focus({ preventScroll: true });
+    }
+    modal._returnFocus = null;
+  }
 };
 
 window.closeAllModals = function () {
-  document.querySelectorAll('.lm-modal, .modal-overlay').forEach((m) => m.classList.remove('open', 'active'));
-  document.getElementById('lm-overlay')?.classList.remove('open');
-  document.body.style.overflow = '';
+  document.querySelectorAll('.lm-modal.open, .modal-overlay.active').forEach((modal) => closeModal(modal.id));
 };
 
 // ============================================================
@@ -148,6 +167,17 @@ document.addEventListener('DOMContentLoaded', () => {
   overlay?.addEventListener('click', closeSidenav);
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { closeSidenav(); closeAllModals(); }
+    if (e.key !== 'Tab') return;
+    const modal = document.querySelector('.lm-modal.open');
+    if (!modal) return;
+
+    const controls = [...modal.querySelectorAll('a[href], button, input, select, textarea, [tabindex]')]
+      .filter((element) => element.tabIndex >= 0 && !element.matches(':disabled') && element.getClientRects().length);
+    const index = controls.indexOf(document.activeElement);
+    if (index === -1 || (e.shiftKey ? index === 0 : index === controls.length - 1)) {
+      e.preventDefault();
+      (controls[e.shiftKey ? controls.length - 1 : 0] || modal).focus();
+    }
   });
 
   // ============================================================

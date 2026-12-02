@@ -173,7 +173,7 @@ include __DIR__ . '/../includes/head.php';
       <div class="report-kpi-card">
         <div class="kpi-tag"><i class="fas fa-money-bill-wave" style="color:var(--orange-primary);"></i> Pipeline Volume</div>
         <h3>₱<?= number_format($total_estimated_pipeline, 2) ?></h3>
-        <p>Estimated valuation based on active quote requests</p>
+        <p>Estimated valuation based on the minimum quantities in active quote requests</p>
       </div>
 
       <div class="report-kpi-card">

@@ -10,6 +10,7 @@
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../auth/guard.php';
 require_once __DIR__ . '/../includes/bulk-bar.php';
+require_once __DIR__ . '/../config/quotes.php';
 
 $page_title = 'Quote Inquiries | CreativeKit 3A';
 $extra_css  = ['/assets/css/admin.css', '/assets/css/quotes.css', '/assets/css/bulk-actions.css'];
@@ -66,10 +67,13 @@ if ($pdo) {
                 q.phone,
                 q.product_type,
                 q.quantity,
+                q.quantity_range,
                 q.budget,
                 q.deadline,
                 q.details,
                 q.logo_file,
+                q.customization,
+                q.referral_source,
                 q.status,
                 q.assigned_to,
                 q.created_at,
@@ -226,7 +230,8 @@ include __DIR__ . '/../includes/head.php';
                 </td>
               </tr>
             <?php else: ?>
-              <?php foreach ($quotes as $q): ?>
+              <?php foreach ($quotes as $q):
+                $quantity_label = quote_quantity_label((int)$q['quantity'], $q['quantity_range']) . ' pcs'; ?>
                 <tr class="quote-row"
                     data-id="<?= $q['id'] ?>"
                     data-customer="<?= htmlspecialchars(strtolower($q['customer_name'])) ?>"
@@ -262,7 +267,7 @@ include __DIR__ . '/../includes/head.php';
 
                   <!-- Quantity & Budget -->
                   <td>
-                    <div><strong><?= number_format($q['quantity'] ?? 0) ?></strong> pcs</div>
+                    <div><strong><?= e($quantity_label) ?></strong></div>
                     <div class="table-sub" style="color:var(--orange-primary); font-weight:600;">
                       <?= htmlspecialchars($q['budget'] ?: 'Not specified') ?>
                     </div>
@@ -333,11 +338,13 @@ include __DIR__ . '/../includes/head.php';
                         data-email="<?= htmlspecialchars($q['email']) ?>"
                         data-phone="<?= htmlspecialchars($q['phone'] ?? 'N/A') ?>"
                         data-product="<?= htmlspecialchars($q['product_name'] ?? $q['product_type'] ?? 'Custom') ?>"
-                        data-qty="<?= htmlspecialchars($q['quantity']) ?>"
+                        data-qty="<?= e($quantity_label) ?>"
                         data-budget="<?= htmlspecialchars($q['budget'] ?? 'N/A') ?>"
                         data-deadline="<?= htmlspecialchars($q['deadline'] ?? 'Flexible') ?>"
                         data-details="<?= htmlspecialchars($q['details'] ?? 'No additional notes provided.') ?>"
                         data-logo="<?= !empty($q['logo_file']) ? htmlspecialchars(BASE_URL . '/' . $q['logo_file']) : '' ?>"
+                        data-customization="<?= e($q['customization']) ?>"
+                        data-source="<?= e(QUOTE_SOURCES[$q['referral_source']] ?? '') ?>"
                         data-status="<?= htmlspecialchars($q['status']) ?>"
                         data-tooltip="View complete quotation inquiry"
                       >
@@ -420,6 +427,14 @@ include __DIR__ . '/../includes/head.php';
         <div>
           <span class="detail-label">Target Deadline</span>
           <p id="detail-deadline" class="detail-value">—</p>
+        </div>
+        <div id="detail-customization-field" hidden>
+          <span class="detail-label">Customization</span>
+          <p id="detail-customization" class="detail-value"></p>
+        </div>
+        <div id="detail-source-field" hidden>
+          <span class="detail-label">How they found us</span>
+          <p id="detail-source" class="detail-value"></p>
         </div>
       </div>
 

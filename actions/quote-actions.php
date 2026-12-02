@@ -12,6 +12,7 @@
  */
 
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../config/quotes.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ' . BASE_URL . '/index.php');
@@ -28,6 +29,11 @@ if (!empty($raw_json)) {
 }
 
 $action = $_POST['action'] ?? '';
+
+// the staff actions need a signed-in admin or staff account (auth/guard.php); 'submit' is the public quote form
+if (in_array($action, ['update_status', 'assign', 'delete', 'bulk'], true)) {
+    require_once __DIR__ . '/../auth/guard.php';
+}
 
 if (!$pdo) {
     if (isset($_POST['is_ajax']) && $_POST['is_ajax'] === '1') {
@@ -66,51 +72,76 @@ switch ($action) {
         $email         = trim($_POST['email'] ?? '');
         $phone         = trim($_POST['phone'] ?? '');
         $product_type  = trim($_POST['product_type'] ?? '');
-        $quantity      = (int)($_POST['quantity'] ?? 100);
         $budget        = trim($_POST['budget'] ?? '');
         $deadline      = !empty($_POST['deadline']) ? $_POST['deadline'] : null;
         $details       = trim($_POST['details'] ?? '');
         $product_id    = !empty($_POST['product_id']) ? (int)$_POST['product_id'] : null;
         $is_ajax       = isset($_POST['is_ajax']) && $_POST['is_ajax'] === '1';
+        $customization = implode(', ', array_intersect_key(
+            QUOTE_CUSTOMIZATIONS,
+            array_flip(array_filter((array)($_POST['customization'] ?? []), 'is_string'))
+        ));
+        $source = $_POST['source'] ?? '';
+        $source = is_string($source) && isset(QUOTE_SOURCES[$source]) ? $source : null;
 
         // Server-Side Validation (Dual Validation: Server Side)
         $errors = [];
-        if (empty($customer_name) || strlen($customer_name) < 2) {
-            $errors[] = 'Full name is required.';
+        if (mb_strlen($customer_name, 'UTF-8') < 2) {
+            $errors['name'] = 'Enter at least two characters for your full name.';
+        } elseif (mb_strlen($customer_name, 'UTF-8') > 100) {
+            $errors['name'] = 'Your full name must be 100 characters or fewer.';
         }
         if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $errors[] = 'A valid email address is required.';
+            $errors['email'] = 'Enter a valid email address.';
+        } elseif (strlen($email) > 100) {
+            $errors['email'] = 'Your email address must be 100 characters or fewer.';
         }
-        // the same rules as the quote form (quote-modal.js), and the columns' own limits
-        if (mb_strlen($customer_name) > 100 || mb_strlen($company) > 100 || mb_strlen($email) > 100) {
-            $errors[] = 'Keep the name, company and email under 100 characters each.';
+
+        $qty_input = $_POST['quantity'] ?? '100';
+        $qty_raw = is_string($qty_input) || is_int($qty_input) ? trim((string)$qty_input) : '';
+        $quantity = 0;
+        $quantity_range = null;
+        if (preg_match('/^(\d{1,10})(?:\s*-\s*(\d{1,10})|(\+))?$/D', $qty_raw, $qty)) {
+            $quantity = (int)$qty[1];
+            if (!empty($qty[3])) {
+                $quantity_range = $quantity . '+';
+            } elseif (isset($qty[2]) && $qty[2] !== '') {
+                $upper = (int)$qty[2];
+                if ($upper < $quantity || $upper > 2147483647) {
+                    $quantity = 0;
+                } else {
+                    $quantity_range = $quantity . '-' . $upper;
+                }
+            }
+        }
+        // the same rules as the quote form (quote-modal.js) and the columns' own limits; each error names its field
+        if (mb_strlen($company) > 100) {
+            $errors['company'] ??= 'Your company name must be 100 characters or fewer.';
         }
         if (!preg_match('/^(\+63|0)[0-9]{9,10}$/', preg_replace('/[\s\-]/', '', $phone))) {
-            $errors[] = 'A valid PH mobile number is required (e.g. +63 917 000 0000).';
+            $errors['phone'] ??= 'Enter a valid PH mobile number (e.g. +63 917 000 0000).';
         }
         if ($product_type === '' || mb_strlen($product_type) > 100) {
-            $errors[] = 'Please choose a product category.';
+            $errors['product-type'] ??= 'Please choose a product category.';
         }
         if (mb_strlen($budget) > 50) {
-            $errors[] = 'Please choose a budget from the list.';
-        }
-        if (mb_strlen($details) > 5000) {
-            $errors[] = 'Keep the details under 5,000 characters (it has ' . number_format(mb_strlen($details)) . ').';
+            $errors['budget'] ??= 'Please choose a budget from the list.';
         }
         if ($deadline !== null) {
             $d = DateTime::createFromFormat('Y-m-d', (string)$deadline);
             if (!$d || $d->format('Y-m-d') !== $deadline) {
-                $errors[] = 'Please pick the date you need the order by from the calendar.';
+                $errors['deadline'] ??= 'Please pick the date you need the order by from the calendar.';
             } elseif ($deadline < date('Y-m-d')) {
-                $errors[] = 'The date you need the order by is already past.';
+                $errors['deadline'] ??= 'The date you need the order by is already past.';
             }
+        }
+        if (mb_strlen($details) > 5000) {
+            $errors['details'] ??= 'Keep the details under 5,000 characters (it has ' . number_format(mb_strlen($details)) . ').';
         }
         // system settings (admin/super-admin.php): the minimum order and the maintenance switch
         $min_qty = max(1, (int)setting('quote_min_qty'));
-        $qty_raw = trim((string)($_POST['quantity'] ?? ''));
-        $qty_top = preg_match('/^(\d+)\s*-\s*(\d+)$/', $qty_raw, $qm) ? (int)$qm[2] : (str_ends_with($qty_raw, '+') ? PHP_INT_MAX : $quantity);
-        if ($quantity <= 0 || $qty_top < $min_qty) {
-            $errors[] = 'Quantity must be at least ' . number_format($min_qty) . ' pieces.';
+        if ($quantity < $min_qty || $quantity > 2147483647) {
+            $errors['quantity'] = 'Choose a valid quantity of at least ' . number_format($min_qty) . ' pieces.';
         }
         // the customer's logo (optional): PNG, JPG, WEBP or PDF up to 5 MB, the type read from the file itself
         $logo_upload = null;
@@ -118,13 +149,13 @@ switch ($action) {
             $f = $_FILES['logo'];
             $logo_types = ['image/png' => 'png', 'image/jpeg' => 'jpg', 'image/webp' => 'webp', 'application/pdf' => 'pdf'];
             if ($f['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) {
-                $errors[] = 'Your logo could not be uploaded. Please try again, or send it by email.';
+                $errors['logo'] = 'Your logo could not be uploaded. Please try again, or send it by email.';
             } elseif ($f['size'] > 5 * 1024 * 1024) {
-                $errors[] = 'Your logo file must be 5 MB or smaller.';
+                $errors['logo'] = 'Your logo file must be 5 MB or smaller.';
             } else {
                 $mime = (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
                 if (!isset($logo_types[$mime])) {
-                    $errors[] = 'Your logo must be a PNG, JPG, WEBP or PDF file.';
+                    $errors['logo'] = 'Your logo must be a PNG, JPG, WEBP or PDF file.';
                 } else {
                     $logo_upload = ['tmp' => $f['tmp_name'], 'ext' => $logo_types[$mime]];
                 }
@@ -132,16 +163,17 @@ switch ($action) {
         }
         $is_staff_session = in_array($_SESSION['user_role'] ?? '', ['admin', 'staff'], true);
         if (setting_on('maintenance_mode') && !$is_staff_session) {
-            $errors = [setting('maintenance_message')];
+            $errors = ['form' => setting('maintenance_message')];
         }
 
         if (!empty($errors)) {
             if ($is_ajax) {
                 header('Content-Type: application/json');
-                echo json_encode(['success' => false, 'errors' => $errors]);
+                http_response_code(422);
+                echo json_encode(['success' => false, 'errors' => array_values($errors), 'field' => array_key_first($errors)]);
                 exit;
             }
-            $_SESSION['quote_errors'] = $errors;
+            $_SESSION['quote_errors'] = array_values($errors);
             $_SESSION['quote_data']   = $_POST;
             header('Location: ' . BASE_URL . '/index.php?quote=error#quote-modal');
             exit;
@@ -167,66 +199,74 @@ switch ($action) {
             }
         }
 
-        try {
         // Insert quote using prepared statement (INSERT requirement)
         $sql = 'INSERT INTO quote_requests
-            (product_id, customer_name, company, email, phone, product_type, quantity, budget, deadline, details, logo_file, status)
-            VALUES 
-            (:product_id, :customer_name, :company, :email, :phone, :product_type, :quantity, :budget, :deadline, :details, :logo_file, :status)';
+            (product_id, customer_name, company, organization_id, email, phone, product_type, quantity,
+             quantity_range, budget, deadline, details, customization, referral_source, logo_file, status)
+            VALUES
+            (:product_id, :customer_name, :company, :organization_id, :email, :phone, :product_type, :quantity,
+             :quantity_range, :budget, :deadline, :details, :customization, :source, :logo_file, :status)';
 
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute([
-            ':product_id'    => $product_id,
-            ':customer_name' => $customer_name,
-            ':company'       => $company,
-            ':email'         => $email,
-            ':phone'         => $phone,
-            ':product_type'  => $product_type,
-            ':quantity'      => $quantity,
-            ':budget'        => $budget,
-            ':deadline'      => $deadline,
-            ':details'       => $details,
-            ':logo_file'     => $logo_file,
-            ':status'        => 'new',
-        ]);
+        try {
+            $pdo->beginTransaction();
 
-        $new_id = $pdo->lastInsertId();
-
-        // file the request under its client organization (created on its first quote)
-        if ($company !== '') {
-            $org = $pdo->prepare('SELECT id FROM organizations WHERE name = :n LIMIT 1');
-            $org->execute([':n' => $company]);
-            $org_id = $org->fetchColumn();
-            if (!$org_id) {
-                $pdo->prepare("INSERT INTO organizations (name, type, contact_email) VALUES (:n, 'client', :e)")
-                    ->execute([':n' => $company, ':e' => $email]);
+            // Create or reuse the organization in the same transaction as the inquiry.
+            $org_id = null;
+            if ($company !== '') {
+                $org = $pdo->prepare("INSERT INTO organizations (name, type, contact_email)
+                                      VALUES (:name, 'client', :email)
+                                      ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)");
+                $org->execute([':name' => $company, ':email' => $email]);
                 $org_id = $pdo->lastInsertId();
             }
-            $pdo->prepare('UPDATE quote_requests SET organization_id = :o WHERE id = :id')->execute([':o' => $org_id, ':id' => $new_id]);
-        }
 
-        // Audit log entry
-        $log = $pdo->prepare('INSERT INTO activity_log (user_id, action, entity_type, entity_id, details, ip_address) VALUES (:uid, :act, :type, :eid, :details, :ip)');
-        $log->execute([
-            ':uid'     => isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null,
-            ':act'     => 'submit_quote',
-            ':type'    => 'quote',
-            ':eid'     => $new_id,
-            ':details' => "New quote request #{$new_id} from {$customer_name} ({$company})",
-            ':ip'      => $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1',
-        ]);
-        } catch (PDOException $ex) {
-            // the database refused the request: tell the customer plainly, keep the details in the server log
-            error_log('quote submit failed: ' . $ex->getMessage());
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([
+                ':product_id'      => $product_id,
+                ':customer_name'   => $customer_name,
+                ':company'         => $company,
+                ':organization_id' => $org_id,
+                ':email'           => $email,
+                ':phone'           => $phone,
+                ':product_type'    => $product_type,
+                ':quantity'        => $quantity,
+                ':quantity_range'  => $quantity_range,
+                ':budget'          => $budget,
+                ':deadline'        => $deadline,
+                ':details'         => $details,
+                ':customization'   => $customization !== '' ? $customization : null,
+                ':source'          => $source,
+                ':logo_file'       => $logo_file,
+                ':status'          => 'new',
+            ]);
+            $new_id = $pdo->lastInsertId();
+
+            $log = $pdo->prepare('INSERT INTO activity_log (user_id, action, entity_type, entity_id, details, ip_address) VALUES (:uid, :act, :type, :eid, :details, :ip)');
+            $log->execute([
+                ':uid'     => isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null,
+                ':act'     => 'submit_quote',
+                ':type'    => 'quote',
+                ':eid'     => $new_id,
+                ':details' => "New quote request #{$new_id} from {$customer_name} ({$company})",
+                ':ip'      => $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1',
+            ]);
+            $pdo->commit();
+        } catch (PDOException $error) {
+            // the database refused the request: undo it, drop the stored logo, tell the customer plainly
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log('Quote submission failed (SQLSTATE ' . $error->getCode() . '): ' . $error->getMessage());
             if (!empty($logo_file)) @unlink(__DIR__ . '/../' . $logo_file);
-            $msg = 'Your request could not be saved. Please try again, or email salesandmarketing@creativekit3a.com.';
+            $message = 'We could not save your quote request. Please try again, or email salesandmarketing@creativekit3a.com.';
             if ($is_ajax) {
                 header('Content-Type: application/json');
-                echo json_encode(['success' => false, 'errors' => [$msg]]);
+                http_response_code(500);
+                echo json_encode(['success' => false, 'message' => $message]);
                 exit;
             }
-            set_flash('danger', $msg);
-            header('Location: ' . BASE_URL . '/index.php?quote=error#quote-modal');
+            set_flash('danger', $message);
+            header('Location: ' . BASE_URL . '/index.php');
             exit;
         }
 
@@ -244,8 +284,6 @@ switch ($action) {
     // 2. UPDATE QUOTE STATUS (Admin & Staff)
     // =========================================================
     case 'update_status':
-        require_once __DIR__ . '/../auth/guard.php';
-
         $quote_id = (int)($_POST['id'] ?? 0);
         $new_status = $_POST['status'] ?? '';
 
@@ -287,8 +325,6 @@ switch ($action) {
     // 3. ASSIGN QUOTE TO STAFF (Admin Only)
     // =========================================================
     case 'assign':
-        require_once __DIR__ . '/../auth/guard.php';
-
         if ($current_user_role !== 'admin') {
             set_flash('danger', 'Only administrators can assign quotes.');
             header('Location: ' . BASE_URL . '/admin/quotes.php');
@@ -338,8 +374,6 @@ switch ($action) {
     // 4. DELETE QUOTE (Admin Only)
     // =========================================================
     case 'delete':
-        require_once __DIR__ . '/../auth/guard.php';
-
         if ($current_user_role !== 'admin') {
             set_flash('danger', 'Only administrators can delete quote records.');
             header('Location: ' . BASE_URL . '/admin/quotes.php');
