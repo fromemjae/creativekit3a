@@ -53,35 +53,7 @@ img { max-width: 100%; }
   background: linear-gradient(135deg, #FF6B00 0%, #FF8C42 50%, #FFB347 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
 }
-@media (min-width: 1024px) { .nav__bar { gap: var(--s-6); } .nav__actions { gap: var(--s-3); } }
-.ck-account { display: flex; align-items: center; gap: var(--s-1); }
-.ck-account__name { color: var(--muted); }
-.ck-linkbtn { background: none; border: 0; cursor: pointer; font: inherit; color: inherit; }
-
-/* search: one field with its button inside, the same height as the nav's button */
-.ck-search { position: relative; display: flex; align-items: center; }
-.ck-search__label { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font: 500 13px/1 var(--font-text); color: var(--ink); pointer-events: none; }
-.ck-search input {
-  width: 220px; height: var(--btn-h); padding: 0 44px 0 66px; font: 400 15px/1 var(--font-text); color: var(--ink);
-  background: var(--bg); border: 1px solid var(--line-strong); border-radius: var(--r-btn);
-}
-.ck-search input::placeholder { color: var(--muted); }
-.ck-search input:focus-visible { outline: 2px solid var(--p-ink); outline-offset: 2px; }
-.ck-search__go {
-  position: absolute; right: 0; top: 0; width: 44px; height: var(--btn-h); display: grid; place-items: center;
-  background: none; border: 0; color: var(--ink); cursor: pointer; border-radius: var(--r-btn);
-}
-
-/* the quote cart: an icon button with its count */
-.ck-cart {
-  position: relative; display: grid; place-items: center; width: 44px; height: var(--btn-h); flex: none;
-  border: 1px solid var(--line-strong); border-radius: var(--r-btn); color: var(--ink); font-size: 17px;
-}
-.ck-cart .cart-count {
-  position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px;
-  display: grid; place-items: center; font: 500 12px/1 var(--font-text); background: var(--ink); color: var(--bg);
-}
-.ck-cart .cart-count:empty, .ck-cart .cart-count[data-count="0"] { display: none; }
+/* the bar itself: see "2b. the bar" below */
 
 /* the category panel (Catalogue): four columns, two categories each */
 .menu-group { display: grid; gap: 2px; align-content: start; margin-bottom: var(--s-6); }
@@ -90,14 +62,147 @@ img { max-width: 100%; }
 .menu-group a:not(.menu-group__head) { padding: 6px 0; font-weight: 400; color: var(--ink); }
 .menu-col a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
-@media (max-width: 1279px) { .ck-search input { width: 160px; padding-left: 60px; padding-right: 40px; } .ck-search__go { width: 40px; } .ck-account { display: none; } }
+/* ---------------------------------------------------------------- 2b. the bar (2026-12 redesign)
+   One row on a laptop: the logo, the search (the widest thing in the bar), the account, the quote list and
+   Request a quote; the categories sit in the navy row under it. How it works / About / Contact live in the
+   phone sheet and the footer. Every control is 48px tall, white with a navy hairline, orange on hover. */
+.ck-sheet-register { display: none; }
+@media (min-width: 1024px) {
+  /* How it works, About, Contact us after the logo; Categories is the phone sheet's fold only */
+  .nav__links { flex: none; gap: var(--s-1); }
+  .nav__links > .ck-catalogue { display: none; }
+  .nav__links .nav__link { font: 500 15px/1 var(--font-text); color: #1f2b4d; padding: 0 var(--s-2); }
+  .nav__bar { gap: var(--s-5); }
+  .nav__actions { flex: 1; min-width: 0; gap: var(--s-3); }
+  .nav__actions > .ck-search { flex: 1; min-width: 0; max-width: 560px; margin-right: auto; }
+  .nav__actions .btn { height: 48px; }
+}
+:root { --ck-ctl-line: color-mix(in oklab, #1f2b4d 20%, transparent); }
+
+/* search: a white pill, its label "Search" inside on the left, the words, and a navy round button with the magnifier */
+.ck-search { position: relative; display: flex; align-items: center; }
+.ck-search__label { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); font: 600 15px/1 var(--font-text); color: #1f2b4d; pointer-events: none; }
+.ck-search input {
+  width: 100%; height: 52px; padding: 0 60px 0 86px; font: 400 16px/1 var(--font-text); color: #1f2b4d;
+  background: #fff; border: 1.5px solid var(--ck-ctl-line); border-radius: 999px; -webkit-appearance: none; appearance: none;
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.ck-search input::-webkit-search-cancel-button { display: none; }
+.ck-search input::placeholder { color: #5f6984; opacity: 1; }
+.ck-search input:hover { border-color: color-mix(in oklab, #1f2b4d 40%, transparent); }
+.ck-search input:focus { border-color: #ff6b00; box-shadow: 0 0 0 4px rgb(255 107 0 / .16); }
+.ck-search input:focus-visible { outline: 2px solid #1f2b4d; outline-offset: 2px; }
+.ck-search__go {
+  position: absolute; right: 4px; top: 4px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 999px;
+  background: #1f2b4d; color: #fff; cursor: pointer; transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), transform 120ms var(--ease);
+}
+.ck-search__go svg { width: 18px; height: 18px; }
+.ck-search__go:hover { background: #ff6b00; color: #111; }
+.ck-search__go:active { transform: scale(.94); }
+
+/* the account: Sign in for a guest; signed in, the initials on an orange disc (navy with an orange ring for staff),
+   the first name over the role, and a menu with Dashboard (staff), My quote list and Log out */
+.ck-account { display: flex; align-items: center; gap: var(--s-2); }
+.ck-signin, .ck-acct__btn, .ck-cart {
+  display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px; flex: none;
+  background: #fff; color: #1f2b4d; border: 1.5px solid var(--ck-ctl-line); border-radius: var(--r-btn);
+  font: 500 15px/1 var(--font-text); white-space: nowrap; cursor: pointer;
+  transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease), transform 120ms var(--ease);
+}
+.ck-signin:hover, .ck-acct__btn:hover, .ck-cart:hover, .ck-acct[open] > .ck-acct__btn { border-color: #ff6b00; background: #fff7f0; }
+.ck-signin:active, .ck-cart:active { transform: scale(.97); }
+.ck-signin svg, .ck-cart svg { width: 20px; height: 20px; flex: none; }
+.ck-acct { position: relative; }
+.ck-account, .ck-acct, .ck-acct__btn, .ck-acct__who { flex: none; }   /* the name never shrinks to an ellipsis to make room */
+.ck-acct__btn { list-style: none; padding: 0 14px 0 4px; border-radius: 999px; gap: 10px; }
+.ck-acct__btn::-webkit-details-marker { display: none; }
+.ck-acct__avatar {
+  width: 38px; height: 38px; border-radius: 999px; display: grid; place-items: center; flex: none;
+  background: #ff6b00; color: #111; font: 600 14px/1 var(--font-text); letter-spacing: .02em;
+}
+.ck-acct__avatar.is-staff { background: #1f2b4d; color: #fff; box-shadow: inset 0 0 0 2px #ff6b00; }
+.ck-acct__who { display: grid; gap: 3px; text-align: left; }
+.ck-acct__name { font: 600 15px/1 var(--font-text); color: #1f2b4d; max-width: 11ch; overflow: hidden; text-overflow: ellipsis; }
+.ck-acct__role { font: 500 12px/1 var(--font-text); color: #5f6984; }
+.ck-acct__btn .chev { width: 12px; height: 12px; transition: transform var(--dur) var(--ease); }
+.ck-acct[open] .ck-acct__btn .chev { transform: rotate(180deg); }
+.ck-acct__menu {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; min-width: 248px; display: grid; gap: 2px; padding: 8px;
+  background: #fff; color: #1f2b4d; border: 1px solid var(--ck-ctl-line); border-radius: 16px; box-shadow: 0 24px 48px -20px rgb(31 43 77 / .35);
+}
+.ck-acct__full { display: grid; gap: 4px; margin: 0 0 4px; padding: 10px 12px 12px; border-bottom: 1px solid var(--ck-ctl-line); font: 600 16px/1.25 var(--font-text); }
+.ck-acct__full span { font: 400 13px/1.3 var(--font-text); color: #5f6984; }
+.ck-acct__item {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px;
+  background: none; color: #1f2b4d; font: 500 15px/1 var(--font-text); text-align: left; text-decoration: none; cursor: pointer;
+}
+.ck-acct__item i { width: 18px; text-align: center; color: #c25000; }
+.ck-acct__item:hover { background: #fff1e6; }
+
+/* the quote list: a cart icon, its count on an orange badge once something is on the list (quote-list.js sets it) */
+.ck-cart { position: relative; width: 48px; padding: 0; justify-content: center; }
+.ck-cart svg { width: 24px; height: 24px; }
+.ck-cart .ck-cart__label { display: none; }
+.ck-cart .cart-count {
+  position: absolute; top: -7px; right: -7px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px;
+  display: inline-grid; place-items: center; background: #ff6b00; color: #111; font: 700 12px/1 var(--font-text);
+  box-shadow: 0 0 0 2px #fff;
+}
+.ck-cart .cart-count[data-count="0"] { display: none; }
+.ck-cart.is-bumped .cart-count { animation: ck-bump 420ms var(--ease); }
+@keyframes ck-bump { 40% { transform: scale(1.35); } }
+@media (prefers-reduced-motion: reduce) { .ck-cart.is-bumped .cart-count { animation: none; } }
+
+/* 1024-1439: the search folds to its round button at the end of the words; pressed, it opens over the words
+   (global.js), its label and field back, from the logo's end to the bar's right line */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .nav__bar { position: relative; }
+  .nav__actions > .ck-search { flex: none; width: 52px; max-width: none; margin-right: auto; }
+  .ck-search:not(.is-open) input { padding: 0; width: 52px; border-color: var(--ck-ctl-line); color: transparent; cursor: pointer; }
+  .ck-search:not(.is-open) input::placeholder { color: transparent; }
+  .ck-search:not(.is-open) .ck-search__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ck-search.is-open { position: absolute; z-index: 5; left: 236px; right: 0; top: 10px; width: auto; }
+  .ck-search.is-open input { box-shadow: 0 12px 28px -12px rgb(31 43 77 / .35); }
+}
+
+/* 1024-1279: the role line under the name goes, the gaps tighten */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .nav__bar { gap: var(--s-4); }
+  .nav__actions { gap: var(--s-2); }
+  .ck-acct__role { display: none; }
+  .nav__actions .btn { padding-inline: var(--s-4); }
+  .nav__links .nav__link { font-size: 14px; padding: 0 6px; }
+  .nav__links .nav__link::before { left: 6px; right: 6px; }
+  .ck-signin { padding: 0 12px; }
+  .ck-acct__btn { padding-right: 10px; gap: 8px; }
+  .ck-acct__btn .chev { display: none; }
+  .nav__links { gap: 0; }
+}
+
+/* a tablet and a phone: the bar keeps the logo, the quote list (as its icon) and Request a quote (from 480px), and
+   the menu button; the sheet's foot holds the search, the account, the quote list and Request a quote */
 @media (max-width: 1023px) {
-  .ck-search, .ck-account { display: none; }
-  .nav.is-open .ck-search, .nav.is-open .ck-account { display: flex; width: 100%; }
-  .nav.is-open .ck-search input { width: 100%; height: 48px; font-size: 16px; }
-  .nav.is-open .ck-search__go { height: 48px; }
-  .nav.is-open .ck-cart { width: 100%; height: 48px; }
-  .nav.is-open .menu-group { margin-bottom: var(--s-4); }
+  .nav:not(.is-open) .nav__actions > .ck-cart { display: inline-flex; }
+  .nav:not(.is-open) .ck-cart { width: 44px; height: 44px; }
+  .nav.is-open .nav__links { padding-bottom: 300px; }
+  .nav.is-open .nav__actions .ck-search input { height: 52px; }
+  .nav.is-open .ck-account { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
+  .nav.is-open .ck-signin, .nav.is-open .ck-sheet-register { justify-content: center; width: 100%; }
+  .nav.is-open .ck-sheet-register {
+    display: inline-flex; align-items: center; height: 48px; padding: 0 16px; border: 0; border-radius: var(--r-btn);
+    background: #fff1e6; color: #1f2b4d; font: 500 15px/1 var(--font-text); cursor: pointer;
+  }
+  .nav.is-open .ck-acct { grid-column: 1 / -1; }
+  .nav.is-open .ck-acct__btn { width: 100%; border-radius: var(--r-btn); }
+  .nav.is-open .ck-acct__btn .chev { margin-left: auto; }
+  .nav.is-open .ck-acct__menu { top: auto; bottom: calc(100% + 8px); left: 0; right: 0; }
+  .nav.is-open .ck-cart { width: 100%; justify-content: center; gap: 10px; }
+  .nav.is-open .ck-cart .ck-cart__label { display: inline; }
+  .nav.is-open .ck-cart .cart-count { position: static; box-shadow: none; }
+}
+/* under 480px the bar holds the logo, the quote list and the menu button; Request a quote is in the hero and the sheet */
+@media (max-width: 479px) {
+  .nav:not(.is-open) .nav__actions > .btn--primary { display: none; }
 }
 
 /* ---------------------------------------------------------------- 3. product cards and chips (home, category, product) */
@@ -124,27 +229,41 @@ img { max-width: 100%; }
 .ck-crumbs .sep { color: var(--muted); }
 
 /* ---------------------------------------------------------------- 4. the close and the footer */
-footer.closing .closing__cta { gap: var(--s-6); }
+footer.closing .closing__cta { gap: var(--s-7); }
+@media (max-width: 1279px) { footer.closing .closing__cta { gap: var(--s-5); } footer.closing .closing__links { gap: var(--s-5); } }
+/* a laptop and wider: the close sits in the middle of the space above the links, not at its top */
+@media (min-width: 1024px) { footer.closing .closing__cta { justify-content: center; } }
+/* About and Contact only: Archivo (semibold headings); the rest of the site keeps Mona Sans */
+#about, footer#contact { --font-display: "Archivo", system-ui, sans-serif; --font-text: "Archivo", system-ui, sans-serif; --display-tracking: -0.025em; --display-tracking-xl: -0.035em; --display-stretch: 110%; font-family: var(--font-text); }
+#about h2, footer.closing .closing__cta h2 { font-weight: 600; }
+@media (max-width: 639px) { #about, footer#contact { --display-stretch: 96%; } }
 footer.closing .closing__cta .section-head--row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--s-5); align-items: end; }
 footer.closing .closing__cta .section-head--row > div { grid-column: 1 / span 6; }
 footer.closing .closing__cta .section-head--row > .btn { grid-column: 7 / -1; width: 100%; }
 @media (max-width: 1023px) { footer.closing .closing__cta .section-head--row > div, footer.closing .closing__cta .section-head--row > .btn { grid-column: 1 / -1; } }
-@media (max-width: 639px) {
-  .closing__links .grid > .span-4 { grid-column: 1 / -1; }
-  .closing__links .grid > .span-2 { grid-column: span 6; }
-}
+/* the links row: Company over the left half, Visit on the email card's line (column 7); a phone stacks them */
+@media (min-width: 640px) and (max-width: 1023px) { .closing__links .grid > .footer__col { grid-column: auto / span 6; } }
+@media (max-width: 639px) { .closing__links .grid > .footer__col { grid-column: 1 / -1; } }
 /* a phone: the bar holds the wordmark, the button and the menu; under 360px the gift-box mark alone */
 @media (max-width: 479px) { .nav__bar .ck-logo img { display: none; } .nav__bar .ck-logo__name { font-size: 17px; } }
 @media (max-width: 359px) { .nav__bar .ck-logo img { display: block; } .nav__bar .ck-logo__name { display: none; } }
 .footer ul.ck-direct.grid { column-gap: var(--gutter); row-gap: var(--s-4); }
-@media (max-width: 1023px) { .ck-direct.grid > li { grid-column: span 6; } }
+@media (max-width: 1023px) { .ck-direct.grid > li { grid-column: span 6; } .ck-direct.grid > li:last-child { grid-column: 1 / -1; } }
 @media (max-width: 639px) { .ck-direct.grid > li { grid-column: 1 / -1; } }
 .ck-direct { list-style: none; padding: 0; margin: 0; }
-.ck-direct li { display: grid; gap: var(--s-1); }
-.ck-direct a { font: var(--display-weight) 20px/1.2 var(--font-display); letter-spacing: -0.01em; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 5px; text-decoration-thickness: 1px; }
-.ck-direct a:hover { text-decoration-color: currentColor; }
+/* the three contacts as white cards on the navy: an orange disc, the label, the number or address in navy */
+.footer .ck-direct .ck-direct__card { --card: #fff; background: #fff; color: #1f2b4d; border: 0; height: 100%; display: grid; grid-template-columns: auto 1fr; column-gap: var(--s-4); row-gap: 2px; align-items: center; padding: var(--s-5); }
+.ck-direct__card { position: relative; }
+.ck-direct__card a.ck-direct__value::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }   /* the whole card answers a tap */
+.ck-direct__card:has(a:hover) { box-shadow: 0 14px 28px -14px rgba(0, 0, 0, .6); }
+.ck-direct__icon { grid-row: 1 / span 2; width: 48px; height: 48px; border-radius: 999px; display: grid; place-items: center; background: #ff6b00; color: #111; font-size: 20px; }
+.ck-direct__card .t-label { color: #5f6984; }
+.ck-direct__value { font: 600 20px/1.2 var(--font-display); letter-spacing: -0.01em; color: #1f2b4d; overflow-wrap: break-word; display: inline-block; padding-block: 10px 6px; text-decoration: underline; text-decoration-color: rgba(31, 43, 77, .3); text-underline-offset: 5px; text-decoration-thickness: 1px; }
+footer.closing .ck-direct .ck-direct__card a.ck-direct__value:hover { color: #111; text-decoration-color: #ff6b00; }   /* black on the white card (the kit's footer hover would turn it white) */
+@media (min-width: 1024px) and (max-width: 1279px) { .ck-direct.grid > li { grid-column: auto / span 4; } .ck-direct__value { font-size: 18px; } }
+@media (max-width: 639px) { .footer .ck-direct .ck-direct__card { padding: var(--s-4); } .ck-direct__icon { width: 40px; height: 40px; font-size: 17px; } .ck-direct__value { font-size: 18px; } }
 .footer ul.ck-two-col { grid-template-columns: 1fr 1fr; column-gap: var(--gutter); }
-.ck-address { font-size: var(--t-small); line-height: 1.6; color: var(--ink); max-width: 28ch; }
+.ck-address { font-size: var(--t-body); line-height: 1.6; color: var(--ink); max-width: 40ch; }
 .footer-payments { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
 .footer-payments img { height: 24px; width: auto; object-fit: contain; }
 
@@ -849,6 +968,8 @@ footer.closing .closing__cta .section-head--row > .btn { grid-column: 7 / -1; wi
 .lm-overlay { background: color-mix(in oklab, var(--p-ink) 55%, transparent); backdrop-filter: none; }
 .lm-card { border-radius: var(--r-lg); box-shadow: 0 24px 64px color-mix(in oklab, var(--p-ink) 25%, transparent); background: var(--p-bg); }
 .lm-brand { font: 900 22px/1 "Poppins", var(--font-display); background: linear-gradient(135deg, #FF6B00 0%, #FF8C42 50%, #FFB347 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+/* on the windows' orange header the orange wordmark vanished: there it is white on a light pill */
+.lm-header .lm-brand { padding: 5px 14px; border-radius: 999px; background: rgb(255 255 255 / .22); -webkit-background-clip: border-box; background-clip: border-box; -webkit-text-fill-color: #fff; color: #fff; font-size: 18px; }
 .lm-tagline, .lm-optional, .lm-switch { color: var(--p-muted); }
 .lm-field label { color: var(--p-ink); font: 500 14px/1.4 var(--font-text); }
 .lm-field input, .qm-select, .qm-textarea, .qm-date { font: 400 16px/1.4 var(--font-text); }
@@ -865,11 +986,11 @@ footer.closing .closing__cta .section-head--row > .btn { grid-column: 7 / -1; wi
   .footer-payments img { height: 20px; }
 }
 
-/* the quote cart drawer (main.js, static pages) waits off-screen to the right: keep it out of the
+/* the old quote cart drawer (no longer built by any script) waits off-screen to the right: keep it out of the
    layout and the tab order until it opens */
 .cart-drawer:not(.open) { display: none; }
 
-/* a page whose first block is not a design-system section (the staff login, pages/login.php) starts under the fixed header */
+/* a page whose first block is not a design-system section (the staff login, admin/login.php) starts under the fixed header */
 main#top > :first-child:not(section) { margin-top: calc(var(--nav) + var(--s-7)); }
 
 /* ================================================================ 6. orange, white and navy (the restyle)
@@ -892,9 +1013,11 @@ main#top > :first-child:not(section) { margin-top: calc(var(--nav) + var(--s-7))
   .nav__bar { height: 72px; }
   .ck-catalogue > .nav__menu { display: none !important; }
 }
+/* the navy row: each category, and on hover its subcategories in columns with their products under them; a click
+   opens the category's page (global.js keeps a narrower panel inside the screen) */
 .mega-menu-bar { display: none; }
+@media (min-width: 1024px) { .mega-menu-bar { display: block; height: 48px; color: #fff; } .mega-menu-bar :focus-visible { outline-color: #fff; } }
 @media (min-width: 1024px) {
-  .mega-menu-bar { display: block; height: 48px; color: #fff; }
   .mega-menu-nav { display: flex; align-items: stretch; justify-content: space-between; height: 100%; list-style: none; margin: 0; padding: 0; }
   .mega-menu-item { display: flex; align-items: stretch; }
   .mega-menu-link {
@@ -914,7 +1037,6 @@ main#top > :first-child:not(section) { margin-top: calc(var(--nav) + var(--s-7))
   .mega-menu-item:hover > .mega-menu-link::after, .mega-menu-item:focus-within > .mega-menu-link::after,
   .mega-menu-item.active-cat > .mega-menu-link::after { transform: scaleX(1); }
   .mega-menu-item:hover > .mega-menu-link .chev, .mega-menu-item:focus-within > .mega-menu-link .chev { transform: rotate(180deg); }
-  .mega-menu-bar :focus-visible { outline-color: #fff; }
 
   /* the dropdown: the category's subcategories as columns, its products under each, "See all" on orange */
   .mega-dropdown {
@@ -967,9 +1089,6 @@ main#top > :first-child:not(section) { margin-top: calc(var(--nav) + var(--s-7))
 
 /* the bar's words: an orange underline; the search on the light grey */
 .nav__bar .nav__link::before, .nav__bar .nav__link[aria-current="page"]::after { background: #ff6b00; height: 3px; }
-.ck-search input { background: #f4f6fa; border-color: transparent; }
-.ck-search input:hover { border-color: var(--line-strong); }
-.ck-cart .cart-count { background: #ff6b00; color: #111; }
 
 /* chips: navy outline, orange on hover, navy when current */
 .ck-chip:hover { background: #ff6b00; border-color: #ff6b00; color: #111; }
@@ -979,18 +1098,152 @@ main#top > :first-child:not(section) { margin-top: calc(var(--nav) + var(--s-7))
 .ck-card .ck-card__img { background: var(--ck-peach); }
 .ck-card:nth-child(even) .ck-card__img { background: var(--ck-sky); }
 a.ck-card:hover { border-color: #ff6b00; }
-.ck-card p.product-card-price {
+.ck-card .product-card-price {
   justify-self: start; align-self: start; display: inline-flex; margin-top: 6px; padding: 3px 10px; border-radius: 999px;
   background: var(--ck-peach); color: var(--p-ink); font-size: 14px; font-weight: 500;
 }
 
 /* the close and the footer on navy (footer-dark): the one orange button, the contacts in white */
-footer.closing.ground-inverse .ck-direct a { color: var(--ink); }
 footer.closing.ground-inverse .footer__col a:hover { color: #ffb27a; }
 
 /* the legal row's line in orange's tint */
-@media (max-width: 1023px) { .nav.is-open .ck-account { justify-content: center; gap: var(--s-6); } }
 /* a laptop and wider: the navy category bar is the catalogue, so the bar's "Catalogue" word stays in the phone sheet only */
 @media (min-width: 1024px) { .nav__links > .ck-catalogue { display: none; } }
-@media (min-width: 1024px) and (max-width: 1279px) { .nav__links .nav__link { font-size: 14px; } }
-@media (min-width: 1280px) and (max-width: 1439px) { .ck-search input { width: 180px; } }
+
+/* ---------------------------------------------------------------- 7. the quote list (assets/js/quote-list.js)
+   The add button on every product and variant card, the panel that slides in from the right, and the notice
+   under the header after an add. White panel, navy words, orange for the count and the one main button. */
+.ck-add {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 2 * var(--s-2));
+  min-height: 44px; margin: var(--s-3) var(--s-2) var(--s-2); padding: 0 14px; border-radius: var(--r-btn);
+  background: #fff; color: #1f2b4d; border: 1.5px solid var(--ck-ctl-line); font: 500 15px/1 var(--font-text); cursor: pointer;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), transform 120ms var(--ease);
+  position: relative; z-index: 2;
+}
+.ck-add::before { content: "+"; font: 500 20px/1 var(--font-text); margin-top: -2px; }
+.ck-add:hover { border-color: #ff6b00; background: #fff7f0; }
+.ck-add:active { transform: scale(.97); }
+.ck-add.is-added { background: #fff1e6; border-color: #ff6b00; }
+.ck-add.is-added::before { content: "✓"; font-size: 15px; margin-top: 0; color: #c25000; }
+
+/* a card with its own add button: the card is a <div>, its picture, name and price one link */
+div.ck-card { display: flex; flex-direction: column; }
+.ck-card__link { display: flex; flex-direction: column; flex: 1; color: inherit; text-decoration: none; }
+.ck-card__link:focus-visible { outline-offset: 4px; }
+div.ck-card:has(> .ck-card__link:hover) { border-color: #ff6b00; transform: translateY(-2px); }
+div.ck-card { transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease); }
+@media (prefers-reduced-motion: reduce) { div.ck-card:has(> .ck-card__link:hover) { transform: none; } }
+button.ck-card__link { background: none; border: 0; padding: 0; text-align: left; font: inherit; cursor: pointer; }
+
+.ck-ql { position: fixed; inset: 0; z-index: 2400; }   /* above the quote form (2200): "Edit the list" opens over it */
+.ck-ql[hidden] { display: none; }
+.ck-ql__shade { position: absolute; inset: 0; background: rgb(17 24 39 / .45); opacity: 0; transition: opacity 200ms var(--ease); }
+.ck-ql__panel {
+  position: absolute; top: 0; right: 0; bottom: 0; width: min(440px, 100%); display: flex; flex-direction: column;
+  background: #fff; color: #1f2b4d; box-shadow: -24px 0 48px -24px rgb(31 43 77 / .4);
+  transform: translateX(100%); transition: transform 220ms var(--ease);
+}
+.ck-ql.is-open .ck-ql__shade { opacity: 1; }
+.ck-ql.is-open .ck-ql__panel { transform: none; }
+@media (prefers-reduced-motion: reduce) { .ck-ql__panel, .ck-ql__shade { transition: none; } }
+.ck-ql__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-5) var(--s-5) var(--s-4); border-bottom: 1px solid var(--ck-ctl-line); }
+.ck-ql__head h2 { display: flex; align-items: center; gap: 10px; margin: 0; font: 600 22px/1.2 var(--font-display); letter-spacing: -0.01em; color: #1f2b4d; }
+.ck-ql__count { min-width: 26px; height: 26px; padding: 0 8px; border-radius: 999px; display: inline-grid; place-items: center; background: #ff6b00; color: #111; font: 600 14px/1 var(--font-text); }
+.ck-ql__x { width: 44px; height: 44px; display: grid; place-items: center; border: 1.5px solid var(--ck-ctl-line); border-radius: 999px; background: #fff; color: #1f2b4d; cursor: pointer; }
+.ck-ql__x:hover { border-color: #ff6b00; }
+.ck-ql__x svg { width: 16px; height: 16px; }
+.ck-ql__list { list-style: none; margin: 0; padding: var(--s-2) var(--s-5); flex: 1; overflow-y: auto; }
+.ck-ql__item {
+  display: grid; grid-template-columns: 28px 72px 1fr; grid-template-areas: "tick img what" "tick img qty" "tick img remove";
+  column-gap: var(--s-4); row-gap: var(--s-2); padding: var(--s-4) 0; border-bottom: 1px solid var(--ck-ctl-line);
+}
+.ck-ql__img { grid-area: img; width: 72px; height: 72px; border-radius: 12px; background: #fff1e6; overflow: hidden; }
+.ck-ql__img img { width: 100%; height: 100%; object-fit: contain; padding: 6px; }
+.ck-ql__what { grid-area: what; display: grid; gap: 3px; }
+.ck-ql__name { font: 600 16px/1.3 var(--font-text); }
+.ck-ql__variant { font: 400 14px/1.35 var(--font-text); color: #5f6984; }
+.ck-ql__price { font: 500 14px/1.3 var(--font-text); color: #1f2b4d; }
+.ck-ql__qty { grid-area: qty; display: inline-flex; align-items: center; gap: 6px; }
+.ck-ql__qty button {
+  width: 44px; height: 44px; border-radius: 999px; border: 1.5px solid var(--ck-ctl-line); background: #fff; color: #1f2b4d;
+  font: 500 20px/1 var(--font-text); cursor: pointer;
+}
+.ck-ql__qty button:hover:not(:disabled) { border-color: #ff6b00; background: #fff7f0; }
+.ck-ql__qty button:disabled { opacity: .4; cursor: default; }
+.ck-ql__qty input {
+  width: 76px; height: 44px; text-align: center; border: 1.5px solid var(--ck-ctl-line); border-radius: 10px;
+  font: 600 16px/1 var(--font-text); color: #1f2b4d; -moz-appearance: textfield;
+}
+.ck-ql__qty input::-webkit-inner-spin-button, .ck-ql__qty input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.ck-ql__pcs { font: 500 14px/1 var(--font-text); color: #5f6984; }
+.ck-ql__remove { grid-area: remove; justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: #a33a00; font: 500 14px/1 var(--font-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ck-ql__empty { display: grid; gap: var(--s-3); justify-items: start; padding: var(--s-7) 0; }
+.ck-ql__empty p { margin: 0; color: #5f6984; line-height: 1.55; }
+.ck-ql__empty .ck-ql__empty-h { font: 600 20px/1.3 var(--font-display); color: #1f2b4d; }
+.ck-ql__foot { display: grid; gap: var(--s-3); padding: var(--s-4) var(--s-5) calc(var(--s-5) + env(safe-area-inset-bottom)); border-top: 1px solid var(--ck-ctl-line); background: #fff7f0; }
+.ck-ql__sum { display: flex; justify-content: space-between; margin: 0; font: 600 15px/1.3 var(--font-text); }
+.ck-ql__sum span:last-child { font-weight: 400; color: #5f6984; }
+.ck-ql__go { width: 100%; height: 52px; font-size: 16px; }
+.ck-ql__row { display: flex; justify-content: space-between; }
+.ck-ql__text { min-height: 44px; padding: 0; border: 0; background: none; color: #1f2b4d; font: 500 15px/1 var(--font-text); text-decoration: underline; text-decoration-color: rgb(31 43 77 / .3); text-underline-offset: 4px; cursor: pointer; }
+.ck-ql__text:hover { text-decoration-color: #ff6b00; }
+.ck-ql__note { margin: 0; font-size: 13px; line-height: 1.45; color: #5f6984; }
+
+.ck-ql-notice {
+  position: fixed; z-index: 1900; top: calc(var(--nav, 72px) + 12px); right: max(var(--gut, 16px), calc((100vw - 1280px) / 2));
+  display: flex; align-items: center; gap: 12px; max-width: min(440px, calc(100vw - 32px)); padding: 10px 10px 10px 14px;
+  background: #1f2b4d; color: #fff; border-radius: 14px; box-shadow: 0 20px 40px -16px rgb(31 43 77 / .55);
+  font: 400 15px/1.35 var(--font-text); opacity: 0; transform: translateY(-8px); pointer-events: none;
+  transition: opacity 180ms var(--ease), transform 180ms var(--ease);
+}
+.ck-ql-notice.is-on { opacity: 1; transform: none; pointer-events: auto; }
+.ck-ql-notice__tick { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 999px; background: #ff6b00; color: #111; font-weight: 700; }
+.ck-ql-notice button { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: #fff; color: #1f2b4d; font: 600 14px/1 var(--font-text); cursor: pointer; }
+.ck-ql-notice button:hover { background: #ffe3cc; }
+@media (max-width: 639px) { .ck-ql-notice { left: 16px; right: 16px; max-width: none; } }
+
+/* a product card's preview: two lines of its description under the name, the rest in the product's page */
+.ck-card .product-card-desc { display: block; margin: 6px var(--s-2) 0; font: 400 14px/1.45 var(--font-text); color: #5f6984; }
+.ck-card .product-card-desc + .product-card-price { margin-top: 10px; }
+/* the homepage cards carry a long and a short preview (index.php): the short one on a phone */
+.ck-desc-short { display: none; }
+@media (max-width: 639px) { .ck-desc-long { display: none; } .ck-desc-short { display: inline; } .ck-card .product-card-desc { font-size: 13px; } }
+
+/* the list's checklist: a box per item (ticked items go into the quote), "Select all" over the list */
+.ck-ql__tick { grid-area: tick; align-self: start; display: grid; place-items: center; width: 28px; height: 44px; margin-top: 14px; cursor: pointer; }
+.ck-ql__tick input, .ck-ql__allrow input, .qm-cart__use input { width: 20px; height: 20px; margin: 0; accent-color: #ff6b00; cursor: pointer; }
+.ck-ql__item.is-off .ck-ql__img, .ck-ql__item.is-off .ck-ql__what { opacity: .5; }
+.ck-ql__all { padding: var(--s-3) var(--s-5) 0; }
+.ck-ql__all[hidden] { display: none; }
+.ck-ql__allrow { display: flex; align-items: center; gap: 12px; min-height: 44px; font: 600 15px/1 var(--font-text); color: #1f2b4d; cursor: pointer; }
+.ck-ql__allrow span { margin-left: auto; font-weight: 400; font-size: 14px; color: #5f6984; }
+.ck-ql__go:disabled { background: #eef0f5; color: #5f6984; cursor: default; }
+
+/* the quote form: the ticked items at the top of its Product step */
+.qm-cart { margin: 0 0 var(--s-4); padding: var(--s-3) var(--s-4); border: 1.5px solid #ffd2b0; border-radius: 14px; background: #fff7f0; }
+.qm-cart[hidden] { display: none; }
+.qm-cart__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; }
+.lm-panel label.qm-cart__use { display: flex; align-items: center; gap: 10px; min-height: 44px; font: 600 15px/1.3 var(--font-text); color: #1f2b4d; cursor: pointer; }
+.qm-cart__edit { min-height: 44px; padding: 0; border: 0; background: none; color: #1f2b4d; font: 500 14px/1 var(--font-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.qm-cart__items { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: grid; gap: 6px; max-height: 168px; overflow-y: auto; }
+.qm-cart__items.is-off { opacity: .45; }
+.qm-cart__items li { display: flex; justify-content: space-between; gap: var(--s-3); padding: 8px 12px; background: #fff; border-radius: 10px; font: 400 14px/1.35 var(--font-text); color: #1f2b4d; }
+.qm-cart__items em { font-style: normal; color: #5f6984; }
+.qm-cart__items strong { flex: none; font-weight: 600; }
+
+/* the logo upload: a dashed drop area (the file input covers it, so a dropped file lands in it) */
+.lm-field label.qm-drop {
+  position: relative; display: flex; align-items: center; gap: 14px; font: 400 15px/1.35 var(--font-text); padding: 16px 18px; border: 2px dashed #ffb27a; border-radius: 14px;
+  background: #fffaf6; color: #1f2b4d; cursor: pointer; transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.qm-drop:hover, .qm-drop.is-over, .qm-drop:focus-within { background: #fff1e6; border-color: #ff6b00; }
+.qm-drop input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.qm-drop:focus-within { outline: 2px solid #1f2b4d; outline-offset: 2px; }
+.lm-field .qm-drop__icon i { color: #111; font-size: 18px; }
+.qm-drop__icon { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 999px; background: #ff6b00; color: #111; font-size: 18px; }
+.qm-drop__text { display: grid; gap: 4px; font: 400 15px/1.35 var(--font-text); }
+.qm-drop__text span { font-size: 13px; color: #5f6984; }
+.qm-file { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font: 500 14px/1.3 var(--font-text); color: #1f2b4d; }
+.qm-file[hidden] { display: none; }
+.qm-file i { color: #c25000; }
+.qm-file__remove { margin-left: auto; min-height: 44px; padding: 0 4px; border: 0; background: none; color: #a33a00; font: 500 14px/1 var(--font-text); text-decoration: underline; cursor: pointer; }

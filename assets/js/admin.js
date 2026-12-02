@@ -1,6 +1,6 @@
 /**
  * ============================================================
- * assets/js/admin.js — Staff portal shell (all pages in pages/)
+ * assets/js/admin.js — Staff portal shell (all pages in admin/)
  *   - Desktop: the menu button collapses the sidebar to an icon rail (remembered)
  *   - Tablets/phones: off-canvas sidebar toggle
  *   - Closes on overlay click, Escape, or when a nav link is chosen

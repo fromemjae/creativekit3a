@@ -1,7 +1,7 @@
 /**
  * ============================================================
  * assets/css/reports.css — Dedicated Styles for Summary Reports
- * Paired with: /pages/reports.php
+ * Paired with: /admin/reports.php
  * ============================================================
  */
 
@@ -267,3 +267,8 @@
     break-inside: avoid;
   }
 }
+
+/* a narrow screen: a section's title and its count wrap onto two lines instead of pushing past the edge */
+.section-title-wrap { flex-wrap: wrap; gap: 8px 12px; }
+.section-title-wrap h2 { min-width: 0; }
+.section-count { white-space: nowrap; }

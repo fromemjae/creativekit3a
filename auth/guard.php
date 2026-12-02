@@ -21,7 +21,7 @@ if (!isset($_SESSION['user_id']) || empty($_SESSION['user_id'])) {
     if (function_exists('set_flash')) {
         set_flash('warning', 'Please sign in to access this page.');
     }
-    header('Location: ' . BASE_URL . '/pages/login.php?msg=please_login');
+    header('Location: ' . BASE_URL . '/admin/login.php?msg=please_login');
     exit;
 }
 
@@ -42,7 +42,7 @@ if ($guard_pdo) {
         if (function_exists('set_flash')) {
             set_flash('warning', $expired ? 'Your session ended. Please sign in again.' : 'This account is no longer active. Please contact an administrator.');
         }
-        header('Location: ' . BASE_URL . '/pages/login.php');
+        header('Location: ' . BASE_URL . '/admin/login.php');
         exit;
     }
     $_SESSION['user_role']  = $guard_user['role'];
@@ -71,7 +71,7 @@ if (isset($required_role)) {
         if (function_exists('set_flash')) {
             set_flash('danger', 'Access denied. You do not have permission to view that resource.');
         }
-        header('Location: ' . BASE_URL . '/pages/dashboard.php?msg=access_denied');
+        header('Location: ' . BASE_URL . '/admin/dashboard.php?msg=access_denied');
         exit;
     }
 }

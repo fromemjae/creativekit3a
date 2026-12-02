@@ -7,8 +7,21 @@
 
 require_once __DIR__ . '/../config/db.php';
 
-// Only handle POST requests
+// Sign In modal (top bar) → errors return to the same page and reopen the modal;
+// the full login page (admin/login.php) → errors return there.
+$from_modal = !empty($_POST['from_modal']);
+$return_to  = safe_return_to($_POST['return_to'] ?? '');
+$fail_url   = $from_modal ? $return_to : BASE_URL . '/admin/login.php';
+
+// Only handle POST requests (a visit by address goes to the sign-in page)
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: ' . BASE_URL . '/admin/login.php');
+    exit;
+}
+
+// The form must come from this site (CSRF token, config/db.php)
+if (!csrf_valid()) {
+    $_SESSION['login_errors'] = ['That form had expired. Please sign in again.'];
     header('Location: ' . $fail_url);
     exit;
 }
@@ -16,12 +29,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 // Retrieve and sanitize inputs ($_POST)
 $email    = trim($_POST['email'] ?? '');
 $password = $_POST['password'] ?? '';
-
-// Sign In modal (top bar) → errors return to the same page and reopen the modal;
-// the full login page (pages/login.php) → errors return there.
-$from_modal = !empty($_POST['from_modal']);
-$return_to  = safe_return_to($_POST['return_to'] ?? '');
-$fail_url   = $from_modal ? $return_to : BASE_URL . '/pages/login.php';
 
 // Server-side validation
 $errors = [];
@@ -61,9 +68,10 @@ $stmt->execute([':email' => $email]);
 $user = $stmt->fetch();
 
 // Authentication logic using if-else statements
-if (!$user) {
-    // User not found
-    $_SESSION['login_errors'] = ['No account found with that email address.'];
+if (!$user || !password_verify($password, $user['password_hash'])) {
+    // Unknown email or wrong password: one message for both, so the form does not tell
+    // a stranger which email addresses have accounts
+    $_SESSION['login_errors'] = ['The email or password is incorrect. Please try again.'];
     $_SESSION['login_email']  = $email;
     header('Location: ' . $fail_url);
     exit;
@@ -73,14 +81,8 @@ if (!$user) {
     $_SESSION['login_email']  = $email;
     header('Location: ' . $fail_url);
     exit;
-} elseif (!password_verify($password, $user['password_hash'])) {
-    // Wrong password
-    $_SESSION['login_errors'] = ['Incorrect password. Please try again.'];
-    $_SESSION['login_email']  = $email;
-    header('Location: ' . $fail_url);
-    exit;
 } elseif ($user['org_status'] === 'suspended') {
-    // The account's organization is suspended (pages/super-admin.php)
+    // The account's organization is suspended (admin/super-admin.php)
     $_SESSION['login_errors'] = ['Your organization\'s access is suspended. Please contact CreativeKit3A.'];
     $_SESSION['login_email']  = $email;
     header('Location: ' . $fail_url);
@@ -111,7 +113,7 @@ if (!$user) {
 
     // Staff & admins go to the portal; customers return to the storefront
     if (in_array($user['role'], ['admin', 'staff'], true)) {
-        header('Location: ' . BASE_URL . '/pages/dashboard.php');
+        header('Location: ' . BASE_URL . '/admin/dashboard.php');
     } else {
         header('Location: ' . ($from_modal ? $return_to : BASE_URL . '/'));
     }

@@ -1,240 +1,92 @@
 <?php
 /**
- * admin/index.php — Management Information, Inventory & Purchasing Portal
- * CreativeKit 3A Enterprise Management Portal
- * Supports both standalone browser execution and live MySQL database integration.
- *
- * Layout (restyle 2026-11): a navy side menu (the three systems, the tools, the signed-in admin) beside a white work area
- * whose top bar names the open system. Same tokens as the storefront: white, navy #1f2b4d, orange #ff6b00, Mona Sans.
- * Every id, data-tab and AdminApp handler is unchanged; admin-system.js still renders every table.
+ * admin/index.php — Management portal: the information (MIS), inventory and purchasing systems
+ * Admins only, through the same sign-in and sidebar as every other page in admin/.
+ * Look: the super admin console's components (assets/css/super-admin.css): a navy overview with the
+ * live counts, the three systems as tabs, then each system's cards and tables.
+ * admin-system.js still renders every table and count (stock, movements, purchase orders, suppliers);
+ * its data is demo data kept in this browser (localStorage), as before.
  */
 
-require_once __DIR__ . '/../includes/db.php';
-$pdo = get_db_connection();
-$db_connected = ($pdo !== null);
+require_once __DIR__ . '/../config/db.php';
+$required_role = 'admin';
+require_once __DIR__ . '/../auth/guard.php';
 
-// Fetch quick stats from MySQL if available
-$db_metrics = null;
-if ($db_connected) {
-    try {
-        $stmt = $pdo->query("SELECT * FROM v_mis_executive_kpi");
-        $db_metrics = $stmt->fetch();
-    } catch (\Throwable $e) {
-        $db_metrics = null;
-    }
-}
+$page_title    = 'Management portal | CreativeKit3A';
+$extra_css     = ['/assets/css/admin.css', '/assets/css/super-admin.css', '/assets/css/admin-system.css'];
+$extra_js      = ['/assets/js/admin-system.js'];
+$admin_heading = 'Management portal';
+$console_head  = true;
+
+include __DIR__ . '/../includes/head.php';
 ?>
-<!DOCTYPE html>
-<html lang="en" data-type="service">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
-  <title>Management portal | CreativeKit3A</title>
-  <meta name="description" content="CreativeKit3A staff portal: stock across three warehouses, purchase orders and suppliers, and the activity log.">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#1f2b4d">
-  <meta name="page-type" content="service">
-  <meta name="site-kind" content="other">
-  <link rel="icon" href="../assets/images/logo.png">
+<body class="admin-body adm-portal">
+<?php include __DIR__ . '/../includes/admin-layout.php'; ?>
 
-  <!-- Mona Sans, the storefront's face -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,400..700&family=Poppins:wght@900&display=swap">
+<main class="sa" id="sa-main">
 
-  <!-- Font Awesome -->
-  <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
-        crossorigin="anonymous" referrerpolicy="no-referrer">
-
-  <!-- Admin System Stylesheet -->
-  <link rel="stylesheet" href="../assets/css/admin-system.css">
-</head>
-<body class="admin-body">
-
-  <!-- ============================================================
-       SIGNED OUT: the sign-in page (header.nav and one screen). admin-system.js swaps it for the portal after sign-in;
-       without a script it stays, and the portal (which needs the script) stays hidden.
-       ============================================================ -->
-  <header class="nav adm-pub-nav" id="adm-pub-nav">
-    <div class="wrap adm-pub-nav__in">
-      <a class="adm-skip" href="#gate-admin-email">Skip to the sign-in form</a>
-      <a href="index.php" class="admin-brand">
-        <span class="adm-logo"><img src="../assets/images/logo.png" alt="" width="28" height="28"></span>
-        <span class="adm-brand-text">
-          <span class="admin-brand-title">CreativeKit3A</span>
-          <span class="admin-brand-badge">Management portal</span>
-        </span>
-      </a>
-      <a class="adm-pub-nav__link" href="../index.php"><i class="fas fa-arrow-left" aria-hidden="true"></i> <span><span class="adm-pub-nav__long">Return to Public </span>Storefront</span></a>
+  <!-- 1. Overview: the three systems and their live counts (filled by admin-system.js) -->
+  <section class="sa-hero" data-enter aria-labelledby="portal-title">
+    <div class="wrap">
+    <div class="sa-hero__text">
+      <p class="sa-eyebrow">Management portal</p>
+      <h1 id="portal-title">Stock, purchase orders and suppliers for the corporate giveaways store</h1>
+      <p class="sa-lead">The information, inventory and purchasing systems in one place: see what is in the warehouses, adjust stock and raise purchase orders to suppliers.</p>
+      <div class="sa-hero__actions">
+        <button type="button" class="sa-btn sa-btn--primary" onclick="AdminApp.openCreatePOModal()">Create a purchase order</button>
+        <button type="button" class="sa-btn sa-btn--ghost" onclick="AdminApp.exportReportCSV()">Export the inventory</button>
+      </div>
     </div>
-  </header>
+    <ul class="sa-stats" aria-label="Live counts">
+      <li class="sa-stat sa-stat--orange">
+        <span class="sa-stat__label"><i class="fas fa-coins" aria-hidden="true"></i> Inventory value</span>
+        <strong class="sa-stat__value sa-stat__value--money" id="kpi-inventory-val">₱0.00</strong>
+        <span class="sa-stat__note">stock in the warehouses</span>
+      </li>
+      <li class="sa-stat">
+        <span class="sa-stat__label"><i class="fas fa-cubes" aria-hidden="true"></i> Units on hand</span>
+        <strong class="sa-stat__value" id="kpi-inventory-units">0</strong>
+        <span class="sa-stat__note">across 3 storage hubs</span>
+      </li>
+      <li class="sa-stat">
+        <span class="sa-stat__label"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> Low stock</span>
+        <strong class="sa-stat__value" id="kpi-low-stock">0</strong>
+        <span class="sa-stat__note">items below reorder level</span>
+      </li>
+      <li class="sa-stat">
+        <span class="sa-stat__label"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i> Open orders</span>
+        <strong class="sa-stat__value" id="kpi-active-pos">0</strong>
+        <span class="sa-stat__note">pending or in transit</span>
+      </li>
+      <li class="sa-stat sa-stat--navy sa-stat--wide">
+        <span class="sa-stat__label"><i class="fas fa-truck" aria-hidden="true"></i> Procurement spend</span>
+        <strong class="sa-stat__value sa-stat__value--money" id="kpi-procurement-spend">₱0.00</strong>
+        <span class="sa-stat__note">received purchase orders</span>
+      </li>
+    </ul>
+    </div>
+  </section>
 
-  <main class="adm-pub-main" id="adm-pub-main">
-    <section class="hero adm-signin" id="admin-auth-gate" data-enter>
-      <div class="wrap"><div class="hero-text adm-signin__grid">
-        <div class="adm-signin__text">
-          <p class="adm-signin__eyebrow">Staff only</p>
-          <h1 id="gate-title">Corporate giveaways management portal</h1>
-          <p class="adm-signin__lead">Stock in 3 warehouses (Quezon City, Taguig and Cebu), purchase orders and the supplier directory. This management portal is restricted to authorized CreativeKit 3A administrators and procurement officers.</p>
+  <!-- 2. The three systems as tabs (admin-system.js switches the panels) -->
+  <nav class="sa-jump adm-systems" aria-label="Systems">
+    <button type="button" class="admin-tab active" data-tab="information" aria-current="page"><i class="fas fa-chart-pie" aria-hidden="true"></i> Information</button>
+    <button type="button" class="admin-tab" data-tab="inventory"><i class="fas fa-boxes-stacked" aria-hidden="true"></i> Inventory <span id="tab-badge-inventory">0</span></button>
+    <button type="button" class="admin-tab" data-tab="purchasing"><i class="fas fa-truck-ramp-box" aria-hidden="true"></i> Purchasing <span id="tab-badge-purchasing">0</span></button>
+  </nav>
 
-          <form onsubmit="AdminApp.handleGateLogin(event)" class="adm-gate__form">
-            <div class="form-group">
-              <label for="gate-admin-email">Admin Email</label>
-              <input type="email" id="gate-admin-email" placeholder="admin@creativekit3a.com" required autocomplete="username">
-            </div>
-            <div class="form-group">
-              <label for="gate-admin-password">Admin Password</label>
-              <input type="password" id="gate-admin-password" placeholder="••••••••" required autocomplete="current-password">
-            </div>
-            <div id="gate-error-msg" class="adm-gate__error" role="alert" style="display:none;"></div>
-            <button type="submit" class="btn-admin btn-admin-primary adm-gate__submit">
-              <i class="fas fa-right-to-bracket" aria-hidden="true"></i> Sign in to the portal
-            </button>
-          </form>
-        </div>
-
-        <div class="adm-signin__range">
-          <img src="../assets/images/admin/tumbler-bamboo.png" alt="Bamboo tumbler with an engraved name" width="240" height="240">
-          <img src="../assets/images/admin/jackets-corporate.png" alt="Three black corporate jackets with a printed logo" width="240" height="174">
-          <img src="../assets/images/admin/laptop-backpack-md.png" alt="Blue laptop bag with a tan strap" width="360" height="315">
-          <img src="../assets/images/admin/desk-organizers-md.png" alt="Bamboo desk organiser with a pen holder" width="360" height="297">
-        </div>
-      </div></div>
-    </section>
-  </main>
-
-  <!-- SIGNED IN: the portal -->
-  <div class="adm-shell" hidden>
-    <script>try{if(localStorage.getItem('ck_admin_side_collapsed')==='1')document.currentScript.parentNode.classList.add('is-collapsed')}catch(e){}</script>
-    <a class="adm-skip" href="#admin-main">Skip to the dashboard</a>
-
-    <!-- Side menu: the three systems, the tools, the signed-in admin -->
-    <aside class="adm-side" id="adm-side" aria-label="Portal menu">
-      <div class="adm-side__head">
-        <a href="index.php" class="admin-brand">
-          <span class="adm-logo"><img src="../assets/images/logo.png" alt="" width="28" height="28" onerror="this.style.display='none'"></span>
-          <span class="adm-brand-text">
-            <span class="admin-brand-title">CreativeKit3A</span>
-            <span class="admin-brand-badge">Management portal</span>
-          </span>
-        </a>
-        <button type="button" class="adm-side__close" data-side-close aria-label="Close the menu"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+  <section class="sa-section adm-system" aria-labelledby="admin-page-title">
+    <div class="wrap">
+    <div class="sa-section__head">
+      <div>
+        <p class="sa-sub adm-system__eyebrow" id="admin-page-eyebrow">Information system (MIS)</p>
+        <h2 id="admin-page-title">Corporate giveaways overview</h2>
       </div>
+      <p class="sa-sub" id="admin-page-date"></p>
+    </div>
 
-      <nav class="adm-nav admin-tabs" aria-label="Systems">
-        <p class="adm-nav__label">Systems</p>
-        <button type="button" class="admin-tab active" data-tab="information" aria-current="page" title="Information">
-          <i class="fas fa-chart-pie" aria-hidden="true"></i>
-          <span class="adm-nav__text">Information <small>MIS overview</small></span>
-        </button>
-        <button type="button" class="admin-tab" data-tab="inventory" title="Inventory">
-          <i class="fas fa-boxes-stacked" aria-hidden="true"></i>
-          <span class="adm-nav__text">Inventory <small>Stock and movements</small></span>
-          <span class="badge" id="tab-badge-inventory">0</span>
-        </button>
-        <button type="button" class="admin-tab" data-tab="purchasing" title="Purchasing">
-          <i class="fas fa-cart-flatbed" aria-hidden="true"></i>
-          <span class="adm-nav__text">Purchasing <small>Orders and suppliers</small></span>
-          <span class="badge" id="tab-badge-purchasing">0</span>
-        </button>
-
-        <p class="adm-nav__label">Tools</p>
-        <button type="button" class="adm-nav__link" onclick="AdminApp.exportReportCSV()" title="Export inventory report">
-          <i class="fas fa-file-csv" aria-hidden="true"></i> <span class="adm-nav__lbl">Export inventory report</span>
-        </button>
-        <a href="../index.php" class="adm-nav__link btn-storefront" title="View storefront">
-          <i class="fas fa-store" aria-hidden="true"></i> <span class="adm-nav__lbl">View storefront</span>
-        </a>
-      </nav>
-
-      <div class="adm-side__foot">
-        <div id="admin-user-display"></div>
-        <div class="adm-status">
-          <!-- Database status pill -->
-          <span class="adm-db <?php echo $db_connected ? 'is-on' : 'is-local'; ?>" title="<?php echo $db_connected ? 'MySQL connected' : 'Local data engine'; ?>">
-            <i class="fas <?php echo $db_connected ? 'fa-database' : 'fa-server'; ?>" aria-hidden="true"></i>
-            <span><?php echo $db_connected ? 'MySQL connected' : 'Local data engine'; ?></span>
-          </span>
-          <span class="admin-clock" title="Local time"><i class="far fa-clock" aria-hidden="true"></i> <span id="admin-clock-time">--:--:--</span></span>
-        </div>
-      </div>
-    </aside>
-    <div class="adm-scrim" data-side-close></div>
-
-    <div class="adm-main">
-      <!-- Top bar: the menu button (collapses the side menu on a desktop, opens the drawer under 1024px) and the open system's name -->
-      <header class="admin-navbar adm-top">
-        <button type="button" class="adm-burger" data-side-toggle aria-controls="adm-side" aria-expanded="false" aria-label="Open the menu">
-          <i class="fas fa-bars" aria-hidden="true"></i>
-        </button>
-        <div class="adm-top__title">
-          <p class="adm-top__eyebrow" id="admin-page-eyebrow">Information system (MIS)</p>
-          <h1 id="admin-page-title">Corporate giveaways overview</h1>
-        </div>
-        <p class="adm-top__date" id="admin-page-date"></p>
-      </header>
-
-      <!-- Main Container -->
-      <main class="admin-container" id="admin-main">
-
-        <!-- ============================================================
-             1. INFORMATION SYSTEM (MIS & EXECUTIVE DASHBOARD)
-             ============================================================ -->
         <section class="tab-content-panel" id="panel-information" aria-labelledby="admin-page-title">
 
           <!-- Executive KPI Cards: the two peso figures large, the three counts under them -->
-          <div class="kpi-grid">
-            <div class="kpi-card kpi-card--money kpi-card--brand">
-              <div class="kpi-info">
-                <p class="kpi-label">Inventory valuation</p>
-                <div class="kpi-value" id="kpi-inventory-val">₱0.00</div>
-                <div class="kpi-subtext">Current asset value in warehouses</div>
-              </div>
-              <img class="kpi-photo" src="../assets/images/admin/tumbler-bamboo.png" alt="Bamboo tumbler with an engraved name" width="240" height="240">
-            </div>
-
-            <div class="kpi-card kpi-card--money kpi-card--navy">
-              <div class="kpi-info">
-                <p class="kpi-label">Procurement spend</p>
-                <div class="kpi-value" id="kpi-procurement-spend">₱0.00</div>
-                <div class="kpi-subtext">Total received purchase orders</div>
-                <button type="button" class="btn-admin btn-admin-primary kpi-action" onclick="AdminApp.switchTab('purchasing'); AdminApp.openCreatePOModal()">
-                  <i class="fas fa-plus" aria-hidden="true"></i> Create purchase order
-                </button>
-              </div>
-              <img class="kpi-photo" src="../assets/images/admin/jackets-corporate.png" alt="Three black corporate jackets with a printed logo" width="240" height="174">
-            </div>
-
-            <div class="kpi-card">
-              <div class="kpi-icon success"><i class="fas fa-cubes" aria-hidden="true"></i></div>
-              <div class="kpi-info">
-                <p class="kpi-label">Units on hand</p>
-                <div class="kpi-value" id="kpi-inventory-units">0</div>
-                <div class="kpi-subtext">Across 3 active storage hubs</div>
-              </div>
-            </div>
-
-            <div class="kpi-card kpi-card--alert">
-              <div class="kpi-icon danger"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i></div>
-              <div class="kpi-info">
-                <p class="kpi-label">Low stock alerts</p>
-                <div class="kpi-value" id="kpi-low-stock">0</div>
-                <div class="kpi-subtext">Items below reorder threshold</div>
-              </div>
-            </div>
-
-            <div class="kpi-card">
-              <div class="kpi-icon sky"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i></div>
-              <div class="kpi-info">
-                <p class="kpi-label">Open purchase orders</p>
-                <div class="kpi-value" id="kpi-active-pos">0</div>
-                <div class="kpi-subtext">Pending / in-transit deliveries</div>
-              </div>
-            </div>
-          </div>
-
           <!-- MIS Visual Breakdown Grid -->
           <div class="grid-2col">
             <div class="admin-card">
@@ -470,10 +322,9 @@ if ($db_connected) {
           </div>
 
         </section>
-
-      </main>
     </div>
-  </div>
+  </section>
+</main>
 
   <!-- ============================================================
        MODAL 1: STOCK ADJUSTMENT
@@ -512,6 +363,7 @@ if ($db_connected) {
           <label for="adj-remarks">Audit Reason / Remarks</label>
           <textarea id="adj-remarks" rows="2" placeholder="e.g. Physical inventory reconciliation or damaged batch write-off"></textarea>
         </div>
+        <p class="adm-form-error" id="adj-error" role="alert" hidden></p>
       </div>
       <div class="admin-modal-footer">
         <button type="button" class="btn-admin btn-admin-secondary" onclick="AdminApp.closeStockAdjustModal()">Cancel</button>
@@ -568,6 +420,7 @@ if ($db_connected) {
           <label for="po-exp-date">Expected Delivery Date</label>
           <input type="date" id="po-exp-date">
         </div>
+        <p class="adm-form-error" id="po-error" role="alert" hidden></p>
       </div>
       <div class="admin-modal-footer">
         <button type="button" class="btn-admin btn-admin-secondary" onclick="AdminApp.closeCreatePOModal()">Cancel</button>
@@ -578,7 +431,5 @@ if ($db_connected) {
     </div>
   </div>
 
-  <!-- Admin System JavaScript -->
-  <script src="../assets/js/admin-system.js"></script>
-</body>
-</html>
+
+<?php include __DIR__ . '/../includes/admin-footer.php'; ?>

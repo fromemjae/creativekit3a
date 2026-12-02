@@ -1,7 +1,7 @@
 /**
  * ============================================================
  * assets/js/product-form.js — Dedicated JavaScript for Product Form
- * Paired with: /pages/product-form.php
+ * Paired with: /admin/product-form.php
  * Demonstrates:
  *   - 'submit' event: Client-side validation blocking invalid submissions
  *   - 'change' event: Dependent category selection auto-suggesting SKU & specs
@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // SKU prefix & spec suggestions come from the categories table
   // (sku_prefix / default_specs, inherited from the parent category),
-  // printed by pages/product-form.php as data-prefix / data-spec.
+  // printed by admin/product-form.php as data-prefix / data-spec.
   function categoryHelper(option) {
     if (!option) return null;
     const prefix = option.getAttribute('data-prefix') || '';
@@ -147,7 +147,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (catSelect) catSelect.classList.add('is-invalid');
         const err = document.getElementById('category-error');
         if (err) err.textContent = 'Please choose a category.';
-        errorList.push('A valid category must be selected.');
+        errorList.push('Pick a section, then a category inside it.');
       }
 
       // 3. SKU validation
@@ -175,6 +175,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const err = document.getElementById('price-error');
         if (err) err.textContent = 'Price must be a valid number greater than ₱0.00.';
         errorList.push('Base unit price must be greater than zero.');
+      } else if (priceVal > 1000000) {
+        isValid = false;
+        if (priceInput) priceInput.classList.add('is-invalid');
+        const err = document.getElementById('price-error');
+        if (err) err.textContent = 'Price must be ₱1,000,000 or less.';
+        errorList.push('Base unit price must be ₱1,000,000 or less.');
       }
 
       // If invalid, block form submission and show feedback
@@ -203,4 +209,92 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+});
+
+/* ---------- Variants: photo previews and the 70-word description limit (delegated: rows can be added later) */
+document.addEventListener('DOMContentLoaded', () => {
+  const base = window.BASE_URL || '';
+  document.addEventListener('change', (e) => {
+    const el = e.target.closest('.variant-form [data-preview], .pf-variant-row [data-preview]');
+    if (!el) return;
+    const img = document.getElementById(el.dataset.preview);
+    if (!img) return;
+    if (el.type === 'file') {
+      const f = el.files && el.files[0];
+      if (f) img.src = URL.createObjectURL(f);
+    } else if (el.value) {
+      img.src = (/^https?:/.test(el.value) ? '' : base) + el.value;
+    } else {
+      img.src = document.getElementById('img-live-preview')?.src || img.src;   // "Use the product's photo"
+    }
+  });
+
+  const countWords = (s) => (s.trim() ? s.trim().split(/\s+/).length : 0);
+  const bindWords = (ta) => {
+    if (ta.dataset.wordsBound) return;
+    ta.dataset.wordsBound = '1';
+    const max = Number(ta.dataset.maxWords);
+    const note = document.querySelector(`[data-word-count-for="${ta.id}"]`);
+    const update = () => {
+      const n = countWords(ta.value);
+      if (note) note.textContent = `(${n} of ${max} words)`;
+      ta.setCustomValidity(n > max ? `Keep the description to ${max} words or fewer.` : '');
+      note?.classList.toggle('is-over', n > max);
+    };
+    ta.addEventListener('input', update);
+    update();
+  };
+  document.querySelectorAll('textarea[data-max-words]').forEach(bindWords);
+
+  /* ---------- Step 1 → 2: the category list shows only the chosen section's categories */
+  const section = document.getElementById('prod-section');
+  const cat = document.getElementById('prod-category');
+  if (section && cat) {
+    const filter = (keepChoice) => {
+      const sid = section.value;
+      [...cat.options].forEach((o) => {
+        if (!o.value) { o.textContent = sid ? 'Select a category' : 'Pick a section first'; return; }
+        const show = sid && o.dataset.section === sid;
+        o.hidden = !show; o.disabled = !show;
+      });
+      if (!keepChoice || (cat.selectedOptions[0] && cat.selectedOptions[0].disabled)) cat.value = '';
+      cat.disabled = !sid;
+    };
+    section.addEventListener('change', () => { filter(false); if (section.value) cat.focus(); });
+    filter(true);
+  }
+
+  /* ---------- Step 4 (adding a product): add and remove variant rows */
+  const rows = document.getElementById('pf-variant-rows');
+  const tpl = document.getElementById('pf-variant-row-tpl');
+  const addBtn = document.getElementById('btn-add-variant-row');
+  if (rows && tpl && addBtn) {
+    let next = rows.querySelectorAll('.pf-variant-row').length;
+    const renumber = () => rows.querySelectorAll('.pf-variant-row').forEach((r, i) => {
+      r.querySelector('.pf-variant-row__n').textContent = i + 1;
+    });
+    addBtn.addEventListener('click', () => {
+      const html = tpl.innerHTML.replace(/__I__/g, String(next++));
+      rows.insertAdjacentHTML('beforeend', html);
+      const row = rows.lastElementChild;
+      row.querySelectorAll('textarea[data-max-words]').forEach(bindWords);
+      renumber();
+      row.querySelector('input[type="text"]')?.focus();
+    });
+    rows.addEventListener('click', (e) => {
+      const rm = e.target.closest('.pf-variant-row__remove');
+      if (!rm) return;
+      const row = rm.closest('.pf-variant-row');
+      if (rows.querySelectorAll('.pf-variant-row').length === 1) {
+        // the last row empties instead of going
+        row.querySelectorAll('input:not([type=file]), textarea').forEach((f) => { f.value = ''; });
+        row.querySelectorAll('input[type=file]').forEach((f) => { f.value = ''; });
+        row.querySelectorAll('select').forEach((f) => { f.selectedIndex = 0; f.dispatchEvent(new Event('change', { bubbles: true })); });
+      } else {
+        row.remove();
+        renumber();
+      }
+      addBtn.focus();
+    });
+  }
 });

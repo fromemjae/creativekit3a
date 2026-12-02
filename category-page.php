@@ -43,7 +43,7 @@ if ($pdo) {
         // 3. Active products with their subcategory, parent and variant count
         //    (LEFT JOIN keeps products that have no variants)
         $products = $pdo->query(
-            "SELECT p.id, p.name, p.slug, p.price_min, p.image,
+            "SELECT p.id, p.name, p.slug, p.price_min, p.image, p.description,
                     sc.slug AS sub_slug,
                     mc.slug AS parent_slug,
                     COUNT(v.id) AS variant_count
@@ -52,7 +52,7 @@ if ($pdo) {
              INNER JOIN categories AS mc ON sc.parent_id  = mc.id
              LEFT JOIN product_variants AS v ON v.product_id = p.id
              WHERE p.status = 'active'
-             GROUP BY p.id, p.name, p.slug, p.price_min, p.image, sc.slug, mc.slug
+             GROUP BY p.id, p.name, p.slug, p.price_min, p.image, p.description, sc.slug, mc.slug
              ORDER BY sc.sort_order ASC, p.id ASC"
         )->fetchAll();
 
@@ -81,6 +81,7 @@ if ($pdo) {
             $category_data[$p['parent_slug']]['products'][] = [
                 'id'     => (int)$p['id'],
                 'name'   => $p['name'],
+                'desc'   => (string)($p['description'] ?? ''),
                 'price'  => ((float)$p['price_min'] > 0) ? 'From ₱' . number_format((float)$p['price_min'], 2) : 'Ask for Quote',
                 'img'    => url($p['image'] ?: '/assets/images/placeholder.png'),
                 'url'    => url($url),
@@ -98,7 +99,7 @@ if ($pdo) {
         if ($search !== '') {
             $like = '%' . $search . '%';
             $stmt = $pdo->prepare(
-                "SELECT p.id, p.name, p.slug, p.price_min, p.image,
+                "SELECT p.id, p.name, p.slug, p.price_min, p.image, p.description,
                         sc.slug AS sub_slug, mc.slug AS parent_slug, mc.name AS parent_name,
                         COUNT(v.id) AS variant_count
                  FROM products AS p
@@ -107,7 +108,7 @@ if ($pdo) {
                  LEFT JOIN product_variants AS v ON v.product_id = p.id
                  WHERE p.status = 'active'
                    AND (p.name LIKE :q1 OR p.description LIKE :q2 OR sc.name LIKE :q3 OR mc.name LIKE :q4)
-                 GROUP BY p.id, p.name, p.slug, p.price_min, p.image, sc.slug, mc.slug, mc.name, mc.sort_order
+                 GROUP BY p.id, p.name, p.slug, p.price_min, p.image, p.description, sc.slug, mc.slug, mc.name, mc.sort_order
                  ORDER BY mc.sort_order ASC, p.name ASC"
             );
             $stmt->execute([':q1' => $like, ':q2' => $like, ':q3' => $like, ':q4' => $like]);
@@ -123,6 +124,7 @@ if ($pdo) {
                 $results['products'][] = [
                     'id'     => (int)$p['id'],
                     'name'   => $p['name'],
+                    'desc'   => (string)($p['description'] ?? ''),
                     'price'  => ((float)$p['price_min'] > 0) ? 'From ₱' . number_format((float)$p['price_min'], 2) : 'Ask for Quote',
                     'img'    => url($p['image'] ?: '/assets/images/placeholder.png'),
                     'url'    => url($url),
@@ -138,12 +140,18 @@ if ($pdo) {
     }
 }
 
+// a category address that does not exist: back to the catalogue with a short notice (not another category in silence)
+if ($active_slug !== '' && $active_slug !== 'search' && !isset($category_data[$active_slug]) && $category_data) {
+    set_flash('warning', "That category doesn't exist. Here is the whole catalogue.");
+    header('Location: ' . BASE_URL . '/category-page.php');
+    exit;
+}
 if (!isset($category_data[$active_slug])) {
     $active_slug = array_key_first($category_data) ?? '';
 }
 $active_cat = $category_data[$active_slug] ?? null;
 
-$title      = 'CreativeKit3A: ' . ($active_cat ? $active_cat['name'] : 'the catalogue') . ' with your logo';
+$title      = 'CreativeKit3A: ' . ($active_cat ? $active_cat['name'] : 'the catalogue');
 $meta_desc  = ($active_cat ? $active_cat['name'] . ' with your company logo, priced per piece. ' : '') . 'Corporate giveaways from CreativeKit3A in Tondo, Manila: a quote within 24 hours.';
 $extra_css  = ['/assets/css/category-page.css'];
 $active_nav = $search !== '' ? '' : $active_slug;
@@ -168,10 +176,10 @@ include __DIR__ . '/includes/navbar.php';
       </nav>
       <div class="ck-catalog__head">
         <div>
-          <h1 class="cat-hero-title"><span id="hero-title"><?= e($active_cat['name'] ?? 'Catalogue') ?></span> with your logo</h1>
+          <h1 class="cat-hero-title"><span id="hero-title"><?= e($active_cat['name'] ?? 'Catalogue') ?></span></h1>
           <p class="cat-hero-desc" id="hero-desc"><?= e($active_cat['desc'] ?? '') ?></p>
         </div>
-        <p class="ck-catalog__count"><span class="cat-hero-count" id="hero-product-count"><?= e($active_cat['count'] ?? '0') ?></span> products, each with your logo</p>
+        <p class="ck-catalog__count"><span class="cat-hero-count" id="hero-product-count"><?= e($active_cat['count'] ?? '0') ?></span> products</p>
         <span id="hero-icon" hidden></span>
       </div>
 

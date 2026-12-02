@@ -29,7 +29,7 @@ creativekit3a/
 │   ├── quote-modal.php                  # Multi-step Request a Quote modal
 │   ├── admin-layout.php                 # Staff portal shell: sidebar + top header
 │   └── admin-footer.php                 # Staff portal shell close + scripts
-├── pages/                               # Staff portal (sidebar layout)
+├── admin/                               # Admin area: staff portal, super admin, management portal
 │   ├── login.php                        # Staff login page
 │   ├── dashboard.php                    # KPIs, quote pipeline chart, activity log
 │   ├── products.php                     # Product catalog CRUD list (search / filter / sort)
@@ -64,11 +64,9 @@ These came in with the pull request and are **not used by the XAMPP/PHP app abov
 
 | Path | What it is |
 | :--- | :--- |
-| `index.html`, `category-page.html`, `car-charger-adapters.html`, `product/car-charger-adapters.html` | Static HTML versions of the storefront pages (for static / Vercel hosting) |
-| `api/*.js`, `vercel.json`, `.vercelignore` | Vercel serverless API and routing |
-| `api-php/`, `admin/`, `includes/db.php`, `assets/css/admin-system.css`, `assets/js/admin-system.js` | Separate PHP API + management portal that connect to a **different database named `creativekit3a`** (its schema file `database/schema.sql` was removed in favour of the single `creativekit3a.sql`, so this portal has no schema to run against) |
-| `.htaccess` | Apache rewrite rules (pretty URLs, `/api/*` → `api-php/*`) |
 | `docs/DATABASE_DESIGN.md` | Design notes for that separate schema |
+
+`.htaccess` (used): pretty URLs, no folder listings, and the private folders (`database/`, `includes/`, `config/`, `.git/`, `docs/`, notes) refused to browsers.
 
 
 ---
@@ -123,14 +121,14 @@ http://localhost/creativekit3a/
 | Requirement | In `creativekit3a.sql` (demo section) | Live in the app |
 | :--- | :--- | :--- |
 | `INSERT` | Demo 1 | `actions/product-actions.php` (create), `actions/quote-actions.php` (submit), activity logging |
-| `SELECT` / `WHERE` | Demo 2 | Every page — e.g. `pages/dashboard.php` KPI cards |
+| `SELECT` / `WHERE` | Demo 2 | Every page — e.g. `admin/dashboard.php` KPI cards |
 | `UPDATE` | Demo 3 | Product edit, quote status/assignment, `auth/login.php` (last login) |
 | `DELETE` | Demo 4 | Product delete, quote delete (admin only) |
-| `LIKE` | Demo 5 | Search on `pages/products.php` and `pages/quotes.php` |
+| `LIKE` | Demo 5 | Search on `admin/products.php` and `admin/quotes.php` |
 | `ORDER BY` | Demos 5–9 | Sorting on products page, catalog, reports |
-| `INNER JOIN` | Demo 6 | `index.php`, `category-page.php`, `pages/reports.php` (Active Catalog) |
-| `LEFT JOIN` | Demo 7 | `pages/quotes.php`, `pages/dashboard.php`, `pages/reports.php` (Category Breakdown) |
-| `RIGHT JOIN` | Demo 8 | `pages/reports.php` (Staff Assignments) |
+| `INNER JOIN` | Demo 6 | `index.php`, `category-page.php`, `admin/reports.php` (Active Catalog) |
+| `LEFT JOIN` | Demo 7 | `admin/quotes.php`, `admin/dashboard.php`, `admin/reports.php` (Category Breakdown) |
+| `RIGHT JOIN` | Demo 8 | `admin/reports.php` (Staff Assignments) |
 | `AS` | All demos | Column and table aliases throughout |
 | `CONCAT()` | Demos 6–9 | Staff full names, product labels, variant price labels |
 
@@ -147,7 +145,7 @@ The storefront uses the original **CreativeKit3A Main UI** (`assets/css/style.cs
 | `assets/images/categories/` | One banner per main category (`<category-slug>.png`) | `categories.image` |
 | `assets/images/placeholder.png` | Shown automatically if any image fails to load (`onerror` handler in `assets/js/global.js`) | every page |
 
-**Staff portal (admin UI):** every page in `pages/` (Dashboard, Products, Product form, Quotes, Reports) uses a separate admin layout — a fixed dark sidebar with navigation and a live "new quotes" badge, plus a slim top header with product search and the signed-in user. It is built by `includes/admin-layout.php` / `includes/admin-footer.php` with `assets/css/admin.css` and `assets/js/admin.js`. The Dashboard adds a **Quote Pipeline** chart (requests per status from a `GROUP BY` query).
+**Staff portal (admin UI):** every page in `admin/` (Dashboard, Products, Product form, Quotes, Reports) uses a separate admin layout — a fixed dark sidebar with navigation and a live "new quotes" badge, plus a slim top header with product search and the signed-in user. It is built by `includes/admin-layout.php` / `includes/admin-footer.php` with `assets/css/admin.css` and `assets/js/admin.js`. The Dashboard adds a **Quote Pipeline** chart (requests per status from a `GROUP BY` query).
 
 **To use your real photos:** overwrite a file with your photo using the **same file name** — no code or database change needed.
 
@@ -161,4 +159,4 @@ The system includes two distinct roles demonstrating **Role-Based Access Control
 | **Staff Member** | `maria@creativekit3a.com` | `staff123` | View & Add Products, Edit Products, Update Quote Workflow Statuses (Delete is blocked) |
 | **Customer** | *(create one with the top-bar **Register** button)* | — | Browse the catalog and submit quote requests; blocked from the staff portal |
 
-*(Note: The login page at `/pages/login.php` features **1-Click Autofill buttons** for both roles to make testing seamless during defense).*
+*(Note: The login page at `/admin/login.php` features **1-Click Autofill buttons** for both roles to make testing seamless during defense).*

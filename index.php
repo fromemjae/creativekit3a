@@ -14,6 +14,7 @@ $title      = 'CreativeKit3A: corporate giveaways with your logo, Manila';
 $meta_desc  = 'Jackets, tumblers, bags, gadgets and gift sets printed, engraved or embroidered with your company logo. A quote within 24 hours, from Tondo, Manila.';
 $extra_css  = ['/assets/css/home.css'];
 $use_moment = 'pinned-chapters';
+$footer_hide_payments = true;   // the About section shows the payment marks on this page
 
 $featured_products = [];
 $hero_banners      = [];
@@ -22,7 +23,7 @@ if ($pdo) {
         // OUR PRODUCTS: featured active products
         // (INNER JOIN subcategory, LEFT JOIN parent category + variants, AS aliases)
         $featured_products = $pdo->query(
-            "SELECT p.id, p.name, p.slug, p.price_min, p.image,
+            "SELECT p.id, p.name, p.slug, p.price_min, p.image, p.description,
                     c.slug AS subcat_slug,
                     COALESCE(mc.slug, c.slug) AS cat_slug,
                     COUNT(v.id) AS variant_count
@@ -31,7 +32,7 @@ if ($pdo) {
              LEFT JOIN categories  AS mc ON c.parent_id   = mc.id
              LEFT JOIN product_variants AS v ON v.product_id = p.id
              WHERE p.is_featured = 1 AND p.status = 'active'
-             GROUP BY p.id, p.name, p.slug, p.price_min, p.image, c.slug, mc.slug
+             GROUP BY p.id, p.name, p.slug, p.price_min, p.image, p.description, c.slug, mc.slug
              ORDER BY p.id ASC
              LIMIT 8"
         )->fetchAll();
@@ -75,7 +76,6 @@ include __DIR__ . '/includes/head.php';
 include __DIR__ . '/includes/topbar.php';
 include __DIR__ . '/includes/navbar.php';
 
-$cat_links = $mega_menu ?? [];   // the category list navbar.php read from the database
 ?>
 
   <!-- HERO: the range on the stage (hero_banners), the head row above it -->
@@ -83,7 +83,7 @@ $cat_links = $mega_menu ?? [];   // the category list navbar.php read from the d
     <div class="wrap"><div class="hero-text hero__in">
       <div class="hero__head">
         <div>
-          <h1 id="hero-h">Corporate giveaways with <span class="ck-hl">your logo</span></h1>
+          <h1 id="hero-h">Corporate giveaways</h1>
           <p class="hero__lead">Jackets, tumblers, bags, gadgets and gift sets with your logo printed, engraved or embroidered. We send a quote within 24 hours of your request.</p>
         </div>
         <div class="btn-row">
@@ -104,7 +104,7 @@ $cat_links = $mega_menu ?? [];   // the category list navbar.php read from the d
     </div></div>
   </section>
 
-  <!-- BEST SELLERS: featured products (products.is_featured), the categories above them -->
+  <!-- BEST SELLERS: featured products (products.is_featured); the categories are in the navy bar above -->
   <section class="section" id="products" aria-labelledby="products-heading">
     <div class="wrap">
       <div class="section-head section-head--row">
@@ -113,19 +113,20 @@ $cat_links = $mega_menu ?? [];   // the category list navbar.php read from the d
         </div>
         <a class="link" href="<?= BASE_URL ?>/category-page.php">See all products</a>
       </div>
-      <nav class="ck-chips" aria-label="Categories">
-        <?php foreach ($cat_links as $cat_slug => $cat): ?>
-          <a class="ck-chip" href="<?= BASE_URL ?>/category-page.php?cat=<?= urlencode($cat_slug) ?>"><?= e($cat['name']) ?></a>
-        <?php endforeach; ?>
-      </nav>
       <div class="grid ck-cards">
         <?php foreach ($featured_products as $prod):
           $prod_url = product_url($prod['cat_slug'], $prod['subcat_slug'], $prod['slug'], (int)$prod['variant_count']); ?>
-          <a class="card ck-card product-card span-3" href="<?= e(url($prod_url)) ?>" data-product-id="<?= (int)$prod['id'] ?>">
-            <div class="ck-card__img"><img src="<?= e(url($prod['image'] ?: '/assets/images/placeholder.png')) ?>" alt="<?= e($prod['name']) ?>" width="600" height="600" loading="lazy"></div>
-            <p class="product-card-title"><?= e($prod['name']) ?></p>
-            <p class="product-card-price"><?= ((float)$prod['price_min'] > 0) ? 'From ₱' . number_format((float)$prod['price_min'], 2) . ' each' : 'Price on request' ?></p>
-          </a>
+          <?php $prod_img = url($prod['image'] ?: '/assets/images/placeholder.png');
+                $prod_price = ((float)$prod['price_min'] > 0) ? 'From ₱' . number_format((float)$prod['price_min'], 2) . ' each' : 'Price on request'; ?>
+          <div class="card ck-card product-card span-3" data-product-id="<?= (int)$prod['id'] ?>">
+            <a class="ck-card__link" href="<?= e(url($prod_url)) ?>">
+              <span class="ck-card__img"><img src="<?= e($prod_img) ?>" alt="<?= e($prod['name']) ?>" width="600" height="600" loading="lazy"></span>
+              <span class="product-card-title"><?= e($prod['name']) ?></span>
+              <span class="product-card-desc" title="<?= e($prod['description']) ?>"><span class="ck-desc-long"><?= e(ck_preview($prod['description'], 68)) ?></span><span class="ck-desc-short"><?= e(ck_preview($prod['description'], 34)) ?></span></span>
+              <span class="product-card-price"><?= e($prod_price) ?></span>
+            </a>
+            <button class="ck-add" type="button" data-quote-add data-product-id="<?= (int)$prod['id'] ?>" data-name="<?= e($prod['name']) ?>" data-img="<?= e($prod_img) ?>" data-price="<?= e($prod_price) ?>"><span class="ck-add__label">Add to quote list</span></button>
+          </div>
         <?php endforeach; ?>
       </div>
     </div>
@@ -138,18 +139,18 @@ $cat_links = $mega_menu ?? [];   // the category list navbar.php read from the d
         <h2 id="how-h">How an order works</h2>
         <ol class="mo-pc__steps">
           <li class="mo-pc__step">
-            <h3>Choose the item and the quantity</h3>
-            <p>Pick from the catalogue and tell us how many pieces you need. Orders start at 50 pieces.</p>
+            <h3>Products on your quote list</h3>
+            <p>Add the items you want from the catalogue to your quote list and set how many pieces of each. Orders start at 10 pieces.</p>
             <figure class="mo-pc__visual mo-pc__visual--lit"><img src="<?= BASE_URL ?>/assets/images/mobile-stand.png" alt="Two phone stands, one printed with a logo" width="510" height="510" loading="lazy"></figure>
           </li>
           <li class="mo-pc__step">
-            <h3>Choose how your logo goes on</h3>
+            <h3>Printing, engraving or embroidery for your logo</h3>
             <p>Logo printing, laser engraving, embroidery or sublimation, depending on the item. We can pack each piece in a custom box.</p>
             <figure class="mo-pc__visual mo-pc__visual--lit"><img src="<?= BASE_URL ?>/assets/images/items/desk-organizers.png" alt="A bamboo desk organiser engraved with a logo" width="730" height="636" loading="lazy"></figure>
           </li>
           <li class="mo-pc__step">
-            <h3>Approve the quote, then we produce</h3>
-            <p>We send the price for your quantity. Rush orders are possible: tell us the date you need them by.</p>
+            <h3>A quote within 24 hours, then production</h3>
+            <p>We send the price for your quantities. Approve it and we produce; for a rush order, tell us the date you need it by.</p>
             <figure class="mo-pc__visual mo-pc__visual--lit"><img src="<?= BASE_URL ?>/assets/images/car-organizers.jpeg" alt="A car boot organiser with its compartments filled, in an open boot" width="690" height="644" loading="lazy"></figure>
           </li>
         </ol>
@@ -158,25 +159,38 @@ $cat_links = $mega_menu ?? [];   // the category list navbar.php read from the d
     </div>
   </section>
 
-  <!-- ABOUT: the brand band (orange); the text left, four more of the range right -->
-  <section class="section ground-brand" id="about" aria-labelledby="corporate-heading">
-    <div class="wrap grid grid--top">
-      <div class="span-5 stack-5">
-        <h2 id="corporate-heading">About CreativeKit 3A</h2>
-        <p class="t-lead">CreativeKit 3A makes customised giveaways for companies: wristbands, promotional items and branded accessories for clients, employees and events.</p>
-        <ul class="rows ck-facts">
-          <li><span class="rows__name">Office</span><span class="rows__value">Gagalangin, Tondo, Manila</span></li>
-          <li><span class="rows__name">Payment</span><span class="rows__value">Card, PayPal, BPI, GCash, Maya</span></li>
-          <li><span class="rows__name">Orders</span><span class="rows__value">By quote, for your item and logo</span></li>
-        </ul>
-        <a class="link" href="https://www.facebook.com/profile.php?id=100063787431490" target="_blank" rel="noopener">See our work on Facebook</a>
+  <!-- ABOUT: the page's one brand band (flat orange). A split on the page's shared line: the story and two
+       white cards left (columns 1-5), the range photograph right (7-12); the pair centred in the screen. -->
+  <section class="section ground-brand ck-about" id="about" aria-labelledby="corporate-heading">
+    <div class="wrap grid">
+      <div class="span-5 split-col ck-about__text">
+        <h2 id="corporate-heading">Corporate gifts, party favours and personalised items</h2>
+        <p class="t-lead">We put your logo on jackets, tumblers, bags, gadgets and gift sets for your clients, your staff and your events, from our office in Gagalangin, Tondo, Manila.</p>
+        <div class="ck-about__cards">
+          <div class="ck-tile ck-pay">
+            <h3>Ways to pay</h3>
+            <ul class="ck-pay__marks" aria-label="Accepted payment methods">
+              <li><img src="<?= BASE_URL ?>/assets/images/payments/mastercard.png" alt="Mastercard" width="40" height="24" loading="lazy"></li>
+              <li><img src="<?= BASE_URL ?>/assets/images/payments/visa.png" alt="Visa" width="40" height="24" loading="lazy"></li>
+              <li><img src="<?= BASE_URL ?>/assets/images/payments/paypal.png" alt="PayPal" width="40" height="24" loading="lazy"></li>
+              <li><img src="<?= BASE_URL ?>/assets/images/payments/bpi.png" alt="BPI" width="40" height="24" loading="lazy"></li>
+              <li><img src="<?= BASE_URL ?>/assets/images/payments/gcash.png" alt="GCash" width="40" height="24" loading="lazy"></li>
+              <li><img src="<?= BASE_URL ?>/assets/images/payments/maya.png" alt="Maya" width="40" height="24" loading="lazy"></li>
+            </ul>
+          </div>
+          <a class="ck-tile ck-fb" href="https://www.facebook.com/profile.php?id=100063787431490" target="_blank" rel="noopener">
+            <i class="fab fa-facebook ck-fb__icon" aria-hidden="true"></i>
+            <h3>See our past orders on Facebook</h3>
+            <svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>
+          </a>
+        </div>
       </div>
-      <div class="span-6 start-7 ck-quad">
-        <img src="<?= BASE_URL ?>/assets/images/dash-cam.png" alt="A dash cam printed with a company logo" width="376" height="360" loading="lazy">
-        <img src="<?= BASE_URL ?>/assets/images/audio-accessories.png" alt="A cream Bluetooth speaker on a cord" width="440" height="430" loading="lazy">
-        <img src="<?= BASE_URL ?>/assets/images/car-tool.png" alt="A car safety hammer with a printed logo" width="236" height="360" loading="lazy">
-        <img src="<?= BASE_URL ?>/assets/images/usb-hub.png" alt="Three USB hubs printed with logos" width="700" height="700" loading="lazy">
-      </div>
+      <figure class="span-6 start-7 ck-about__media frame frame--photo" style="--ratio: 66.1%">
+        <img class="frame__img" src="<?= BASE_URL ?>/assets/images/about.jpg"
+             srcset="<?= BASE_URL ?>/assets/images/about-640.jpg 640w, <?= BASE_URL ?>/assets/images/about-960.jpg 960w, <?= BASE_URL ?>/assets/images/about.jpg 1290w"
+             sizes="(min-width: 1024px) 50vw, 100vw" width="1290" height="853" loading="lazy"
+             alt="CreativeKit 3A's range of corporate gifts, party favors and personalised items: tumblers, bags, shirts, notebooks and gift sets">
+      </figure>
     </div>
   </section>
 

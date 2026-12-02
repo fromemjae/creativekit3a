@@ -1,7 +1,7 @@
 <?php
 /**
  * config/settings.php — System-wide settings (table system_settings), edited on
- * pages/super-admin.php. Every value falls back to its default here, so the site
+ * admin/super-admin.php. Every value falls back to its default here, so the site
  * keeps working before the migration runs or when the database is down.
  *
  *   setting('maintenance_mode')        -> '0' | '1'
@@ -18,7 +18,7 @@ if (!function_exists('setting')) {
             'registration_open'   => ['1', 'bool',   'Customer registration'],
             'maintenance_mode'    => ['0', 'bool',   'Maintenance mode'],
             'maintenance_message' => ['The quote desk is closed for maintenance. Please check back shortly.', 'text', 'Maintenance message'],
-            'quote_min_qty'       => ['50', 'int',   'Minimum quote quantity'],
+            'quote_min_qty'       => ['10', 'int',   'Minimum quote quantity'],
             'session_hours'       => ['8',  'int',   'Staff session length (hours)'],
         ];
     }

@@ -1,6 +1,7 @@
 # Discarded / temporary files
 _trash/
 .taste-skill/
+.vendor/
 
 # macOS system files
 .DS_Store
@@ -24,3 +25,7 @@ Desktop.ini
 # Logs and environment
 *.log
 .env
+
+# Customer logos uploaded with quote requests (kept out of git)
+uploads/quote-logos/*
+!uploads/quote-logos/.gitkeep

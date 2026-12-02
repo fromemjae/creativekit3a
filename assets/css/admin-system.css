@@ -768,3 +768,7 @@ html.m-enter [data-enter] .adm-signin__text, html.m-enter [data-enter] .adm-sign
   .adm-side, .adm-main { transition: none; }
 }
 @media (min-width: 1024px) { .adm-shell.is-collapsed .badge__word { display: none; } }
+
+/* an inline message inside a management-portal window (admin-system.js formError) */
+.adm-form-error { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; background: #fef2f2; border-left: 3px solid #b42318; color: #912018; font-size: 0.875rem; }
+.adm-form-error[hidden] { display: none; }

@@ -1,7 +1,7 @@
 /**
  * ============================================================
  * assets/css/quotes.css — Dedicated Styles for Quote Requests
- * Paired with: /pages/quotes.php
+ * Paired with: /admin/quotes.php
  * ============================================================
  */
 
@@ -268,3 +268,7 @@
     padding: 10px;
   }
 }
+
+/* the request opened from the dashboard (quotes.php?id=N) */
+tr.is-target > td { background: #fff4eb; }
+tr.is-target > td:first-child { box-shadow: inset 3px 0 0 #ff6b00; }

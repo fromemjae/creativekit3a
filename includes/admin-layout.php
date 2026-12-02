@@ -1,7 +1,7 @@
 <?php
 /**
  * includes/admin-layout.php — Opens the staff-portal shell:
- * fixed dark sidebar (collapsible: an icon rail on a desktop, a drawer under 1024px) + slim top header. Used by every page in pages/
+ * fixed dark sidebar (collapsible: an icon rail on a desktop, a drawer under 1024px) + slim top header. Used by every page in admin/
  * (dashboard, products, product-form, quotes, reports) instead of the
  * storefront top bar / navbar. Close it with includes/admin-footer.php.
  *
@@ -40,7 +40,7 @@ $admin_nav = [
        SIDEBAR
        ============================================================ -->
   <aside class="admin-sidebar" id="admin-sidebar" aria-label="Staff portal navigation">
-    <a href="<?= BASE_URL ?>/pages/dashboard.php" class="admin-brand">
+    <a href="<?= BASE_URL ?>/admin/dashboard.php" class="admin-brand">
       <img src="<?= BASE_URL ?>/assets/images/logo.png" alt="" class="admin-brand-logo">
       <span class="admin-brand-text">CreativeKit3A<small>Staff Portal</small></span>
     </a>
@@ -48,7 +48,7 @@ $admin_nav = [
     <nav class="admin-nav">
       <p class="admin-nav-title">Main</p>
       <?php foreach ($admin_nav as [$file, $label, $icon, $matches]): ?>
-        <a href="<?= BASE_URL ?>/pages/<?= $file ?>"
+        <a href="<?= BASE_URL ?>/admin/<?= $file ?>"
            class="admin-nav-link<?= in_array($admin_current, $matches, true) ? ' active' : '' ?>" title="<?= $label ?>"
            <?= in_array($admin_current, $matches, true) ? 'aria-current="page"' : '' ?>>
           <i class="fas <?= $icon ?>" aria-hidden="true"></i>
@@ -60,19 +60,25 @@ $admin_nav = [
       <?php endforeach; ?>
 
       <?php if ($admin_role === 'admin'): ?>
-        <a href="<?= BASE_URL ?>/pages/super-admin.php"
+        <a href="<?= BASE_URL ?>/admin/super-admin.php"
            class="admin-nav-link<?= $admin_current === 'super-admin.php' ? ' active' : '' ?>" title="Super admin"
            <?= $admin_current === 'super-admin.php' ? 'aria-current="page"' : '' ?>>
           <i class="fas fa-user-shield" aria-hidden="true"></i>
           <span>Super admin</span>
         </a>
+        <a href="<?= BASE_URL ?>/admin/index.php"
+           class="admin-nav-link<?= $admin_current === 'index.php' ? ' active' : '' ?>" title="Management portal"
+           <?= $admin_current === 'index.php' ? 'aria-current="page"' : '' ?>>
+          <i class="fas fa-warehouse" aria-hidden="true"></i>
+          <span>Management portal</span>
+        </a>
       <?php endif; ?>
 
       <p class="admin-nav-title">Quick Actions</p>
-      <a href="<?= BASE_URL ?>/pages/product-form.php" class="admin-nav-link" title="Add Product">
+      <a href="<?= BASE_URL ?>/admin/product-form.php" class="admin-nav-link" title="Add Product">
         <i class="fas fa-plus-circle" aria-hidden="true"></i><span>Add Product</span>
       </a>
-      <a href="<?= BASE_URL ?>/pages/quotes.php?status=new" class="admin-nav-link" title="New Inquiries">
+      <a href="<?= BASE_URL ?>/admin/quotes.php?status=new" class="admin-nav-link" title="New Inquiries">
         <i class="fas fa-inbox" aria-hidden="true"></i><span>New Inquiries</span>
       </a>
     </nav>
@@ -102,7 +108,7 @@ $admin_nav = [
         <strong><?= htmlspecialchars($admin_heading) ?></strong>
       </div>
 
-      <form class="admin-search" role="search" action="<?= BASE_URL ?>/pages/products.php" method="get">
+      <form class="admin-search" role="search" action="<?= BASE_URL ?>/admin/products.php" method="get">
         <i class="fas fa-search" aria-hidden="true"></i>
         <label for="admin-search-q" class="admin-visually-hidden">Search products</label>
         <input type="search" id="admin-search-q" name="q" placeholder="Search products by name or SKU…" aria-label="Search products"

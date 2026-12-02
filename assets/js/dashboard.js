@@ -1,7 +1,7 @@
 /**
  * ============================================================
  * assets/js/dashboard.js — Dedicated JavaScript for Dashboard
- * Paired with: /pages/dashboard.php
+ * Paired with: /admin/dashboard.php
  * Demonstrates:
  *   - 'input' event: Real-time search/filtering of activity items
  *   - 'click' event: Clear filter button

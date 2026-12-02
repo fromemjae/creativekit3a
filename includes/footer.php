@@ -22,9 +22,8 @@ unset($_SESSION['login_errors'], $_SESSION['login_email'], $_SESSION['register_e
 $footer_flash = function_exists('get_flash') ? get_flash() : null;
 ?>
 <!-- ============================================================
-     SITE FOOTER — footer.closing: row 1 the close (Request a quote), row 2 the directory and the legal row
+     SITE FOOTER — footer.closing: row 1 the close (Request a quote), row 2 the company links, the address and the legal row
      ============================================================ -->
-<?php $footer_cats = $mega_menu ?? []; ?>
 </main>
 <footer class="footer footer--dark ground-inverse closing" id="contact" aria-labelledby="contact-heading">
   <div class="wrap">
@@ -37,45 +36,31 @@ $footer_flash = function_exists('get_flash') ? get_flash() : null;
         <a class="btn btn--primary btn--xl" href="mailto:salesandmarketing@creativekit3a.com" onclick="openModal('quote-modal'); return false;">Request a quote<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
       </div>
       <ul class="ck-direct grid" aria-label="Call or email us">
-        <li class="span-3"><span class="t-label muted">Mobile</span><a href="tel:+639177142774">+63 917 714 2774</a></li>
-        <li class="span-3"><span class="t-label muted">Phone</span><a href="tel:+639339927410">+63 933 992 7410</a></li>
-        <li class="span-6 start-7"><span class="t-label muted">Email</span><a href="mailto:salesandmarketing@creativekit3a.com">salesandmarketing@creativekit3a.com</a></li>
+        <li class="span-3"><div class="card ck-direct__card"><span class="ck-direct__icon" aria-hidden="true"><i class="fas fa-mobile-screen-button"></i></span><span class="t-label">Mobile</span><a class="ck-direct__value" href="tel:+639177142774">+63 917 714 2774</a></div></li>
+        <li class="span-3"><div class="card ck-direct__card"><span class="ck-direct__icon" aria-hidden="true"><i class="fas fa-phone"></i></span><span class="t-label">Phone</span><a class="ck-direct__value" href="tel:+639339927410">+63 933 992 7410</a></div></li>
+        <li class="span-6 start-7"><div class="card ck-direct__card"><span class="ck-direct__icon" aria-hidden="true"><i class="fas fa-envelope"></i></span><span class="t-label">Email</span><a class="ck-direct__value" href="mailto:salesandmarketing@creativekit3a.com">salesandmarketing@<wbr>creativekit3a.com</a></div></li>
       </ul>
     </div>
 
     <div class="closing__links">
       <div class="grid">
-        <div class="span-4 stack-4">
-          <a class="nav__logo ck-logo" href="<?= BASE_URL ?>/" aria-label="CreativeKit3A home">
-            <img src="<?= BASE_URL ?>/assets/images/logo.png" alt="" width="28" height="28" loading="lazy">
-            <span class="ck-logo__name">CreativeKit3A</span>
-          </a>
-          <p class="footer__lede">Corporate giveaways with your logo.</p>
-        </div>
-        <div class="span-4 footer__col">
-          <h3>Catalogue</h3>
-          <ul class="ck-two-col">
-            <?php foreach ($footer_cats as $cat_slug => $cat): ?>
-              <li><a href="<?= BASE_URL ?>/category-page.php?cat=<?= urlencode($cat_slug) ?>"><?= htmlspecialchars($cat['name']) ?></a></li>
-            <?php endforeach; ?>
-          </ul>
-        </div>
-        <div class="span-2 footer__col">
+        <div class="span-6 footer__col">
           <h3>Company</h3>
-          <ul>
+          <ul class="ck-two-col">
             <li><a href="<?= BASE_URL ?>/#how">How it works</a></li>
-            <li><a href="<?= BASE_URL ?>/#corporate-heading">About</a></li>
-            <li><a href="<?= BASE_URL ?>/#contact-heading">Contact</a></li>
+            <li><a href="<?= BASE_URL ?>/#about">About</a></li>
+            <li><a href="<?= BASE_URL ?>/#contact-heading">Contact us</a></li>
             <li><a href="https://www.facebook.com/profile.php?id=100063787431490" target="_blank" rel="noopener">Facebook</a></li>
           </ul>
         </div>
-        <div class="span-2 footer__col">
+        <div class="span-6 start-7 footer__col">
           <h3>Visit</h3>
           <p class="ck-address">2779B R. Fernandez St. corner Benita St., Gagalangin, Tondo, Manila, Philippines, 1013</p>
         </div>
       </div>
       <div class="footer__legal">
         <span>&copy; Copyright <?= date('Y') ?>. CreativeKit3A.shop All Rights Reserved. &nbsp; VAT registered company</span>
+        <?php if (empty($footer_hide_payments)): ?>
         <div class="footer-payments" aria-label="Accepted payment methods">
           <img src="<?= BASE_URL ?>/assets/images/payments/mastercard.png" alt="Mastercard" width="40" height="24" loading="lazy">
           <img src="<?= BASE_URL ?>/assets/images/payments/visa.png" alt="Visa" width="40" height="24" loading="lazy">
@@ -84,6 +69,7 @@ $footer_flash = function_exists('get_flash') ? get_flash() : null;
           <img src="<?= BASE_URL ?>/assets/images/payments/gcash.png" alt="GCash" width="40" height="24" loading="lazy">
           <img src="<?= BASE_URL ?>/assets/images/payments/maya.png" alt="Maya" width="40" height="24" loading="lazy">
         </div>
+        <?php endif; ?>
       </div>
     </div>
   </div>
@@ -111,6 +97,7 @@ $footer_flash = function_exists('get_flash') ? get_flash() : null;
     </div>
 
     <form class="lm-panel" id="panel-login" role="tabpanel" method="post" action="<?= BASE_URL ?>/auth/login.php">
+      <?= csrf_field() ?>
       <input type="hidden" name="from_modal" value="1">
       <input type="hidden" name="return_to" value="<?= htmlspecialchars($return_to) ?>">
 
@@ -162,6 +149,7 @@ $footer_flash = function_exists('get_flash') ? get_flash() : null;
     </div>
 
     <form class="lm-panel" id="panel-register" role="tabpanel" method="post" action="<?= BASE_URL ?>/auth/register.php">
+      <?= csrf_field() ?>
       <input type="hidden" name="return_to" value="<?= htmlspecialchars($return_to) ?>">
 
       <div class="lm-field-row">
@@ -246,6 +234,9 @@ $footer_flash = function_exists('get_flash') ? get_flash() : null;
 <!-- Shared JavaScript: modal controller, sidenav, sticky nav, search, image fallback, auth modals -->
 <script src="<?= htmlspecialchars(asset('/assets/js/global.js')) ?>"></script>
 <script src="<?= htmlspecialchars(asset('/assets/js/quote-modal.js')) ?>"></script>
+<!-- the quote list (the storefront's cart): add items, then one quote request for all of them -->
+<script>window.CK_MIN_QTY = <?= function_exists('setting') ? max(1, (int)setting('quote_min_qty')) : 10 ?>;</script>
+<script src="<?= htmlspecialchars(asset('/assets/js/quote-list.js')) ?>"></script>
 <!-- the design system: nav sheet, moments (system.js), hovers and presses (motion.js), the hero (layout.js) -->
 <script type="module" src="<?= htmlspecialchars(asset('/assets/kit/system.js')) ?>"></script>
 <script type="module" src="<?= htmlspecialchars(asset('/assets/kit/motion/motion.js')) ?>"></script>

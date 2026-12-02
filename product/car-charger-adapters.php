@@ -47,7 +47,7 @@ if ($pdo) {
         if ($product) {
             // 2. Variants of this product (CONCAT builds the price label)
             $vstmt = $pdo->prepare(
-                "SELECT v.id, v.name, v.specs, v.price, v.image, v.badge,
+                "SELECT v.id, v.name, v.specs, v.description, v.price, v.image, v.badge,
                         v.variant_type, v.variant_label,
                         CONCAT('From ₱', FORMAT(v.price, 2)) AS price_label
                  FROM product_variants AS v
@@ -70,6 +70,7 @@ if ($pdo) {
                     'id'          => (int)$v['id'],
                     'name'        => $v['name'],
                     'specs'       => $v['specs'] ?? '',
+                    'desc'        => $v['description'] ?? '',
                     'price'       => ((float)$v['price'] > 0) ? $v['price_label'] : 'Ask for Quote',
                     'priceValue'  => (float)$v['price'],
                     'img'         => url($v['image'] ?: '/assets/images/placeholder.png'),
@@ -125,9 +126,11 @@ if ($pdo) {
     }
 }
 
-// Unknown / inactive product → back to the catalog
+// Unknown / inactive product → back to its category when the address names one, else the catalogue
 if (!$product) {
-    header('Location: ' . BASE_URL . '/category-page.php');
+    $back_cat = preg_match('/^[a-z0-9-]{1,80}$/', (string)($_GET['cat'] ?? '')) ? $_GET['cat'] : '';
+    set_flash('warning', "That product isn't available right now.");
+    header('Location: ' . BASE_URL . '/category-page.php' . ($back_cat !== '' ? '?cat=' . urlencode($back_cat) : ''));
     exit;
 }
 
@@ -165,12 +168,12 @@ include __DIR__ . '/../includes/navbar.php';
       <div class="grid ck-item__top">
         <div class="span-5 ck-item__text">
           <p class="t-label muted item-hero-eyebrow" id="item-eyebrow"><?= e($product['subcat_name']) ?></p>
-          <h1 id="item-h1"><span class="item-hero-title" id="item-hero-title"><?= e($product['name']) ?></span> with your logo</h1>
+          <h1 id="item-h1"><span class="item-hero-title" id="item-hero-title"><?= e($product['name']) ?></span></h1>
           <p class="t-lead item-hero-desc" id="item-hero-desc"><?= e($product['description']) ?></p>
           <p class="ck-item__price item-hero-price" id="item-hero-price"><?= e(ck_price_label((float)$product['price_min'])) ?></p>
           <div class="btn-row">
             <button class="btn btn--primary item-hero-cta" id="item-hero-cta" type="button">Request a quote</button>
-            <a class="btn btn--secondary" href="#items-grid">See the variants</a>
+            <button class="btn btn--secondary ck-add-hero" type="button" data-quote-add data-product-id="<?= (int)$product['id'] ?>" data-name="<?= e($product['name']) ?>" data-img="<?= e(url($product['image'] ?: '/assets/images/placeholder.png')) ?>" data-price="<?= e(ck_price_label((float)$product['price_min'])) ?>"><span class="ck-add__label">Add to quote list</span></button>
           </div>
         </div>
         <div class="span-7 start-6 ck-item__img item-hero-img-wrap">

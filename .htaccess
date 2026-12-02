@@ -1,6 +1,20 @@
 # ============================================================
-# CreativeKit 3A — Apache mod_rewrite Configuration
+# CreativeKit 3A — Apache configuration
 # ============================================================
+
+# The site runs on localhost from the PHP pages: a folder opens its index.php (index.php, admin/index.php)
+DirectoryIndex index.php
+
+# No folder listings anywhere (a folder without an index.php answers 403, not a file list)
+Options -Indexes
+
+# Files that are never served: dot-files (.git, .htaccess, .gitignore), database dumps, notes and logs
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
+<FilesMatch "\.(sql|md|log|sh|bak|ini|lock|dist)$">
+  Require all denied
+</FilesMatch>
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
@@ -9,11 +23,9 @@
   RewriteCond %{REQUEST_URI}::$1 ^(.*?/)(.*)::\2$
   RewriteRule ^(.*)$ - [E=BASE:%1]
 
-  # API endpoints (PHP backend for XAMPP / Apache)
-  RewriteRule ^api/quote/?$ api-php/quote.php [L,QSA]
-  RewriteRule ^api/auth/login/?$ api-php/auth/login.php [L,QSA]
-  RewriteRule ^api/auth/register/?$ api-php/auth/register.php [L,QSA]
-  RewriteRule ^api/contact/?$ api-php/contact.php [L,QSA]
+  # Private folders: the source of the site, its database, notes and working files are never served.
+  # (includes/ and config/ are only ever read by PHP itself; opening them in a browser is refused.)
+  RewriteRule ^(\.git|database|docs|_trash|\.taste-skill|IMAGES\ EDP|includes|config|auth/guard\.php)(/|$) - [F,L,NC]
 
   # Pretty category URLs: /product-category/slug -> category-page.php?cat=slug
   RewriteRule ^product-category/([a-zA-Z0-9_-]+)/?$ category-page.php?cat=$1 [L,QSA]

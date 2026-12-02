@@ -1,7 +1,7 @@
 /**
  * ============================================================
  * assets/css/products.css — Dedicated Styles for Product Management
- * Paired with: /pages/products.php
+ * Paired with: /admin/products.php
  * ============================================================
  */
 
@@ -260,3 +260,10 @@
     padding: 10px 12px;
   }
 }
+
+/* page links under the product table (25 a page) */
+.pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; padding: 18px 12px; border-top: 1px solid var(--grey-border, #e5e7eb); }
+.pager__num, .pager__step { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 40px; height: 40px; padding: 0 12px; border: 1px solid #d6dae4; border-radius: 8px; background: #fff; color: #1f2b4d; font-weight: 600; font-size: 0.875rem; text-decoration: none; }
+.pager__num:hover, .pager__step:hover { border-color: #ff6b00; background: #fff4eb; }
+.pager__num.is-current { background: #1f2b4d; border-color: #1f2b4d; color: #fff; }
+.pager__step.is-off { opacity: .4; }

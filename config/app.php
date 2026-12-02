@@ -1,15 +1,5 @@
 <?php
-/**
- * config/app.php — Base URL detection & URL helper
- *
- * Lets the site run from any folder, e.g.
- *   http://localhost/creativekit3a/   → BASE_URL = '/creativekit3a'
- *   http://localhost/ (project is the web root) → BASE_URL = ''
- *
- * Internal paths are written root-relative ('/assets/css/global.css',
- * '/pages/products.php', DB image paths like '/assets/images/1.png')
- * and passed through url() when printed, so they always resolve.
- */
+
 
 if (!defined('BASE_URL')) {
     $ck_app_root = realpath(__DIR__ . '/..');
@@ -29,10 +19,7 @@ if (!defined('BASE_URL')) {
 }
 
 if (!function_exists('product_url')) {
-    /**
-     * Storefront link for a product: its items/variants page when it has
-     * variants, otherwise its category page. Returned root-relative (wrap in url()).
-     */
+    
     function product_url(string $cat_slug, string $sub_slug, string $product_slug, int $variant_count): string {
         if ($variant_count > 0) {
             return '/product/car-charger-adapters.php?' . http_build_query([

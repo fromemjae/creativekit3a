@@ -16,6 +16,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $return_to  = safe_return_to($_POST['return_to'] ?? '');
+if (!csrf_valid()) {
+    $_SESSION['register_errors'] = ['That form had expired. Please try again.'];
+    header('Location: ' . $return_to);
+    exit;
+}
 $first_name = trim($_POST['first_name'] ?? '');
 $last_name  = trim($_POST['last_name'] ?? '');
 $email      = strtolower(trim($_POST['email'] ?? ''));
@@ -28,6 +33,8 @@ $terms      = !empty($_POST['terms']);
 $errors = [];
 if (mb_strlen($first_name) < 2 || mb_strlen($last_name) < 2) {
     $errors[] = 'Please enter your first and last name.';
+} elseif (!preg_match("/^\p{L}[\p{L}\p{M} .'\-]{1,59}$/u", $first_name) || !preg_match("/^\p{L}[\p{L}\p{M} .'\-]{1,59}$/u", $last_name)) {
+    $errors[] = 'Names can use letters, spaces, hyphens, apostrophes and periods only.';
 }
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     $errors[] = 'Please enter a valid email address.';

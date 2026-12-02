@@ -3,7 +3,7 @@
  * assets/js/home.js — Dedicated JavaScript for the Homepage
  * Paired with: /index.php
  *   - Hero carousel: prev/next arrows, indicator dots, 7s autoplay,
- *     pause on hover, touch swipe (ported from the original main.js)
+ *     pause on hover, touch swipe
  *   - Product card click → product page (data-url)
  * ============================================================
  */

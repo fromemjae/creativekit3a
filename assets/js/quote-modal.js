@@ -2,11 +2,11 @@
    quote-modal.js
    Logic for the "Request a Quote" multi-step modal.
 
-   Load AFTER main.js (which defines openModal / closeModal).
+   Load AFTER global.js (which defines openModal / closeModal).
    <script src="/quote-modal.js"></script>
 
    API endpoint:
-     POST /api/quote
+     POST actions/quote-actions.php (action=submit)
      Body JSON: { name, company, email, phone, product_type,
                   quantity, budget, deadline, details,
                   customization[], source }
@@ -166,6 +166,34 @@
     if (typeof window.openModal === 'function') window.openModal('quote-modal');
   };
 
+  /* ── Logo upload (optional): PNG, JPG, WEBP or PDF up to 5 MB; checked here, checked again by the server ── */
+
+  const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'application/pdf'];
+  const logoInput  = document.getElementById('qm-logo');
+  const logoFileEl = document.getElementById('qm-file');
+  const logoName   = document.getElementById('qm-file-name');
+
+  function clearLogo() {
+    if (logoInput) logoInput.value = '';
+    if (logoFileEl) logoFileEl.hidden = true;
+  }
+  if (logoInput) {
+    logoInput.addEventListener('change', () => {
+      hideMsg('qm-err-3');
+      const f = logoInput.files && logoInput.files[0];
+      if (!f) return clearLogo();
+      if (!LOGO_TYPES.includes(f.type)) { clearLogo(); return showErr('qm-err-3', 'Your logo must be a PNG, JPG, WEBP or PDF file.'); }
+      if (f.size > 5 * 1024 * 1024)     { clearLogo(); return showErr('qm-err-3', 'Your logo file must be 5 MB or smaller.'); }
+      logoName.textContent = f.name + ' (' + (f.size < 1048576 ? Math.max(1, Math.round(f.size / 1024)) + ' KB' : (f.size / 1048576).toFixed(1) + ' MB') + ')';
+      logoFileEl.hidden = false;
+    });
+    const drop = logoInput.closest('.qm-drop');
+    ['dragenter', 'dragover'].forEach((t) => drop?.addEventListener(t, () => drop.classList.add('is-over')));
+    ['dragleave', 'drop'].forEach((t) => drop?.addEventListener(t, () => drop.classList.remove('is-over')));
+  }
+  document.getElementById('qm-file-remove')?.addEventListener('click', clearLogo);
+
+
   /* ── Submit ─────────────────────────────────────────────── */
 
   window.submitQuote = async function () {
@@ -204,6 +232,7 @@
     // Prepare form data
     const formData = new FormData();
     formData.append('action', 'submit');
+    formData.append('csrf_token', val('qm-csrf'));   // the form came from this site (actions/quote-actions.php checks it)
     formData.append('is_ajax', '1');
     formData.append('name', payload.name);
     formData.append('company', payload.company);
@@ -214,7 +243,11 @@
     formData.append('quantity', payload.quantity);
     formData.append('budget', payload.budget);
     formData.append('deadline', payload.deadline);
-    formData.append('details', payload.details);
+    // the items from the quote list (quote-list.js), above what the customer wrote
+    const listLines = (window.QuoteList && typeof window.QuoteList.formLines === 'function') ? window.QuoteList.formLines() : '';
+    formData.append('details', listLines + payload.details);
+    const logo = logoInput && logoInput.files && logoInput.files[0];
+    if (logo) formData.append('logo', logo);
 
     try {
       const res = await fetch((window.BASE_URL || '') + '/actions/quote-actions.php', {
@@ -236,12 +269,15 @@
         const successPanel = document.getElementById('qm-panel-success');
         if (successPanel) successPanel.hidden = false;
 
+        // tell the quote list (quote-list.js) the request went through, so it can empty itself
+        document.dispatchEvent(new CustomEvent('ck:quote-sent'));
+
         // Hide step dots
         const stepsEl = document.querySelector('#quote-modal .qm-steps');
         if (stepsEl) stepsEl.style.display = 'none';
 
       } else {
-        showErr('qm-err-3', data.message || 'Something went wrong. Please try again.');
+        showErr('qm-err-3', data.message || (Array.isArray(data.errors) && data.errors.join(' ')) || 'Something went wrong. Please try again.');
       }
 
     } catch (err) {
@@ -261,7 +297,7 @@
   /* ── Reset modal state on close ─────────────────────────── */
   /**
    * Call this when the modal closes so the next open starts fresh.
-   * Hook into closeModal by patching it after main.js loads.
+   * Hook into closeModal by patching it after global.js loads.
    */
   const _originalClose = window.closeModal;
   window.closeModal = function (id) {
@@ -293,6 +329,8 @@
       const el = document.getElementById(id);
       if (el) el.value = '';
     });
+
+    clearLogo();
 
     ['qm-product-type','qm-quantity','qm-budget','qm-source'].forEach(id => {
       const el = document.getElementById(id);

@@ -1,7 +1,7 @@
 /**
  * ============================================================
  * assets/js/products.js — Dedicated JavaScript for Product Catalog
- * Paired with: /pages/products.php
+ * Paired with: /admin/products.php
  * Demonstrates:
  *   - 'click' event: Delete confirmation modal with cancel prevention
  *   - 'input' event: Real-time instant client-side table filter
@@ -52,6 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (deleteModal) {
         deleteModal.classList.add('active');
+        document.getElementById('btn-cancel-del')?.focus();   // keyboard users start in the window, on the safe choice
         document.body.style.overflow = 'hidden';
       }
     });

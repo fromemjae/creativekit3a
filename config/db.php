@@ -67,6 +67,18 @@ function get_db(): ?PDO {
 }
 
 /**
+ * A short preview of a longer text (product cards): cut at a word boundary to $max characters, with "…".
+ */
+function ck_preview(?string $text, int $max): string {
+    $text = trim(preg_replace('/\s+/u', ' ', (string)$text));
+    if (mb_strlen($text) <= $max) return $text;
+    $cut = mb_substr($text, 0, $max);
+    $sp  = mb_strrpos($cut, ' ');
+    if ($sp !== false && $sp > $max * 0.6) $cut = mb_substr($cut, 0, $sp);
+    return rtrim($cut, " ,;:–—-") . '…';
+}
+
+/**
  * Sanitize string for HTML output
  */
 function e(?string $str): string {
@@ -96,3 +108,24 @@ function get_flash(): ?array {
 }
 
 require_once __DIR__ . '/settings.php';   // setting() / setting_on(): system-wide settings
+
+/**
+ * CSRF protection for the forms that change data (sign-in, registration, quotes, products):
+ * one random token per session, printed into each form as a hidden field and checked by its handler,
+ * so another website cannot post to these handlers on a signed-in user's behalf.
+ */
+function csrf_token(): string {
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf_token'];
+}
+
+function csrf_field(): string {
+    return '<input type="hidden" name="csrf_token" value="' . e(csrf_token()) . '">';
+}
+
+function csrf_valid(): bool {
+    $sent = $_POST['csrf_token'] ?? '';
+    return is_string($sent) && $sent !== '' && hash_equals($_SESSION['csrf_token'] ?? '', $sent);
+}

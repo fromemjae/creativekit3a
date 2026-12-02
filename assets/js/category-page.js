@@ -280,7 +280,7 @@
       container.innerHTML = '';
 
       // "All" tab
-      const allBtn = document.createElement('button');
+      const allBtn = document.createElement('button'); allBtn.type = 'button';
       allBtn.className   = 'subcat-tab' + (!activeSubcat ? ' active' : '');
       allBtn.dataset.key = '';
       allBtn.innerHTML   = 'All <span class="tab-count">' + cat.products.length + '</span>';
@@ -290,7 +290,7 @@
       // One tab per subcategory
       cat.subcats.forEach(sc => {
         const count = cat.products.filter(p => p.subcat === sc.key).length;
-        const btn = document.createElement('button');
+        const btn = document.createElement('button'); btn.type = 'button';
         btn.className   = 'subcat-tab' + (activeSubcat === sc.key ? ' active' : '');
         btn.dataset.key = sc.key;
         btn.innerHTML   = sc.label + ' <span class="tab-count">' + count + '</span>';
@@ -302,6 +302,16 @@
     /* ============================================================
        BUILD A PRODUCT CARD (matches the style in index.html)
        ============================================================ */
+    /** A short preview of a description: cut at a word boundary, with "…" (the full text in the card's title) */
+    function preview(text, max) {
+      const t = String(text || '').replace(/\s+/g, ' ').trim();
+      if (t.length <= max) return t;
+      let cut = t.slice(0, max);
+      const sp = cut.lastIndexOf(' ');
+      if (sp > max * 0.6) cut = cut.slice(0, sp);
+      return cut.replace(/[\s,;:–—-]+$/, '') + '…';
+    }
+
     function buildCard(product) {
       // product.url is built by category-page.php: it points to the item
       // (variants) page when the product has rows in product_variants,
@@ -309,22 +319,27 @@
       // A product with a page is a real link; one without opens the quote form for it.
       const price = String(product.price || '').replace(/^As low as /, 'From ');
       const url   = itemUrl(product, product.catSlug || slugKey);
+      const priceLabel = price === 'Ask for Quote' ? 'Price on request' : price;
       const inner = `
-          <div class="ck-card__img product-card-img">
+          <span class="ck-card__img product-card-img">
             <img src="${esc(product.img)}" alt="${esc(product.name)}" width="600" height="600" loading="lazy">
-          </div>
+          </span>
           <h3 class="product-card-title">${esc(product.name)}</h3>
-          <p class="product-card-price">${esc(price === 'Ask for Quote' ? 'Price on request' : price)}</p>`;
+          ${product.desc ? `<span class="product-card-desc" title="${esc(product.desc)}">${esc(preview(product.desc, 80))}</span>` : ''}
+          <span class="product-card-price">${esc(priceLabel)}</span>`;
+      // the card: its picture, name and price one link (or one button opening the quote form), and under them
+      // the quote list's add button (assets/js/quote-list.js)
+      const add = `<button class="ck-add" type="button" data-quote-add data-product-id="${esc(product.id)}" data-name="${esc(product.name)}" data-img="${esc(product.img)}" data-price="${esc(priceLabel)}"><span class="ck-add__label">Add to quote list</span></button>`;
       return url
-        ? `<a class="card ck-card product-card" href="${esc(url)}" data-product-id="${esc(product.id)}" data-url="${esc(url)}">${inner}</a>`
-        : `<button type="button" class="card ck-card product-card" data-product-id="${esc(product.id)}" data-url="">${inner}</button>`;
+        ? `<div class="card ck-card product-card" data-product-id="${esc(product.id)}" data-url="${esc(url)}"><a class="ck-card__link" href="${esc(url)}">${inner}</a>${add}</div>`
+        : `<div class="card ck-card product-card" data-product-id="${esc(product.id)}" data-url=""><button type="button" class="ck-card__link ck-card__quote">${inner.replace(/<h3 ([^>]*)>(.*?)<\/h3>/, '<span $1>$2</span>')}</button>${add}</div>`;
     }
 
     /** Cards without a page open the quote modal for that product (linked cards navigate by themselves) */
     function bindCardClicks(grid) {
-      grid.querySelectorAll('button.product-card').forEach(card => {
-        card.addEventListener('click', () => {
-          if (typeof window.openQuoteFor === 'function') window.openQuoteFor(card.dataset.productId);
+      grid.querySelectorAll('.product-card .ck-card__quote').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (typeof window.openQuoteFor === 'function') window.openQuoteFor(btn.closest('.product-card').dataset.productId);
         });
       });
     }

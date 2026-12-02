@@ -1,7 +1,7 @@
 /**
  * ============================================================
  * assets/js/global.js — Shared JavaScript for every page
- * (CreativeKit3A Main UI behaviours, ported from the original main.js)
+ * (CreativeKit3A Main UI behaviours)
  * Includes:
  *   - Modal controller (openModal / closeModal / closeAllModals)
  *   - Mobile sidenav (hamburger)
@@ -43,13 +43,30 @@ window.openModal = function (modalId) {
     document.querySelectorAll('.lm-modal.open').forEach((m) => m.classList.remove('open', 'active'));
     document.getElementById('lm-overlay')?.classList.add('open');
   }
+  // remember where focus was, so closing the window can put it back
+  if (!modal.classList.contains('open') && document.activeElement && !modal.contains(document.activeElement)) {
+    modal._returnFocus = document.activeElement;
+  }
   modal.classList.add('open', 'active');
   document.body.style.overflow = 'hidden';
+  // keyboard users start inside the window: its first empty field, else its first control
+  requestAnimationFrame(() => {
+    const fields = [...modal.querySelectorAll('input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled])')]
+      .filter((el) => el.offsetParent !== null);
+    const target = fields.find((el) => !el.value) || fields[0]
+      || modal.querySelector('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])');
+    target?.focus({ preventScroll: true });
+  });
 };
 
 window.closeModal = function (modalId) {
   const modal = document.getElementById(modalId);
   if (modal) modal.classList.remove('open', 'active');
+  // focus goes back to the button that opened the window (when it is still on the page)
+  if (modal && modal._returnFocus && document.contains(modal._returnFocus) && !document.querySelector('.lm-modal.open, .modal-overlay.active')) {
+    modal._returnFocus.focus({ preventScroll: true });
+  }
+  if (modal) modal._returnFocus = null;
   if (!document.querySelector('.lm-modal.open')) {
     document.getElementById('lm-overlay')?.classList.remove('open');
   }
@@ -174,6 +191,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const r = panel.getBoundingClientRect();
     if (!r.width) return;
     const vw = document.documentElement.clientWidth;
+    if (r.width >= vw - 1) return;                                  // a full-width panel already fits: leave it at 0
     let shift = 0;
     if (r.right > vw - EDGE) shift = (vw - EDGE) - r.right;      // pull back from the right edge
     if (r.left + shift < EDGE) shift = EDGE - r.left;             // but never past the left gutter
@@ -224,6 +242,27 @@ document.addEventListener('DOMContentLoaded', () => {
           executeSearch();
         }
       });
+    }
+
+    // From 1024 to 1439px the header's search is folded to its round button (storefront.css): the first press
+    // opens the field over the bar's words and focuses it; Escape, or leaving it empty, folds it again.
+    const folded = window.matchMedia('(min-width: 1024px) and (max-width: 1439px)');
+    const go = container.querySelector('.ck-search__go');
+    const fold = () => { container.classList.remove('is-open'); go?.setAttribute('aria-expanded', 'false'); };
+    if (go && container.classList.contains('ck-search')) {
+      go.addEventListener('click', (e) => {
+        if (folded.matches && !container.classList.contains('is-open')) {
+          e.preventDefault();
+          container.classList.add('is-open');
+          go.setAttribute('aria-expanded', 'true');
+          input?.focus();
+        }
+      });
+      container.addEventListener('focusout', () => setTimeout(() => {
+        if (!container.contains(document.activeElement) && !(input?.value || '').trim()) fold();
+      }, 120));
+      container.addEventListener('keydown', (e) => { if (e.key === 'Escape') { fold(); go.focus(); } });
+      folded.addEventListener?.('change', fold);
     }
 
     if (form) {

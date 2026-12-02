@@ -45,19 +45,19 @@ if ($qm_pdo) {
        1. Paste this block anywhere before </body> (alongside your
           existing login/register modals).
        2. Add quote-modal.css to your <head>.
-       3. Add quote-modal.js before </body> (after main.js).
+       3. Add quote-modal.js before </body> (after global.js).
        4. The "Request a Quote" button in navbar already has class
           .btn-chat — just add onclick="openModal('quote-modal')"
           to it (see the btn-chat snippet below).
 
-     NAVBAR BUTTON CHANGE (in index.html / category-page.html):
+     NAVBAR BUTTON CHANGE (in includes/navbar.php):
        BEFORE:
          <button class="btn-chat" aria-label="Request a Quote">Request a Quote</button>
        AFTER:
          <button class="btn-chat" onclick="openModal('quote-modal')" aria-label="Request a Quote">Request a Quote</button>
 
      Backend endpoint expected:
-       POST /api/quote
+       POST actions/quote-actions.php (action=submit)
        Body: { name, company, email, phone, product_type, quantity, budget, deadline, details }
        Response: { success: true } | { success: false, message: '...' }
      ============================================================ -->
@@ -133,6 +133,9 @@ if ($qm_pdo) {
     <!-- ── STEP 2: Product Info ────────────────────────────── -->
     <div class="lm-panel qm-panel" id="qm-panel-2" hidden>
 
+      <!-- the items from the quote list (assets/js/quote-list.js fills it; hidden while the list is empty) -->
+      <div class="qm-cart" id="qm-cart" hidden></div>
+
       <div class="lm-field">
         <label for="qm-product-type"><i class="fas fa-tag"></i> Product Category <span class="qm-req">*</span></label>
         <select id="qm-product-type" class="qm-select" required>
@@ -150,6 +153,7 @@ if ($qm_pdo) {
 
       <!-- Backend hook: product id set by openQuoteFor() so the quote links to products.id -->
       <input type="hidden" id="qm-product" value="">
+      <input type="hidden" id="qm-csrf" value="<?= e(csrf_token()) ?>">
       <script>
         window.QM_PRODUCTS = <?= json_encode($qm_products, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
       </script>
@@ -162,7 +166,7 @@ if ($qm_pdo) {
             <?php
               // ranges below the minimum order (system setting quote_min_qty) are left out
               $qm_min = function_exists('setting') ? max(1, (int)setting('quote_min_qty')) : 50;
-              foreach ([['50-99', '50 – 99 pcs', 99], ['100-299', '100 – 299 pcs', 299], ['300-499', '300 – 499 pcs', 499], ['500-999', '500 – 999 pcs', 999], ['1000+', '1,000+ pcs', PHP_INT_MAX]] as [$qv, $ql, $qmax]):
+              foreach ([['10-49', '10 – 49 pcs', 49], ['50-99', '50 – 99 pcs', 99], ['100-299', '100 – 299 pcs', 299], ['300-499', '300 – 499 pcs', 499], ['500-999', '500 – 999 pcs', 999], ['1000+', '1,000+ pcs', PHP_INT_MAX]] as [$qv, $ql, $qmax]):
                 if ($qmax < $qm_min) continue; ?>
             <option value="<?= $qv ?>"><?= $ql ?></option>
             <?php endforeach; ?>
@@ -211,6 +215,17 @@ if ($qm_pdo) {
         </label>
         <textarea id="qm-details" class="qm-textarea" rows="4"
                   placeholder="Describe your customization needs, logo placement, color preferences, event date, or anything else we should know..."></textarea>
+      </div>
+
+      <!-- the customer's logo (optional): sent with the request as "logo" (actions/quote-actions.php) -->
+      <div class="lm-field qm-upload">
+        <label for="qm-logo"><i class="fas fa-image"></i> Your logo <span class="lm-optional">(optional)</span></label>
+        <label class="qm-drop" for="qm-logo">
+          <input type="file" id="qm-logo" name="logo" accept="image/png,image/jpeg,image/webp,application/pdf">
+          <span class="qm-drop__icon" aria-hidden="true"><i class="fas fa-cloud-arrow-up"></i></span>
+          <span class="qm-drop__text"><strong>Choose a file</strong> or drop it here<span>PNG, JPG, WEBP or PDF, up to 5 MB. A vector or high-resolution file prints best.</span></span>
+        </label>
+        <p class="qm-file" id="qm-file" hidden><i class="fas fa-file-image" aria-hidden="true"></i> <span id="qm-file-name"></span> <button type="button" class="qm-file__remove" id="qm-file-remove">Remove</button></p>
       </div>
 
       <!-- Customization options checkboxes -->

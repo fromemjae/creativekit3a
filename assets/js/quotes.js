@@ -1,7 +1,7 @@
 /**
  * ============================================================
  * assets/js/quotes.js — Dedicated JavaScript for Quote Management
- * Paired with: /pages/quotes.php
+ * Paired with: /admin/quotes.php
  * Demonstrates:
  *   - 'click' events: View Details modal & Delete confirmation modal
  *   - 'input' event: Real-time search filter for quote inquiries
@@ -51,6 +51,19 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('detail-deadline').textContent = deadline || 'Flexible';
       document.getElementById('detail-notes').textContent = details || 'No additional specifications provided.';
 
+      // the customer's uploaded logo: a picture shows itself, a PDF shows as a link
+      const logo = btn.getAttribute('data-logo') || '';
+      const logoWrap = document.getElementById('detail-logo-wrap');
+      if (logoWrap) {
+        logoWrap.hidden = !logo;
+        const isPdf = /\.pdf$/i.test(logo);
+        document.getElementById('detail-logo-link').href = logo || '#';
+        const img = document.getElementById('detail-logo-img');
+        img.hidden = !logo || isPdf;
+        if (logo && !isPdf) img.src = logo; else img.removeAttribute('src');   // no empty src (it counts as a broken image)
+        document.getElementById('detail-logo-name').textContent = isPdf ? 'Open the PDF logo' : (logo ? 'Open the full-size file' : '');
+      }
+
       const badge = document.getElementById('detail-status-badge');
       if (badge) {
         badge.className = `badge badge-${status}`;
@@ -59,6 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (viewModal) {
         viewModal.classList.add('active');
+        (document.getElementById('btn-close-view-modal') || viewModal.querySelector('button'))?.focus();
         document.body.style.overflow = 'hidden';
       }
     });
@@ -100,6 +114,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (deleteModal) {
         deleteModal.classList.add('active');
+        document.getElementById('btn-cancel-del-quote')?.focus();
         document.body.style.overflow = 'hidden';
       }
     });
@@ -186,4 +201,22 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+});
+
+/* ---------- quotes.php?id=N (the dashboard's "Open" buttons): scroll to that request, mark its row and open
+   its details; a request that is not in the list (deleted, or hidden by a filter) gets a short notice */
+document.addEventListener('DOMContentLoaded', () => {
+  const id = new URLSearchParams(location.search).get('id');
+  if (!id || !/^\d+$/.test(id)) return;
+  const btn = document.querySelector(`.btn-view-quote[data-id="${id}"]`);
+  if (!btn) {
+    if (typeof window.showToast === 'function') window.showToast(`Quote #${id} is not in this list. It may have been deleted, or a filter hides it.`, 'warning');
+    return;
+  }
+  const row = btn.closest('tr');
+  if (row) {
+    row.classList.add('is-target');
+    row.scrollIntoView({ block: 'center' });
+  }
+  setTimeout(() => btn.click(), 150);
 });

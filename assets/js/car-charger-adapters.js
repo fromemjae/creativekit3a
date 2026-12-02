@@ -578,7 +578,7 @@
     }
     if (bcItemName) bcItemName.textContent = itemData.name;
 
-    document.title = 'CreativeKit3A: ' + itemData.name + ' with your logo';
+    document.title = 'CreativeKit3A: ' + itemData.name;
   }
 
 
@@ -635,7 +635,7 @@
     if (wrapper) wrapper.style.display = '';
 
     // "All" tab
-    const allBtn = document.createElement('button');
+    const allBtn = document.createElement('button'); allBtn.type = 'button';
     allBtn.className   = 'item-variant-tab' + (!activeVariantType ? ' active' : '');
     allBtn.dataset.key = '';
     allBtn.innerHTML   = 'All <span class="vtab-count">' + itemData.items.length + '</span>';
@@ -649,7 +649,7 @@
     // One tab per variant type
     itemData.variantTypes.forEach(vt => {
       const count = itemData.items.filter(i => i.variantType === vt.key).length;
-      const btn = document.createElement('button');
+      const btn = document.createElement('button'); btn.type = 'button';
       btn.className   = 'item-variant-tab' + (activeVariantType === vt.key ? ' active' : '');
       btn.dataset.key = vt.key;
       btn.innerHTML   = esc(vt.label) + ' <span class="vtab-count">' + count + '</span>';
@@ -676,26 +676,35 @@
       : '';
     const price = String(item.price || '').replace(/^As low as /, 'From ');
 
-    // One variant: a button that opens the quote form; onerror shows the "no image" panel instead
+    const priceLabel = price === 'Ask for Quote' ? 'Price on request' : price;
+    const productName = (currentItem && currentItem.name) || '';
+    const productId   = (currentItem && currentItem.id) || '';
+
+    // One variant: its picture and facts, then two actions: add it to the quote list (assets/js/quote-list.js),
+    // or ask for a quote for this one alone (the quote form); onerror shows the "no image" panel instead
     return `
-      <button type="button" class="card ck-card item-card" data-variant-id="${esc(item.id)}" aria-label="Request a quote for ${esc(item.name)}">
+      <div class="card ck-card item-card" data-variant-id="${esc(item.id)}">
         <span class="ck-card__img item-card-img">
           <img src="${esc(item.img)}" alt="" width="600" height="600" loading="lazy"
                onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
           <span class="item-card-img-placeholder" style="display:none;">No photograph yet</span>
           ${badge}
         </span>
-        <span class="ck-card__title item-card-title">${esc(item.name)}</span>
-        <span class="ck-card__specs item-card-specs">${esc(item.specs)}</span>
-        <span class="ck-card__price item-card-price">${esc(price === 'Ask for Quote' ? 'Price on request' : price)}</span>
-        <span class="ck-card__action">Request a quote for this</span>
-      </button>`;
+        <h4 class="ck-card__title item-card-title">${esc(item.name)}</h4>
+        ${item.specs ? `<span class="ck-card__specs item-card-specs">${esc(item.specs)}</span>` : ''}
+        ${item.desc ? `<span class="ck-card__desc item-card-desc">${esc(item.desc)}</span>` : ''}
+        <span class="ck-card__price item-card-price">${esc(priceLabel)}</span>
+        <span class="ck-card__actions">
+          <button class="ck-add" type="button" data-quote-add data-product-id="${esc(productId)}" data-variant-id="${esc(item.id)}" data-name="${esc(item.name)}" data-variant="${esc(productName)}" data-img="${esc(item.img)}" data-price="${esc(priceLabel)}"><span class="ck-add__label">Add to quote list</span></button>
+          <button class="ck-card__action" type="button" data-quote-one aria-label="Request a quote for ${esc(item.name)} alone">Quote just this one</button>
+        </span>
+      </div>`;
   }
 
-  /** A variant card opens the quote request modal */
+  /** "Quote just this one" opens the quote request form for the product */
   function bindItemClicks(grid) {
-    grid.querySelectorAll('.item-card').forEach(card => {
-      card.addEventListener('click', openQuote);
+    grid.querySelectorAll('[data-quote-one]').forEach(btn => {
+      btn.addEventListener('click', openQuote);
     });
   }
 

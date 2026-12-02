@@ -1,5 +1,5 @@
 /**
- * assets/css/super-admin.css — the super admin console (pages/super-admin.php)
+ * assets/css/super-admin.css — the super admin console (admin/super-admin.php)
  * The storefront's colours on white: navy #1f2b4d, orange #ff6b00, peach #fff1e6.
  * One type family (Mona Sans), one radius scale (10 / 16 / 999), one button pair.
  */
@@ -309,3 +309,74 @@ body.admin-body:has(.sa) { background: #f6f7fa; }
 /* a focused control scrolls clear of the sticky top bar */
 html:has(.sa) { scroll-padding-top: calc(var(--admin-topbar-h, 68px) + 24px); }
 .sa-table td.sa-nowrap { white-space: normal; min-width: 130px; }
+
+/* ---------- Catalogue section */
+.sa-cat-stats { list-style: none; margin: 0 0 20px; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.sa-cat-stats li { padding: 16px; border: 1px solid var(--sa-line); border-radius: 14px; background: var(--sa-bg); color: var(--sa-muted); font-size: 14px; line-height: 1.4; }
+.sa-cat-stats strong { display: block; font-size: 28px; line-height: 1.1; color: var(--sa-ink); margin-bottom: 4px; }
+.sa-cat-stats small { display: block; color: var(--sa-muted); }
+.sa-cat-stats li.is-warn { background: var(--sa-peach); }
+.sa-cat-stats li.is-warn strong { color: var(--sa-orange-ink); }
+.sa-cat-gaps { padding: 0; overflow-x: auto; }
+.sa-cat-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.sa-cat-table caption { text-align: left; padding: 16px 20px 8px; font-weight: 600; color: var(--sa-ink); }
+.sa-cat-table th, .sa-cat-table td { padding: 10px 20px; border-top: 1px solid var(--sa-line); text-align: left; vertical-align: middle; color: var(--sa-ink); }
+.sa-cat-table thead th { font-size: 13px; font-weight: 600; color: var(--sa-muted); }
+.sa-cat-table tbody th { font-weight: 600; white-space: nowrap; }
+.sa-cat-prod { display: flex; align-items: center; gap: 12px; }
+.sa-cat-table tbody th img { flex: none; width: 40px; height: 40px; object-fit: contain; border-radius: 8px; background: var(--sa-peach); }
+.sa-cat-table td:last-child { text-align: right; }
+.sa-cat-status { margin-left: 0; padding: 2px 8px; border-radius: 999px; background: var(--sa-sky); font-size: 12px; font-weight: 500; color: var(--sa-muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@media (max-width: 1279px) { .sa-cat-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 767px) {
+  .sa-cat-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sa-cat-table thead { display: none; }
+  .sa-cat-table, .sa-cat-table tbody, .sa-cat-table tr, .sa-cat-table th, .sa-cat-table td { display: block; }
+  .sa-cat-table tr { padding: 12px 16px; border-top: 1px solid var(--sa-line); }
+  .sa-cat-table th, .sa-cat-table td { padding: 4px 0; border: 0; text-align: left; white-space: normal; }
+  .sa-cat-table td:last-child { text-align: left; padding-top: 8px; }
+}
+
+/* ---------- Staff dashboard (admin/dashboard.php), built from the console's parts */
+.dash-pipeline { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.dash-stage { display: flex; flex-direction: column; gap: 12px; height: 100%; padding: 18px; border: 1px solid var(--sa-line); border-radius: 14px; background: #fff; color: var(--sa-ink); text-decoration: none; transition: border-color .2s, transform .2s; }
+.dash-stage:hover { border-color: var(--sa-navy); transform: translateY(-2px); }
+.dash-stage:focus-visible { outline: 3px solid var(--sa-orange); outline-offset: 2px; }
+.dash-stage__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dash-stage__top strong { font-size: 30px; line-height: 1; font-weight: 650; }
+.dash-stage__bar { display: block; height: 8px; border-radius: 999px; background: var(--sa-sky); overflow: hidden; }
+.dash-stage__bar span { display: block; height: 100%; border-radius: inherit; background: var(--sa-orange); min-width: 4px; }
+.dash-stage__note { font-size: 14px; color: var(--sa-muted); }
+.dash-who { display: flex; flex-direction: column; }
+.dash-who small { font-weight: 400; font-size: 13px; color: var(--sa-muted); }
+.dash-filter { flex: 0 1 320px; }
+@media (max-width: 1279px) { .dash-pipeline { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 767px) { .dash-pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dash-filter { flex: 1 1 100%; max-width: none; } }
+
+/* ---------- Management portal (admin/index.php): the three systems as tabs, inside the console look */
+body.admin-body.adm-portal { font-size: 16px; background: #f6f7fa; }
+.adm-portal .sa-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.adm-portal .sa-stat { grid-column: span 1; }
+.adm-portal .sa-stat--wide { grid-column: 1 / -1; }
+body.admin-body.adm-portal .sa-hero h1 { color: #fff; }
+.sa-stat__value--money { font-size: 24px; letter-spacing: -0.01em; }
+.adm-systems .admin-tab {
+  position: static; width: auto; text-align: center;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--sa-navy); font: 500 15px/1 var(--sa-font, inherit); cursor: pointer; transition: background-color .2s, color .2s;
+}
+.adm-systems .admin-tab:hover { background: var(--sa-sky); }
+.adm-systems .admin-tab i { color: var(--sa-orange-ink); }
+.adm-systems .admin-tab span { min-width: 24px; padding: 2px 8px; border-radius: 999px; background: var(--sa-sky); font-size: 13px; text-align: center; }
+.adm-systems .admin-tab.active { background: var(--sa-navy); color: #fff; }
+.adm-systems .admin-tab.active i { color: #ffb27a; }
+.adm-systems .admin-tab.active span { background: var(--sa-orange); color: #111; }
+.adm-systems .admin-tab:focus-visible { outline: 3px solid var(--sa-orange); outline-offset: 2px; }
+.adm-system__eyebrow { margin: 0 0 4px !important; font-weight: 600; color: var(--sa-orange-ink) !important; }
+.adm-system .tab-content-panel > * + * { margin-top: 24px; }
+
+@media (max-width: 767px) { .adm-portal .sa-stat:first-child { grid-column: 1 / -1; } }
+
+/* a section head with two actions side by side (the catalogue: the product list, Add a product) */
+.sa-section__actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }

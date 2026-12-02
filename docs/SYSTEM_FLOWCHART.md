@@ -92,7 +92,7 @@ flowchart TD
     DISP_MODAL_STEP3 --> INP_STEP3[/"Input: User specifies Logo imprint, Packaging, and Custom Details"/]
     INP_STEP3 --> INP_SUBMIT_Q[/"Input: User clicks 'Submit Quote Request'"/]
 
-    INP_SUBMIT_Q --> CALL_QUOTE_API[["Subroutine: POST Payload to /api/quote or /api-php/quote.php"]]
+    INP_SUBMIT_Q --> CALL_QUOTE_API[["Subroutine: POST Payload to actions/quote-actions.php"]]
     CALL_QUOTE_API --> DB_SAVE_QUOTE[("Database: INSERT INTO quote_requests AND activity_log")]
     DB_SAVE_QUOTE --> DISP_QUOTE_SUCCESS[/"Output: Display Step 4: Success Screen with Reference ID & Email Notification sent"/]
 
@@ -148,7 +148,7 @@ flowchart TD
 ```mermaid
 flowchart TD
     START_A(["Start: User submits credentials"]) --> IN_CREDS[/"Input: Email and Password"/]
-    IN_CREDS --> API_AUTH[["Subroutine: POST /api/auth/login.js or /api-php/auth/login.php"]]
+    IN_CREDS --> API_AUTH[["Subroutine: POST auth/login.php"]]
     API_AUTH --> SQL_USER[("Database: SELECT * FROM users WHERE email = ?")]
 
     SQL_USER --> CHK_USER{"User exists and is_active == 1?"}

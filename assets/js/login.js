@@ -1,7 +1,7 @@
 /**
  * ============================================================
  * assets/js/login.js — Dedicated JavaScript for Login Portal
- * Paired with: /pages/login.php
+ * Paired with: /admin/login.php
  * Demonstrates:
  *   - 'submit' event for client-side form validation
  *   - 'click' events for password toggle & demo autofills

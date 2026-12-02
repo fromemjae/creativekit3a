@@ -1,5 +1,5 @@
 /**
- * assets/js/super-admin.js — the super admin console (pages/super-admin.php)
+ * assets/js/super-admin.js — the super admin console (admin/super-admin.php)
  *   - search and role filters for the user table
  *   - the Manage dialog (role, organization, sign-in, delete), filled from the row's button
  *   - the add-user and organization dialogs

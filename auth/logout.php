@@ -46,5 +46,5 @@ session_destroy();
 // Start a fresh session just to hold the goodbye message
 session_start();
 set_flash('info', 'You have been signed out successfully.');
-header('Location: ' . BASE_URL . ($was_staff ? '/pages/login.php?msg=logged_out' : '/'));
+header('Location: ' . BASE_URL . ($was_staff ? '/admin/login.php?msg=logged_out' : '/'));
 exit;

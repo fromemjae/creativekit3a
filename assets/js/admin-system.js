@@ -6,6 +6,15 @@
 (function () {
   'use strict';
 
+  /** An inline message inside a window (in place of a browser alert); an empty message hides it */
+  function formError(id, message, focusId) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = message;
+    el.hidden = !message;
+    if (message && focusId) document.getElementById(focusId)?.focus();
+  }
+
   // Local storage keys for persistent demo & live state
   const KEYS = {
     INVENTORY: 'ck_admin_inventory',
@@ -446,13 +455,14 @@
     },
 
     submitStockAdjust() {
+      formError('adj-error', '');
       const id = parseInt(document.getElementById('adj-item-id').value, 10);
       const actionType = document.getElementById('adj-type').value;
       const qtyChange = parseInt(document.getElementById('adj-qty').value, 10);
       const remarks = document.getElementById('adj-remarks').value.trim();
 
       if (isNaN(qtyChange) || qtyChange <= 0) {
-        alert('Please enter a valid positive quantity.');
+        formError('adj-error', 'Enter a quantity of 1 or more.', 'adj-qty');
         return;
       }
 
@@ -468,7 +478,7 @@
         recordedQty = qtyChange;
       } else if (actionType === 'out') {
         if (qtyChange > item.qty) {
-          alert('Cannot remove more items than available on hand.');
+          formError('adj-error', `You can remove at most ${item.qty} (the stock on hand).`, 'adj-qty');
           return;
         }
         item.qty -= qtyChange;
@@ -518,6 +528,7 @@
     },
 
     submitCreatePO() {
+      formError('po-error', '');
       const supplierName = document.getElementById('po-supplier-select').value;
       const itemName = document.getElementById('po-item-name').value.trim();
       const qty = parseInt(document.getElementById('po-item-qty').value, 10);
@@ -526,7 +537,7 @@
       const expDate = document.getElementById('po-exp-date').value;
 
       if (!itemName || isNaN(qty) || qty <= 0 || isNaN(unitCost) || unitCost <= 0) {
-        alert('Please fill out all product details with valid quantities and costs.');
+        formError('po-error', 'Fill in the product name, a quantity of 1 or more and a unit cost above ₱0.', !itemName ? 'po-item-name' : (isNaN(qty) || qty <= 0) ? 'po-item-qty' : 'po-item-cost');
         return;
       }
 
@@ -615,32 +626,27 @@
     },
 
     exportReportCSV() {
-      let csvContent = 'data:text/csv;charset=utf-8,';
-      csvContent += 'SKU,Product Name,Category,Warehouse,Stock On Hand,Reserved,Available,Reorder Level,Unit Price,Valuation\n';
-
+      const field = (v) => {
+        let t = String(v ?? '');
+        if (/^[=+\-@]/.test(t)) t = "'" + t;
+        return /[",\n#]/.test(t) || t !== String(v ?? '') ? `"${t.replace(/"/g, '""')}"` : t;
+      };
+      let csv = 'SKU,Product Name,Category,Warehouse,Stock On Hand,Reserved,Available,Reorder Level,Unit Price,Valuation\n';
       inventory.forEach(i => {
-        const row = [
-          i.sku,
-          `"${i.name}"`,
-          `"${i.category}"`,
-          i.wh,
-          i.qty,
-          i.reserved,
-          i.qty - i.reserved,
-          i.reorder,
-          i.price,
-          i.qty * i.price
-        ].join(',');
-        csvContent += row + '\n';
+        csv += [i.sku, i.name, i.category, i.wh, i.qty, i.reserved, i.qty - i.reserved, i.reorder, i.price, i.qty * i.price]
+          .map(field).join(',') + '\n';
       });
 
-      const encodedUri = encodeURI(csvContent);
+      // a Blob, not a data: URL (a # in a name cut a data: URL short)
+      const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+      const href = URL.createObjectURL(blob);
       const link = document.createElement('a');
-      link.setAttribute('href', encodedUri);
-      link.setAttribute('download', `CreativeKit3A_Inventory_Report_${new Date().toISOString().split('T')[0]}.csv`);
+      link.href = href;
+      link.download = `CreativeKit3A_Inventory_Report_${new Date().toISOString().split('T')[0]}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(href), 1000);
 
       logAudit('System', 'Report Export', 'Exported executive inventory CSV report.');
     },

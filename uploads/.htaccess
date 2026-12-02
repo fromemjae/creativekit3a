@@ -1,0 +1,8 @@
+# Customer uploads (quote logos): files are served as they are, never run, never listed
+Options -Indexes
+<FilesMatch "\.(php|phtml|phar|php[0-9]|pl|py|cgi|sh|html?|svg)$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+</IfModule>

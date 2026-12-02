@@ -488,7 +488,7 @@
   .lm-field-row   { grid-template-columns: 1fr; }
 }
 
-/* maintenance mode notice (system setting, pages/super-admin.php) */
+/* maintenance mode notice (system setting, admin/super-admin.php) */
 .qm-maintenance {
   display: flex; align-items: flex-start; gap: 10px;
   margin: 0 0 18px; padding: 12px 14px; border-radius: 12px;

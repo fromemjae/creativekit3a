@@ -1,6 +1,6 @@
 <?php
 /**
- * actions/super-admin-actions.php — POST handler for pages/super-admin.php (admins only)
+ * actions/super-admin-actions.php — POST handler for admin/super-admin.php (admins only)
  *
  * Users:         set_role (promote / demote), set_active, set_org, create_user, delete_user
  * Organizations: save_org (create or edit), set_org_status, delete_org
@@ -15,7 +15,7 @@ require_once __DIR__ . '/../config/db.php';
 $required_role = 'admin';
 require_once __DIR__ . '/../auth/guard.php';
 
-$back = BASE_URL . '/pages/super-admin.php';
+$back = BASE_URL . '/admin/super-admin.php';
 
 function sa_back(string $type, string $message, string $anchor = ''): void {
     global $back;
