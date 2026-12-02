@@ -167,49 +167,23 @@ erDiagram
     }
 ```
 
-### 1.1 How Every ID & Key Works in This ERD
-
-| Table | ID / Key Column | Key Type | How It Works in the System |
-| :--- | :--- | :---: | :--- |
-| **`organizations`** | `id` | **PK** | Uniquely identifies every company (`1` = *CreativeKit3A* internal team, `2+` = client companies). If status is set to `'suspended'`, every user linked to this `id` is blocked from signing in. |
-| **`users`** | `id` | **PK** | Central identity ID across the entire platform. Recorded whenever a user creates a product (`created_by`), handles a quote (`assigned_to`), triggers a website event (`user_id`), or edits settings (`updated_by`). |
-| **`users`** | `organization_id` | **FK** | Links a user account to `organizations.id`. Staff belong to org `1` (*CreativeKit3A*); corporate customers can be linked to their client company (`NULL` for standalone storefront signups). |
-| **`categories`** | `id` | **PK** | Identifies each category (`1–8` = top-level Mega Menu tabs; `9–38` = subcategories). |
-| **`categories`** | `parent_id` | **FK (Self)** | Points back to `categories.id`. When `NULL`, the row is a **Main Category** (e.g., *Drinkware*); when set to a parent ID, it becomes a **Subcategory** nested beneath that parent (e.g., *Tumblers & Flasks* $\to$ `parent_id = 4`). |
-| **`products`** | `id` | **PK** | Master product identifier uniting variants (`product_variants.product_id`), client quote inquiries (`quote_requests.product_id`), and homepage carousel links (`hero_banners.product_id`). |
-| **`products`** | `category_id` | **FK** | Connects each product to its subcategory in `categories.id` so it renders under the right Mega Menu link and category filter. |
-| **`products`** | `created_by` | **FK** | Links to `users.id` to preserve audit accountability for who added the product (`SET NULL` if that staff account is later deleted). |
-| **`product_variants`** | `id` | **PK** | Uniquely identifies an individual item variation (capacity, port count, color) displayed on product detail pages (`product/car-charger-adapters.php`). |
-| **`product_variants`** | `product_id` | **FK** | Binds all variants back to their parent product in `products.id` (`ON DELETE CASCADE` removes child variants automatically if the parent product is deleted). |
-| **`quote_requests`** | `id` | **PK** | Serves as the **Quote Ticket Reference Number** (`#1`, `#2`, etc.) displayed to buyers after submission and tracked through the staff workflow. |
-| **`quote_requests`** | `product_id` | **FK** | Connects the quotation request to the specific catalog item inquired about (`NULL` if submitted as a general or multi-item request). |
-| **`quote_requests`** | `organization_id` | **FK** | Links the quote ticket to the client's company record in `organizations.id`. |
-| **`quote_requests`** | `assigned_to` | **FK** | Points to `users.id` to show which sales staff member or admin is responsible for quoting and following up on the lead. |
-| **`hero_banners`** | `id` | **PK** | Identifies each slide in the homepage hero carousel and controls its sort sequence. |
-| **`hero_banners`** | `product_id` | **FK** | Connects each carousel banner directly to the featured catalog item in `products.id`. |
-| **`activity_log`** | `id` | **PK** | Sequential audit event ID used to order recent website actions newest-first on `admin/dashboard.php` and `admin/super-admin.php`. |
-| **`activity_log`** | `user_id` | **FK** | Identifies the user in `users.id` who triggered the event (`NULL` when an unauthenticated visitor submits a public quote). |
-| **`activity_log`** | `entity_id` | **Target ID** | Polymorphic reference storing the exact `id` of the affected record inside whichever table `entity_type` names (e.g., `entity_type = 'quote'` + `entity_id = 4` traces directly to `quote_requests.id = 4`). |
-| **`system_settings`** | `setting_key` | **PK (String)** | Named key controlling site-wide toggles (`maintenance_mode`, `quote_min_qty`, `registration_open`, `session_hours`, `store_name`, `support_email`). |
-| **`system_settings`** | `updated_by` | **FK** | Points to `users.id` to record which administrator last changed a global configuration switch. |
-
 ---
 
 ## 2. Relationship & Cardinality Matrix
 
-| Parent Table | Child Table | Foreign Key Column | Cardinality | Referential Action (ON DELETE / ON UPDATE) | Business Rule Description |
-| :--- | :--- | :--- | :---: | :---: | :--- |
-| `organizations` | `users` | `organization_id` | **1 : N** | `SET NULL` / `RESTRICT` | Links staff to CreativeKit3A (`id = 1`) and corporate clients to their company profile. Suspending an org prevents member logins. |
-| `organizations` | `quote_requests` | `organization_id` | **1 : N** | `SET NULL` / `RESTRICT` | Associates client quote tickets with their organization for company-level history tracking. |
-| `categories` | `categories` | `parent_id` | **1 : N** | `SET NULL` / `CASCADE` | **Self-referencing hierarchy.** Top categories have `parent_id = NULL` (e.g. *Drinkware*). Subcategories store their parent category ID (e.g. *Tumblers & Flasks*). |
-| `categories` | `products` | `category_id` | **1 : N** | `CASCADE` / `CASCADE` | A product must belong to a subcategory. Removing a category removes its associated products. |
-| `products` | `product_variants`| `product_id` | **1 : N** | `CASCADE` / `CASCADE` | One catalog product encompasses multiple variant options (color, port type, capacity, description). |
-| `products` | `quote_requests` | `product_id` | **1 : N** | `SET NULL` / `CASCADE` | B2B clients request quotations for a specific catalog item. If product is deleted, quote request is preserved. |
-| `products` | `hero_banners` | `product_id` | **1 : N** | `SET NULL` / `CASCADE` | Carousel banner slides link to promoted catalog products. |
-| `users` | `products` | `created_by` | **1 : N** | `SET NULL` / `CASCADE` | Tracks the administrator or staff officer who created the product record. |
-| `users` | `quote_requests` | `assigned_to` | **1 : N** | `SET NULL` / `CASCADE` | Leads and corporate quotes are assigned to specific staff members for follow-up. |
-| `users` | `activity_log` | `user_id` | **1 : N** | `SET NULL` / `CASCADE` | Audit trail recording all logins, product/variant CRUD, quote updates, user changes, and org/settings events. |
-| `users` | `system_settings` | `updated_by` | **1 : N** | `SET NULL` / `RESTRICT` | Records which super admin last updated each site-wide setting switch. |
+| Parent Table | Child Table | Foreign Key Column | Cardinality | Referential Action (ON DELETE / ON UPDATE) | Business Rule Description | How the ID Works |
+| :--- | :--- | :--- | :---: | :---: | :--- | :--- |
+| `organizations` | `users` | `organization_id` | **1 : N** | `SET NULL` / `RESTRICT` | Links staff to CreativeKit3A (`id = 1`) and corporate clients to their company profile. Suspending an org prevents member logins. | `organizations.id` identifies each firm (`1` = internal, `2+` = clients); `users.organization_id` ties a user to that firm so suspending the org blocks all its members. |
+| `organizations` | `quote_requests` | `organization_id` | **1 : N** | `SET NULL` / `RESTRICT` | Associates client quote tickets with their organization for company-level history tracking. | Groups all quote tickets (`quote_requests.id`) under the client's `organizations.id` for account-wide B2B tracking. |
+| `categories` | `categories` | `parent_id` | **1 : N** | `SET NULL` / `CASCADE` | **Self-referencing hierarchy.** Top categories have `parent_id = NULL` (e.g. *Drinkware*). Subcategories store their parent category ID (e.g. *Tumblers & Flasks*). | `categories.id` identifies each category; `parent_id = NULL` makes it a Mega Menu root (`1–8`), while setting `parent_id` nests a subcategory (`9+`) beneath it. |
+| `categories` | `products` | `category_id` | **1 : N** | `CASCADE` / `CASCADE` | A product must belong to a subcategory. Removing a category removes its associated products. | Connects `products.id` to its subcategory `categories.id` so it loads in the correct Mega Menu column and catalog filter page. |
+| `products` | `product_variants`| `product_id` | **1 : N** | `CASCADE` / `CASCADE` | One catalog product encompasses multiple variant options (color, port type, capacity, description). | Groups all variation rows (`product_variants.id`) under one parent `products.id` on the product detail page (`product/car-charger-adapters.php`). |
+| `products` | `quote_requests` | `product_id` | **1 : N** | `SET NULL` / `CASCADE` | B2B clients request quotations for a specific catalog item. If product is deleted, quote request is preserved. | Ties a quote ticket (`quote_requests.id`) to the requested `products.id` (`NULL` if submitted as a general or mixed inquiry). |
+| `products` | `hero_banners` | `product_id` | **1 : N** | `SET NULL` / `CASCADE` | Carousel banner slides link to promoted catalog products. | Connects each carousel slide (`hero_banners.id`) CTA button directly to the featured `products.id` page. |
+| `users` | `products` | `created_by` | **1 : N** | `SET NULL` / `CASCADE` | Tracks the administrator or staff officer who created the product record. | Records which `users.id` created the product listing for staff accountability (`SET NULL` if that user is removed). |
+| `users` | `quote_requests` | `assigned_to` | **1 : N** | `SET NULL` / `CASCADE` | Leads and corporate quotes are assigned to specific staff members for follow-up. | Assigns ownership of `quote_requests.id` to a specific `users.id` (sales staff/admin) for quoting and follow-up. |
+| `users` | `activity_log` | `user_id` | **1 : N** | `SET NULL` / `CASCADE` | Audit trail recording all logins, product/variant CRUD, quote updates, user changes, and org/settings events. | Links each sequential audit log (`activity_log.id`) to the acting `users.id`, while `entity_id` points to the specific affected record ID. |
+| `users` | `system_settings` | `updated_by` | **1 : N** | `SET NULL` / `RESTRICT` | Records which super admin last updated each site-wide setting switch. | Tracks the `users.id` of the administrator who last changed a global switch (`setting_key`) in `admin/super-admin.php`. |
 
 ---
 
@@ -445,119 +419,119 @@ CREATE TABLE system_settings (
 
 ---
 
-## 4. Data Dictionary & Table Specifications (Including ID & Action Meanings)
+## 4. Data Dictionary & Table Specifications
 
-Every table below documents **what each Primary Key (`id`), Foreign Key (`*_id`), and behavioral column actually does** on the CreativeKit 3A website.
+Each specification table includes both a **Description** column and a **How It Works** column detailing the exact role of every `id`, foreign key, and behavioral field on the website.
 
 ### 4.0 `organizations` (Internal & Client Companies)
-| Column | Type | Nullable | Key | Default | What It Does on the Website |
-|---|---|---|---|---|---|
-| `id` | INT UNSIGNED | No | PK | Auto | **Organization ID.** Uniquely identifies each company (`1` = CreativeKit3A internal staff/admins, `2+` = corporate client firms). Referenced by `users.organization_id` and `quote_requests.organization_id`. |
-| `name` | VARCHAR(150) | No | UK | | Unique organization/company name managed on `admin/super-admin.php`. |
-| `type` | ENUM | No | | `'client'` | `'internal'` (CreativeKit3A itself — protected from suspension/deletion) or `'client'` (customer organizations). |
-| `contact_email` | VARCHAR(255) | Yes | | NULL | Primary company contact email for B2B communications. |
-| `status` | ENUM | No | | `'active'` | `'active'` or `'suspended'`. Suspending a client org immediately blocks all users tied to that org from signing in. |
-| `notes` | VARCHAR(255) | Yes | | NULL | Administrative notes entered in the Super Admin Console. |
+| Column | Type | Nullable | Key | Default | Description | How It Works |
+|---|---|---|---|---|---|---|
+| `id` | INT UNSIGNED | No | PK | Auto | Unique organization identifier | Auto-incremented company ID (`1` = CreativeKit3A internal, `2+` = clients); referenced by `users.organization_id` and `quote_requests.organization_id`. |
+| `name` | VARCHAR(150) | No | UK | | Company / organization name | Displayed in Super Admin Console (`admin/super-admin.php`) and user assignment dropdowns. |
+| `type` | ENUM | No | | `'client'` | `'internal'` or `'client'` | `'internal'` marks CreativeKit3A itself (protected from deletion/suspension); `'client'` marks B2B partner firms. |
+| `contact_email` | VARCHAR(255) | Yes | | NULL | Primary company email | Used as default point-of-contact email for client organizations. |
+| `status` | ENUM | No | | `'active'` | `'active'` or `'suspended'` | Setting status to `'suspended'` immediately blocks all linked users from signing in. |
+| `notes` | VARCHAR(255) | Yes | | NULL | Super admin notes | Internal remarks stored for organization management. |
 
 ### 4.1 `users` (Authentication, Staff & Customer Accounts)
-| Column | Type | Nullable | Key | Default | What It Does on the Website |
-|---|---|---|---|---|---|
-| `id` | INT UNSIGNED | No | PK | Auto | **User ID.** Identifies every account; referenced by `products.created_by`, `quote_requests.assigned_to`, `activity_log.user_id`, and `system_settings.updated_by`. |
-| `organization_id` | INT UNSIGNED | Yes | FK | NULL | **Organization ID $\to$ `organizations.id`.** Connects the account to its company (`1` for CreativeKit3A staff; client org or `NULL` for customers). |
-| `first_name` | VARCHAR(100) | No | | | User's given name shown in greetings, staff assignments, and dashboard logs. |
-| `last_name` | VARCHAR(100) | No | | | User's surname combined with `first_name` via `CONCAT()` in reports and activity feeds. |
-| `email` | VARCHAR(255) | No | UK | | Unique login email checked in `auth/login.php` and `auth/register.php`. |
-| `phone` | VARCHAR(30) | Yes | | NULL | Contact mobile number shown in staff directories. |
-| `password_hash`| VARCHAR(255) | No | | | Bcrypt credential hash verified with `password_verify()` on sign-in. |
-| `role` | ENUM | No | IDX | `'customer'` | **RBAC Security Role.** `'admin'` gets full CRUD, delete & Super Admin Console; `'staff'` manages quotes/products; `'customer'` accesses storefront & quoting. |
-| `is_active` | TINYINT(1) | No | | 1 | Account activation switch (`1` = active, `0` = deactivated/blocked). |
-| `last_login_at`| DATETIME | Yes | | NULL | Updated on every successful login to track recent sessions. |
+| Column | Type | Nullable | Key | Default | Description | How It Works |
+|---|---|---|---|---|---|---|
+| `id` | INT UNSIGNED | No | PK | Auto | Unique user identifier | Auto-incremented account ID stored in `$_SESSION['user_id']`; referenced by `products.created_by`, `quote_requests.assigned_to`, `activity_log.user_id`, and `system_settings.updated_by`. |
+| `organization_id` | INT UNSIGNED | Yes | FK | NULL | Company foreign key | Links account to `organizations.id` (`1` = CreativeKit3A staff, `2+` = client firm, `NULL` = standalone storefront user). |
+| `first_name` | VARCHAR(100) | No | | | User's given name | Shown in topbar greetings, staff tables, and dashboard logs. |
+| `last_name` | VARCHAR(100) | No | | | User's surname | Combined with `first_name` via `CONCAT()` in reports and activity feeds. |
+| `email` | VARCHAR(255) | No | UK | | Account login email | Unique credential looked up by `auth/login.php` and `auth/register.php`. |
+| `phone` | VARCHAR(30) | Yes | | NULL | Contact mobile number | Displayed in staff directories and contact records. |
+| `password_hash`| VARCHAR(255) | No | | | Bcrypt hashed password | Verified via `password_verify()` during login; never stored or exposed in plain text. |
+| `role` | ENUM | No | IDX | `'customer'` | `'admin'`, `'staff'`, `'customer'` | Enforces RBAC: `'admin'` unlocks delete + Super Admin Console; `'staff'` manages quotes/products; `'customer'` accesses storefront & quoting. |
+| `is_active` | TINYINT(1) | No | | 1 | Active account flag | `1` permits login; `0` blocks sign-in and invalidates active access. |
+| `last_login_at`| DATETIME | Yes | | NULL | Last login timestamp | Updated via `NOW()` on every successful sign-in in `auth/login.php`. |
 
 ### 4.2 `categories` (Hierarchical Main & Subcategory Navigation)
-| Column | Type | Nullable | Key | Default | What It Does on the Website |
-|---|---|---|---|---|---|
-| `id` | INT UNSIGNED | No | PK | Auto | **Category ID.** Identifies each main category (`1–8`) or subcategory (`9–38`). Referenced by `products.category_id` and self-referenced by `categories.parent_id`. |
-| `parent_id` | INT UNSIGNED | Yes | FK | NULL | **Self-Referencing Parent ID $\to$ `categories.id`.** `NULL` marks a top-level Mega Menu category (e.g. *Drinkware*); storing a parent `id` nests it as a subcategory under that parent. |
-| `name` | VARCHAR(150) | No | | | Display name rendered in the Mega Menu, breadcrumbs, and catalog filters. |
-| `slug` | VARCHAR(160) | No | UK | | URL-safe identifier passed via `?cat=drinkware`. |
-| `description` | TEXT | Yes | | NULL | Category hero description shown on `category-page.php`. |
-| `icon` | VARCHAR(50) | Yes | | `'fa-box'` | FontAwesome icon class shown in navigation. |
-| `sku_prefix` | VARCHAR(20) | Yes | | NULL | Suggested SKU prefix (e.g., `DRK-TUM`) pre-filled in `admin/product-form.php`. |
-| `sort_order` | SMALLINT | No | | 0 | Controls left-to-right display sequence in the Mega Menu. |
+| Column | Type | Nullable | Key | Default | Description | How It Works |
+|---|---|---|---|---|---|---|
+| `id` | INT UNSIGNED | No | PK | Auto | Category identifier | Primary key identifying main categories (`1–8`) and subcategories (`9–38`); referenced by `products.category_id` and self-referenced by `categories.parent_id`. |
+| `parent_id` | INT UNSIGNED | Yes | FK | NULL | Self-referencing parent ID | `NULL` marks a top-level Mega Menu category (e.g. *Drinkware*); storing a parent `id` nests this row as a subcategory beneath it. |
+| `name` | VARCHAR(150) | No | | | Display name | Rendered in the Mega Menu columns, breadcrumbs, and catalog filters. |
+| `slug` | VARCHAR(160) | No | UK | | URL-safe slug | Passed in `?cat=drinkware` to filter category pages cleanly. |
+| `description` | TEXT | Yes | | NULL | Category overview copy | Shown in the category hero banner on `category-page.php`. |
+| `icon` | VARCHAR(50) | Yes | | `'fa-box'` | FontAwesome icon class | Rendered beside category links in navigation menus. |
+| `sku_prefix` | VARCHAR(20) | Yes | | NULL | SKU prefix mask | Auto-suggested prefix (e.g. `DRK-TUM`) in `admin/product-form.php`. |
+| `sort_order` | SMALLINT | No | | 0 | Display order | Controls left-to-right sorting inside the Mega Menu and catalog grid. |
 
 ### 4.3 `products` (Central Merchandising Catalog)
-| Column | Type | Nullable | Key | Default | What It Does on the Website |
-|---|---|---|---|---|---|
-| `id` | INT UNSIGNED | No | PK | Auto | **Product ID.** Uniquely identifies each catalog product; parent target for `product_variants.product_id`, `quote_requests.product_id`, and `hero_banners.product_id`. |
-| `category_id` | INT UNSIGNED | No | FK | | **Category ID $\to$ `categories.id`.** Places the product under its subcategory and Mega Menu column. |
-| `name` | VARCHAR(200) | No | | | Product title shown on catalog cards and search results. |
-| `slug` | VARCHAR(220) | No | IDX | | URL identifier (`car-charger-adapter`). |
-| `sku` | VARCHAR(50) | Yes | UK | NULL | Unique stock keeping unit (`GAD-CHG-001`). |
-| `price_min` | DECIMAL(10,2)| No | | 0.00 | Starting unit price (₱); `0.00` displays as *"Ask for Quote"*. |
-| `image` | VARCHAR(255) | Yes | | placeholder| Primary catalog thumbnail path (`onerror` falls back to `placeholder.png`). |
-| `badge` | VARCHAR(50) | Yes | | NULL | Card ribbon (`Best Seller`, `Popular`, `New`). |
-| `status` | ENUM | No | IDX | `'active'` | `'active'` (live on storefront), `'draft'` (hidden preview), `'archived'`. |
-| `is_featured` | TINYINT(1) | No | | 0 | Marks product for the homepage **OUR PRODUCTS** grid (`1` = featured). |
-| `created_by` | INT UNSIGNED | Yes | FK | NULL | **Creator User ID $\to$ `users.id`.** Tracks which admin or staff user registered the product. |
+| Column | Type | Nullable | Key | Default | Description | How It Works |
+|---|---|---|---|---|---|---|
+| `id` | INT UNSIGNED | No | PK | Auto | Product identifier | Master product ID linked by `product_variants.product_id`, `quote_requests.product_id`, and `hero_banners.product_id`. |
+| `category_id` | INT UNSIGNED | No | FK | | Category foreign key | References `categories.id` to assign the product to its subcategory and filter grid. |
+| `name` | VARCHAR(200) | No | | | Product title | Displayed on catalog cards, search results, and quote selectors. |
+| `slug` | VARCHAR(220) | No | IDX | | URL identifier | Routes shoppers to product detail pages (`?item=car-charger-adapter`). |
+| `sku` | VARCHAR(50) | Yes | UK | NULL | Stock Keeping Unit | Unique code (`GAD-CHG-001`) checked for duplicates during product CRUD. |
+| `price_min` | DECIMAL(10,2)| No | | 0.00 | Starting unit price (₱) | Minimum card price shown on storefront (`0.00` displays *"Ask for Quote"*). |
+| `image` | VARCHAR(255) | Yes | | placeholder| Product thumbnail path | Card photo path (`onerror` automatically falls back to `placeholder.png`). |
+| `badge` | VARCHAR(50) | Yes | | NULL | Highlight tag | Renders card ribbon (`Best Seller`, `Popular`, `New`). |
+| `status` | ENUM | No | IDX | `'active'` | Publishing status | `'active'` shows publicly; `'draft'`/`'archived'` hides from storefront shoppers. |
+| `is_featured` | TINYINT(1) | No | | 0 | Homepage showcase flag | `1` includes the product in the homepage **OUR PRODUCTS** grid. |
+| `created_by` | INT UNSIGNED | Yes | FK | NULL | Creator user ID | References `users.id` to record which staff/admin user added the product. |
 
 ### 4.4 `product_variants` (Product Item Variations & Filter Tabs)
-| Column | Type | Nullable | Key | Default | What It Does on the Website |
-|---|---|---|---|---|---|
-| `id` | INT UNSIGNED | No | PK | Auto | **Variant ID.** Uniquely identifies each variant option (e.g., *Single Port USB-A*, *500ml Bamboo Tumbler*). |
-| `product_id` | INT UNSIGNED | No | FK | | **Parent Product ID $\to$ `products.id`.** Groups all size, port, and style variants onto one product page. |
-| `variant_type` | VARCHAR(50) | Yes | | NULL | Filter grouping key (`single`, `dual`) used by JS tab buttons. |
-| `variant_label`| VARCHAR(100) | Yes | | NULL | Visual tab label (`Single Port`, `Dual Port`). |
-| `name` | VARCHAR(200) | No | | | Variant item title displayed on its card. |
-| `specs` | VARCHAR(255) | Yes | | NULL | Technical specs (voltage, capacity, material). |
-| `description` | VARCHAR(500) | Yes | | NULL | Short marketing description (max 70 words) shown on the variant card. |
-| `price` | DECIMAL(10,2)| No | | 0.00 | Specific unit price (₱) for that variant. |
-| `image` | VARCHAR(512) | Yes | | NULL | Variant photograph path (`assets/images/products/<cat>/<product>/<variant>.png`). |
+| Column | Type | Nullable | Key | Default | Description | How It Works |
+|---|---|---|---|---|---|---|
+| `id` | INT UNSIGNED | No | PK | Auto | Variant identifier | Unique ID for each selectable item variant (e.g. *Single Port USB-A*, *500ml Bamboo Tumbler*). |
+| `product_id` | INT UNSIGNED | No | FK | | Parent product ID | References `products.id` to group all sizes, ports, and styles under one product page (`ON DELETE CASCADE`). |
+| `variant_type` | VARCHAR(50) | Yes | | NULL | Filter grouping key | Machine key (`single`, `dual`) used by JS tab buttons to filter cards. |
+| `variant_label`| VARCHAR(100) | Yes | | NULL | Filter tab label | Visible button text (`Single Port`, `Dual Port`) clicked by shoppers. |
+| `name` | VARCHAR(200) | No | | | Variant item name | Title displayed on the variant card. |
+| `specs` | VARCHAR(255) | Yes | | NULL | Technical specifications | Output specs, dimensions, or capacity printed under the variant title. |
+| `description` | VARCHAR(500) | Yes | | NULL | Variant card copy | Short marketing summary (max 70 words) shown on each variant card. |
+| `price` | DECIMAL(10,2)| No | | 0.00 | Unit price (₱) | Exact per-unit wholesale/base price for that variant. |
+| `image` | VARCHAR(512) | Yes | | NULL | Variant photo path | Asset under `assets/images/products/<cat>/<product>/<variant>.png`. |
 
 ### 4.5 `quote_requests` (B2B Quotation Leads & Pipeline)
-| Column | Type | Nullable | Key | Default | What It Does on the Website |
-|---|---|---|---|---|---|
-| `id` | INT UNSIGNED | No | PK | Auto | **Quote Ticket ID.** Unique reference number (`#1`, `#2`, etc.) shown to buyers and tracked in `admin/quotes.php`. |
-| `product_id` | INT UNSIGNED | Yes | FK | NULL | **Product ID $\to$ `products.id`.** Links the inquiry to the catalog product requested (`NULL` if mixed/custom). |
-| `organization_id` | INT UNSIGNED | Yes | FK | NULL | **Organization ID $\to$ `organizations.id`.** Groups quote requests under the client's company profile. |
-| `customer_name`| VARCHAR(100) | No | | | Contact person's full name from Step 1 of the Quote Modal. |
-| `company` | VARCHAR(100) | Yes | | NULL | Corporate entity name text. |
-| `email` | VARCHAR(100) | No | | | Client email where formal quotations are delivered. |
-| `phone` | VARCHAR(30) | Yes | | NULL | Contact phone/mobile number. |
-| `quantity` | INT | Yes | | 100 | Order quantity inquired (`quote_min_qty` validated). |
-| `logo_file` | VARCHAR(255) | Yes | | NULL | Optional customer artwork/logo uploaded (`uploads/quote-logos/`). |
-| `status` | ENUM | No | IDX | `'new'` | Pipeline status: `'new'` $\to$ `'reviewing'` $\to$ `'quoted'` $\to$ `'accepted'` / `'declined'`. |
-| `assigned_to` | INT UNSIGNED | Yes | FK | NULL | **Assigned Staff ID $\to$ `users.id`.** Identifies which staff officer or admin owns the quote follow-up. |
+| Column | Type | Nullable | Key | Default | Description | How It Works |
+|---|---|---|---|---|---|---|
+| `id` | INT UNSIGNED | No | PK | Auto | Quote ticket ID | Auto-incremented Reference # (`#1`, `#2`) given to customers upon submission and managed in `admin/quotes.php`. |
+| `product_id` | INT UNSIGNED | Yes | FK | NULL | Target product ID | Links the inquiry to `products.id` (`NULL` when submitted as a general or mixed-item quote). |
+| `organization_id` | INT UNSIGNED | Yes | FK | NULL | Client organization ID | Links the quote ticket to `organizations.id` for company-level tracking. |
+| `customer_name`| VARCHAR(100) | No | | | Contact person name | Client name entered in Step 1 of the Quote Modal. |
+| `company` | VARCHAR(100) | Yes | | NULL | Corporate entity name | Company name submitted on the quote form. |
+| `email` | VARCHAR(100) | No | | | Customer email | Address where formal quotation proposals are sent. |
+| `phone` | VARCHAR(30) | Yes | | NULL | Phone / mobile number | Contact number for sales follow-up. |
+| `quantity` | INT | Yes | | 100 | Order quantity | Requested units validated against `system_settings.quote_min_qty`. |
+| `logo_file` | VARCHAR(255) | Yes | | NULL | Uploaded logo path | Optional customer artwork stored in `uploads/quote-logos/`. |
+| `status` | ENUM | No | IDX | `'new'` | Quote workflow stage | Advances through `'new'` $\to$ `'reviewing'` $\to$ `'quoted'` $\to$ `'accepted'` / `'declined'`, driving dashboard charts. |
+| `assigned_to` | INT UNSIGNED | Yes | FK | NULL | Assigned staff ID | References `users.id` to assign quote ownership to a specific sales staff/admin. |
 
 ### 4.6 `activity_log` (Recent Website Actions & Security Audit Trail)
-| Column | Type | Nullable | Key | Default | What It Does on the Website |
-|---|---|---|---|---|---|
-| `id` | INT UNSIGNED | No | PK | Auto | **Audit Entry ID.** Sequentially identifies each recorded action rendered in `admin/dashboard.php` and `admin/super-admin.php`. |
-| `user_id` | INT UNSIGNED | Yes | FK | NULL | **Actor User ID $\to$ `users.id`.** Identifies who triggered the action on the website (`NULL` for guest public quote submissions). |
-| `action` | VARCHAR(50) | No | IDX | | **Recent Website Action Type.** Records what just happened on the website:<br>• Auth: `login`, `logout`, `register`<br>• Catalog & Variants: `create_product`, `update_product`, `bulk_update_product`, `delete_product`, `create_variant`, `update_variant`, `delete_variant`<br>• Quotes: `submit_quote`, `update_quote`, `assign_quote`, `delete_quote`<br>• Super Admin (Users/Orgs/Settings): `create_user`, `role_change`, `user_reactivate`, `user_deactivate`, `user_org`, `delete_user`, `org_create`, `org_update`, `org_suspend`, `org_reactivate`, `org_delete`, `settings_update` |
-| `entity_type` | VARCHAR(50) | Yes | | NULL | **Target Module Name.** Identifies which entity was acted upon (`'product'`, `'variant'`, `'quote'`, `'user'`, `'organization'`, `'settings'`, or `NULL` for login/logout). |
-| `entity_id` | INT UNSIGNED | Yes | | NULL | **Target Record ID.** Stores the exact Primary Key `id` inside the table named by `entity_type` (e.g., `entity_type = 'quote'` + `entity_id = 4` points directly to `quote_requests.id = 4`). |
-| `details` | TEXT | Yes | | NULL | Human-readable summary shown in the Recent Activity timeline. |
-| `ip_address` | VARCHAR(45) | Yes | | NULL | Client IP address (`$_SERVER['REMOTE_ADDR']`) captured for security auditing. |
-| `created_at` | DATETIME | No | IDX | `CURRENT_TIMESTAMP` | Exact timestamp used to sort recent actions newest-first. |
+| Column | Type | Nullable | Key | Default | Description | How It Works |
+|---|---|---|---|---|---|---|
+| `id` | INT UNSIGNED | No | PK | Auto | Audit entry ID | Sequential log ID used to order recent website actions newest-first in `admin/dashboard.php` and `admin/super-admin.php`. |
+| `user_id` | INT UNSIGNED | Yes | FK | NULL | Actor user ID | References `users.id` to identify who performed the action (`NULL` when a guest submits a public quote). |
+| `action` | VARCHAR(50) | No | IDX | | Website action name | Records the exact website event:<br>• Auth: `login`, `logout`, `register`<br>• Catalog/Variants: `create_product`, `update_product`, `bulk_update_product`, `delete_product`, `create_variant`, `update_variant`, `delete_variant`<br>• Quotes: `submit_quote`, `update_quote`, `assign_quote`, `delete_quote`<br>• Super Admin: `create_user`, `role_change`, `user_reactivate`, `user_deactivate`, `user_org`, `delete_user`, `org_create`, `org_update`, `org_suspend`, `org_reactivate`, `org_delete`, `settings_update` |
+| `entity_type` | VARCHAR(50) | Yes | | NULL | Target module type | Identifies which table/object changed (`'product'`, `'variant'`, `'quote'`, `'user'`, `'organization'`, `'settings'`, or `NULL` for auth). |
+| `entity_id` | INT UNSIGNED | Yes | | NULL | Target record ID | Stores the exact Primary Key `id` inside the table named by `entity_type` (e.g. `entity_type='quote'` + `entity_id=4` points to `quote_requests.id = 4`). |
+| `details` | TEXT | Yes | | NULL | Event summary | Human-readable message rendered in the Recent Activity timeline. |
+| `ip_address` | VARCHAR(45) | Yes | | NULL | Client IP address | Captures `$_SERVER['REMOTE_ADDR']` for security auditing. |
+| `created_at` | DATETIME | No | IDX | `CURRENT_TIMESTAMP` | Event timestamp | Sorts recent website actions chronologically (`ORDER BY created_at DESC`). |
 
 ### 4.7 `hero_banners` (Homepage Promotional Carousel)
-| Column | Type | Nullable | Key | Default | What It Does on the Website |
-|---|---|---|---|---|---|
-| `id` | INT UNSIGNED | No | PK | Auto | **Banner Slide ID.** Uniquely identifies each slide in the homepage Hero Carousel (`index.php`). |
-| `product_id` | INT UNSIGNED | Yes | FK | NULL | **Featured Product ID $\to$ `products.id`.** Links the slide's call-to-action button directly to the promoted product page. |
-| `eyebrow` | VARCHAR(100) | Yes | | NULL | Small uppercase kicker tag above the slide title. |
-| `title` | VARCHAR(150) | No | | | Main promotional headline on the slide. |
-| `image` | VARCHAR(255) | No | | | Slide artwork path under `assets/images/hero/`. |
-| `sort_order` | SMALLINT | No | | 0 | Controls slide playback order. |
-| `is_active` | TINYINT(1) | No | | 1 | Controls whether the slide is shown on the storefront (`1` = visible). |
+| Column | Type | Nullable | Key | Default | Description | How It Works |
+|---|---|---|---|---|---|---|
+| `id` | INT UNSIGNED | No | PK | Auto | Banner slide ID | Unique slide ID controlling each hero banner card rendered on `index.php`. |
+| `product_id` | INT UNSIGNED | Yes | FK | NULL | Featured product ID | References `products.id` to link the slide's call-to-action button directly to that product. |
+| `eyebrow` | VARCHAR(100) | Yes | | NULL | Kicker label | Uppercase label displayed above the slide headline. |
+| `title` | VARCHAR(150) | No | | | Slide headline | Main promotional hero title. |
+| `image` | VARCHAR(255) | No | | | Slide banner path | Hero artwork file under `assets/images/hero/`. |
+| `sort_order` | SMALLINT | No | | 0 | Playback sequence | Determines slide order inside the homepage carousel. |
+| `is_active` | TINYINT(1) | No | | 1 | Visibility toggle | `1` shows slide in carousel; `0` hides it without deleting. |
 
 ### 4.8 `system_settings` (Site-Wide Switches & Configuration)
-| Column | Type | Nullable | Key | Default | What It Does on the Website |
-|---|---|---|---|---|---|
-| `setting_key` | VARCHAR(64) | No | PK | | **Setting Key ID.** Names each global config switch (`maintenance_mode`, `maintenance_message`, `quote_min_qty`, `registration_open`, `session_hours`, `store_name`, `support_email`). |
-| `setting_value` | VARCHAR(255) | No | | `''` | Current active value read by `config/settings.php` across the storefront and quote desk. |
-| `updated_by` | INT UNSIGNED | Yes | FK | NULL | **Admin User ID $\to$ `users.id`.** Records which super admin last saved a setting change on `admin/super-admin.php`. |
-| `updated_at` | DATETIME | No | | `ON UPDATE` | Timestamp of the most recent setting modification. |
+| Column | Type | Nullable | Key | Default | Description | How It Works |
+|---|---|---|---|---|---|---|
+| `setting_key` | VARCHAR(64) | No | PK | | Config key identifier | Named primary key for global switches (`maintenance_mode`, `maintenance_message`, `quote_min_qty`, `registration_open`, `session_hours`, `store_name`, `support_email`). |
+| `setting_value` | VARCHAR(255) | No | | `''` | Setting value | Loaded by `config/settings.php` to enforce maintenance mode, quote minimums, or signup rules across the site. |
+| `updated_by` | INT UNSIGNED | Yes | FK | NULL | Last editor user ID | References `users.id` to record which super admin last saved a setting change. |
+| `updated_at` | DATETIME | No | | `ON UPDATE` | Last modified timestamp | Automatically records when the configuration value was last changed. |
 
 ---
 
