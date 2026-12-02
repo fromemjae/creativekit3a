@@ -13,17 +13,16 @@
 }
 
 .login-container {
-  max-width: 1040px;
+  max-width: 560px;
 }
 
+/* one centred card */
 .login-grid {
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: 36px;
-  align-items: stretch;
+  grid-template-columns: 1fr;
 }
 
-/* ---- Left Login Card ---- */
+/* ---- Login Card ---- */
 .login-card {
   background: var(--white);
   border-radius: var(--radius-lg);
@@ -151,158 +150,7 @@
   color: var(--orange-primary);
 }
 
-/* ---- Right Demo Info Card ---- */
-.login-info-card {
-  background: linear-gradient(145deg, #FFFFFF 0%, #FFF8F3 100%);
-  border-radius: var(--radius-lg);
-  padding: 34px 30px;
-  border: 1px solid rgba(255, 107, 0, 0.15);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  animation: fadeIn 0.5s ease;
-}
-
-.login-info-card h3 {
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  color: var(--black-deep);
-  margin-bottom: 8px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.demo-role-box {
-  background: var(--white);
-  border-radius: var(--radius-md);
-  padding: 14px 18px;
-  margin-bottom: 12px;
-  border: 1.5px solid var(--grey-border);
-  position: relative;
-  overflow: hidden;
-}
-
-.demo-role-box::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 4px;
-  height: 100%;
-  background: var(--grey-mid);
-  transition: background 0.2s ease;
-}
-
-.demo-role-admin::after {
-  background: #6D28D9;
-}
-
-.demo-role-staff::after {
-  background: #4338CA;
-}
-
-.demo-role-user::after {
-  background: #FF6B00;
-}
-
-/* the User badge (Administrator and Staff use global.css's badge colours) */
-.badge-user {
-  background: #FFF1E6;
-  color: #B54A00;
-}
-
-/* the Sign in as switch sits above the email field */
-#login-form .lm-role {
-  margin-bottom: 20px;
-}
-
-.demo-role-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 8px;
-}
-
-.demo-click-hint {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--orange-primary);
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.demo-role-body p {
-  font-size: 0.8125rem;
-  color: var(--black);
-  margin-bottom: 3px;
-}
-
-.demo-role-body code {
-  background: #F3F4F6;
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-family: monospace;
-  font-size: 0.8125rem;
-}
-
-.demo-perm-text {
-  font-size: 0.75rem !important;
-  color: var(--grey-dark) !important;
-  margin-top: 6px !important;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-.demo-perm-text i {
-  color: var(--success);
-}
-
-.system-specs-box {
-  margin-top: 16px;
-  padding-top: 18px;
-  border-top: 1px solid var(--grey-border);
-}
-
-.system-specs-box h4 {
-  font-size: 0.875rem;
-  color: var(--black-deep);
-  margin-bottom: 10px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.system-specs-box ul {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.system-specs-box li {
-  font-size: 0.8125rem;
-  color: var(--grey-dark);
-  line-height: 1.5;
-}
-
-.system-specs-box code {
-  background: rgba(0, 0, 0, 0.05);
-  padding: 1px 4px;
-  border-radius: 3px;
-  font-size: 0.75rem;
-}
-
 /* ---- Responsive Breakpoints ---- */
-@media (max-width: 900px) {
-  .login-grid {
-    grid-template-columns: 1fr;
-    gap: 28px;
-  }
-}
-
 @media (max-width: 480px) {
   .login-wrapper {
     padding: 30px 0 60px;
@@ -315,6 +163,7 @@
   }
 }
 
-.login-info-card .badge {
-  gap: 6px;
+/* the Sign in as switch (includes/login-role.php) sits above the email field */
+#login-form .lm-role {
+  margin-bottom: 20px;
 }

@@ -48,7 +48,7 @@ include __DIR__ . '/../includes/navbar.php';
 
     <div class="login-grid">
 
-      <!-- Left Column: Login Card -->
+      <!-- Login Card -->
       <div class="login-card">
         <div class="login-header">
           <div class="login-badge">
@@ -129,51 +129,6 @@ include __DIR__ . '/../includes/navbar.php';
 
         <div class="login-footer">
           <a href="<?= BASE_URL ?>/index.php"><i class="fas fa-arrow-left"></i> Return to CreativeKit 3A Storefront</a>
-        </div>
-      </div>
-
-      <!-- Right Column: what each kind of account can do (no sign-in details are shown) -->
-      <div class="login-info-card">
-        <h3><i class="fas fa-users-cog" style="color:var(--orange-primary);"></i> Who signs in here</h3>
-        <p style="font-size:0.875rem; color:var(--grey-dark); margin-bottom:18px;">
-          Choose <strong>Admin</strong> for a CreativeKit3A admin or staff account, or <strong>User</strong> for a customer account.
-        </p>
-
-        <div class="demo-role-box demo-role-admin">
-          <div class="demo-role-header">
-            <span class="badge badge-admin"><i class="fas fa-user-shield"></i> Administrator</span>
-          </div>
-          <div class="demo-role-body">
-            <p class="demo-perm-text"><i class="fas fa-check-circle"></i> Full CRUD, Delete Products, Assign Quotes, User Audit</p>
-          </div>
-        </div>
-
-        <div class="demo-role-box demo-role-staff">
-          <div class="demo-role-header">
-            <span class="badge badge-staff"><i class="fas fa-user-tie"></i> Staff Member</span>
-          </div>
-          <div class="demo-role-body">
-            <p class="demo-perm-text"><i class="fas fa-check-circle"></i> Product Catalog, Edit Products, Update Quote Workflow</p>
-          </div>
-        </div>
-
-        <div class="demo-role-box demo-role-user">
-          <div class="demo-role-header">
-            <span class="badge badge-user"><i class="fas fa-user"></i> User</span>
-          </div>
-          <div class="demo-role-body">
-            <p class="demo-perm-text"><i class="fas fa-check-circle"></i> Request Quotes, Keep a Quote List, Saved Details</p>
-          </div>
-        </div>
-
-        <div class="system-specs-box">
-          <h4><i class="fas fa-shield-virus"></i> Security Implementations</h4>
-          <ul>
-            <li><strong>Password Hashing:</strong> PHP <code>password_hash()</code> & <code>password_verify()</code> (Bcrypt)</li>
-            <li><strong>Injection Prevention:</strong> PDO Prepared Statements on all queries</li>
-            <li><strong>Route Protection:</strong> Server-side <code>auth/guard.php</code> session check</li>
-            <li><strong>Audit Logging:</strong> All login, create, update, delete events recorded</li>
-          </ul>
         </div>
       </div>
 
