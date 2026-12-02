@@ -20,6 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+require_staff_form_token('/pages/products.php');
 $action = $_POST['action'] ?? '';
 
 if (!$pdo) {

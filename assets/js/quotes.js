@@ -46,10 +46,16 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('detail-email').textContent = email || '—';
       document.getElementById('detail-phone').textContent = phone || '—';
       document.getElementById('detail-product').textContent = product || '—';
-      document.getElementById('detail-qty').textContent = qty ? `${Number(qty).toLocaleString()} pcs` : '—';
+      document.getElementById('detail-qty').textContent = qty || '—';
       document.getElementById('detail-budget').textContent = budget || 'Flexible';
       document.getElementById('detail-deadline').textContent = deadline || 'Flexible';
       document.getElementById('detail-notes').textContent = details || 'No additional specifications provided.';
+
+      for (const field of ['customization', 'source']) {
+        const value = btn.dataset[field] || '';
+        document.getElementById('detail-' + field).textContent = value;
+        document.getElementById('detail-' + field + '-field').hidden = value === '';
+      }
 
       const badge = document.getElementById('detail-status-badge');
       if (badge) {

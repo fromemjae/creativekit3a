@@ -11,6 +11,8 @@
  * submitted so quote_requests.product_id links to products.id.
  * ─────────────────────────────────────────────────────────────
  */
+require_once __DIR__ . '/../config/quotes.php';
+
 $qm_groups   = [];   // main category name => [ [id, name], ... ] subcategories
 $qm_products = [];   // [ { id, name, cat } ] active products (cat = subcategory id)
 $qm_pdo = function_exists('get_db') ? get_db() : null;
@@ -104,7 +106,7 @@ if ($qm_pdo) {
       <div class="lm-field-row">
         <div class="lm-field">
           <label for="qm-name"><i class="fas fa-user"></i> Full Name <span class="qm-req">*</span></label>
-          <input type="text" id="qm-name" placeholder="Juan Dela Cruz" autocomplete="name" required>
+          <input type="text" id="qm-name" placeholder="Juan Dela Cruz" autocomplete="name" maxlength="100" required>
         </div>
         <div class="lm-field">
           <label for="qm-company"><i class="fas fa-building"></i> Company <span class="lm-optional">(optional)</span></label>
@@ -114,7 +116,7 @@ if ($qm_pdo) {
 
       <div class="lm-field">
         <label for="qm-email"><i class="fas fa-envelope"></i> Email Address <span class="qm-req">*</span></label>
-        <input type="email" id="qm-email" placeholder="you@company.com" autocomplete="email" required>
+        <input type="email" id="qm-email" placeholder="you@company.com" autocomplete="email" maxlength="100" required>
       </div>
 
       <div class="lm-field">
@@ -122,7 +124,7 @@ if ($qm_pdo) {
         <input type="tel" id="qm-phone" placeholder="+63 917 000 0000" autocomplete="tel" required>
       </div>
 
-      <div class="lm-msg lm-msg--error" id="qm-err-1" hidden></div>
+      <div class="lm-msg lm-msg--error" id="qm-err-1" role="alert" hidden></div>
 
       <button class="btn btn-primary lm-submit" onclick="qmNextStep(1)">
         Next: Product Info <i class="fas fa-arrow-right"></i>
@@ -160,11 +162,12 @@ if ($qm_pdo) {
           <select id="qm-quantity" class="qm-select" required>
             <option value="" disabled selected>— Select —</option>
             <?php
-              // ranges below the minimum order (system setting quote_min_qty) are left out
               $qm_min = function_exists('setting') ? max(1, (int)setting('quote_min_qty')) : 50;
-              foreach ([['50-99', '50 – 99 pcs', 99], ['100-299', '100 – 299 pcs', 299], ['300-499', '300 – 499 pcs', 499], ['500-999', '500 – 999 pcs', 999], ['1000+', '1,000+ pcs', PHP_INT_MAX]] as [$qv, $ql, $qmax]):
-                if ($qmax < $qm_min) continue; ?>
-            <option value="<?= $qv ?>"><?= $ql ?></option>
+              foreach ([[50, 99], [100, 299], [300, 499], [500, 999], [1000, null]] as [$qmin, $qmax]):
+                if ($qmax !== null && $qmax < $qm_min) continue;
+                $qmin = max($qmin, $qm_min);
+                $range = $qmax === null ? $qmin . '+' : ($qmin < $qmax ? $qmin . '-' . $qmax : null); ?>
+            <option value="<?= $range ?? $qmin ?>"><?= quote_quantity_label($qmin, $range) ?> pcs</option>
             <?php endforeach; ?>
           </select>
         </div>
@@ -188,7 +191,7 @@ if ($qm_pdo) {
         <!-- If using plain HTML (no PHP), set min via JS in quote-modal.js -->
       </div>
 
-      <div class="lm-msg lm-msg--error" id="qm-err-2" hidden></div>
+      <div class="lm-msg lm-msg--error" id="qm-err-2" role="alert" hidden></div>
 
       <div class="qm-btn-row">
         <button class="btn btn-outline qm-back-btn" onclick="qmPrevStep(2)">
@@ -217,12 +220,9 @@ if ($qm_pdo) {
       <div class="lm-field">
         <label><i class="fas fa-paint-brush"></i> Customization Needed</label>
         <div class="qm-checkboxes">
-          <label class="qm-check-item"><input type="checkbox" name="qm-custom" value="logo-print"> Logo Printing</label>
-          <label class="qm-check-item"><input type="checkbox" name="qm-custom" value="laser-engrave"> Laser Engraving</label>
-          <label class="qm-check-item"><input type="checkbox" name="qm-custom" value="embroidery"> Embroidery</label>
-          <label class="qm-check-item"><input type="checkbox" name="qm-custom" value="sublimation"> Sublimation</label>
-          <label class="qm-check-item"><input type="checkbox" name="qm-custom" value="packaging"> Custom Packaging</label>
-          <label class="qm-check-item"><input type="checkbox" name="qm-custom" value="not-sure"> Not Sure Yet</label>
+          <?php foreach (QUOTE_CUSTOMIZATIONS as $key => $label): ?>
+            <label class="qm-check-item"><input type="checkbox" name="qm-custom" value="<?= e($key) ?>"> <?= e($label) ?></label>
+          <?php endforeach; ?>
         </div>
       </div>
 
@@ -234,15 +234,13 @@ if ($qm_pdo) {
         </label>
         <select id="qm-source" class="qm-select">
           <option value="" disabled selected>— Select —</option>
-          <option value="facebook">Facebook</option>
-          <option value="google">Google Search</option>
-          <option value="referral">Referral / Word of Mouth</option>
-          <option value="instagram">Instagram</option>
-          <option value="other">Other</option>
+          <?php foreach (QUOTE_SOURCES as $key => $label): ?>
+            <option value="<?= e($key) ?>"><?= e($label) ?></option>
+          <?php endforeach; ?>
         </select>
       </div>
 
-      <div class="lm-msg lm-msg--error"   id="qm-err-3"     hidden></div>
+      <div class="lm-msg lm-msg--error"   id="qm-err-3"     role="alert" hidden></div>
       <div class="lm-msg lm-msg--success" id="qm-success"   hidden></div>
 
       <div class="qm-btn-row">
@@ -261,7 +259,7 @@ if ($qm_pdo) {
       <div class="qm-success-icon">
         <i class="fas fa-circle-check"></i>
       </div>
-      <h3 class="qm-success-title">Quote Request Sent!</h3>
+      <h3 class="qm-success-title" tabindex="-1">Quote Request Sent!</h3>
       <p class="qm-success-msg">
         Thank you! We've received your request and will send a detailed quote to
         <strong id="qm-confirm-email"></strong> within <strong>24 hours</strong>.

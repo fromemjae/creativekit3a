@@ -36,32 +36,50 @@ document.addEventListener('error', (e) => {
 //    Main UI modals (.lm-modal: Sign In, Register, Request a Quote) use the
 //    .open class + #lm-overlay; admin dialogs (.modal-overlay) use .active.
 // ============================================================
-window.openModal = function (modalId) {
+let modalTrigger = null;
+
+window.openModal = function (modalId, trigger = document.activeElement) {
   const modal = document.getElementById(modalId);
   if (!modal) return;
   if (modal.classList.contains('lm-modal')) {
-    document.querySelectorAll('.lm-modal.open').forEach((m) => m.classList.remove('open', 'active'));
+    const previous = document.querySelector('.lm-modal.open');
+    if (previous === modal) return;
+    if (previous) {
+      previous.classList.remove('open', 'active');
+      previous.dispatchEvent(new Event('modalclose'));
+    } else {
+      modalTrigger = trigger;
+    }
     document.getElementById('lm-overlay')?.classList.add('open');
   }
   modal.classList.add('open', 'active');
   document.body.style.overflow = 'hidden';
+  if (modal.classList.contains('lm-modal')) {
+    modal.tabIndex = -1;
+    modal.focus({ preventScroll: true });
+  }
 };
 
 window.closeModal = function (modalId) {
   const modal = document.getElementById(modalId);
-  if (modal) modal.classList.remove('open', 'active');
+  const closingStorefront = modal?.matches('.lm-modal.open');
+  modal?.classList.remove('open', 'active');
   if (!document.querySelector('.lm-modal.open')) {
     document.getElementById('lm-overlay')?.classList.remove('open');
   }
   if (!document.querySelector('.lm-modal.open, .modal-overlay.active')) {
     document.body.style.overflow = '';
   }
+  if (closingStorefront) {
+    modal.dispatchEvent(new Event('modalclose'));
+    const trigger = modalTrigger;
+    modalTrigger = null;
+    if (trigger?.getClientRects().length) trigger.focus({ preventScroll: true });
+  }
 };
 
 window.closeAllModals = function () {
-  document.querySelectorAll('.lm-modal, .modal-overlay').forEach((m) => m.classList.remove('open', 'active'));
-  document.getElementById('lm-overlay')?.classList.remove('open');
-  document.body.style.overflow = '';
+  document.querySelectorAll('.lm-modal.open, .modal-overlay.active').forEach((modal) => closeModal(modal.id));
 };
 
 // ============================================================
@@ -131,6 +149,17 @@ document.addEventListener('DOMContentLoaded', () => {
   overlay?.addEventListener('click', closeSidenav);
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { closeSidenav(); closeAllModals(); }
+    if (e.key !== 'Tab') return;
+    const modal = document.querySelector('.lm-modal.open');
+    if (!modal) return;
+
+    const controls = [...modal.querySelectorAll('a[href], button, input, select, textarea, [tabindex]')]
+      .filter((element) => element.tabIndex >= 0 && !element.matches(':disabled') && element.getClientRects().length);
+    const index = controls.indexOf(document.activeElement);
+    if (index === -1 || (e.shiftKey ? index === 0 : index === controls.length - 1)) {
+      e.preventDefault();
+      (controls[e.shiftKey ? controls.length - 1 : 0] || modal).focus();
+    }
   });
 
   // ============================================================

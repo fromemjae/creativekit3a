@@ -165,6 +165,7 @@ include __DIR__ . '/../includes/head.php';
 
     <!-- The Product CRUD Form -->
     <form action="<?= BASE_URL ?>/actions/product-actions.php" method="POST" id="product-form" class="product-form-card" novalidate>
+      <input type="hidden" name="csrf" value="<?= e(staff_form_token()) ?>">
       <input type="hidden" name="action" value="<?= $is_edit ? 'update' : 'create' ?>">
       <?php if ($is_edit): ?>
         <input type="hidden" name="id" value="<?= (int)$product['id'] ?>">

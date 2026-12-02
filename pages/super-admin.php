@@ -246,7 +246,7 @@ include __DIR__ . '/../includes/head.php';
           <dl class="sa-org__facts">
             <div><dt>Members</dt><dd><?= (int)$o['members'] ?></dd></div>
             <div><dt>Quote requests</dt><dd><?= (int)$o['quotes'] ?></dd></div>
-            <div><dt>Pieces asked</dt><dd><?= number_format((int)$o['units']) ?></dd></div>
+            <div><dt>Minimum pieces requested</dt><dd><?= number_format((int)$o['units']) ?></dd></div>
           </dl>
           <div class="sa-org__actions">
             <button type="button" class="sa-btn sa-btn--small sa-btn--ghost" data-org-edit

@@ -96,7 +96,7 @@ Launch the **XAMPP Control Panel** and start both **Apache** and **MySQL**.
 4. Click **Go** (or **Import**).
 5. The script will automatically create `creativekit3a_db`, establish all 9 related tables with Primary/Foreign Key constraints, insert all sample seed data, and run the SQL demonstration queries.
 
-> **One database only.** `database/creativekit3a.sql` is the only SQL file. Do not create any other database — every page connects through `config/db.php` to `creativekit3a_db`.
+The seed file resets `creativekit3a_db`. For an existing installation, apply `database/migrations/2026-12-02-quote-request-options.sql` to `creativekit3a_db` to add quote options and quantity ranges while preserving existing records.
 
 ### Step 4: Open the Application
 Navigate to the storefront in your web browser:

@@ -9,6 +9,7 @@
 
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../auth/guard.php';
+require_once __DIR__ . '/../config/quotes.php';
 
 $page_title = 'System Dashboard | CreativeKit 3A';
 $extra_css  = ['/assets/css/admin.css', '/assets/css/dashboard.css'];
@@ -235,7 +236,7 @@ include __DIR__ . '/../includes/head.php';
 
         <div class="pipeline-summary">
           <div><strong><?= number_format($total_quotes) ?></strong><span>Total requests</span></div>
-          <div><strong><?= number_format($pipeline_units) ?></strong><span>Units requested</span></div>
+          <div><strong><?= number_format($pipeline_units) ?></strong><span>Minimum units requested</span></div>
           <div><strong><?= $total_quotes ? round($pipeline['accepted']['count'] / $total_quotes * 100) : 0 ?>%</strong><span>Accepted</span></div>
         </div>
       </section>
@@ -340,7 +341,7 @@ include __DIR__ . '/../includes/head.php';
                   <td>
                     <?= htmlspecialchars($q['product_name'] ?? $q['product_type'] ?? 'Custom Merch') ?>
                   </td>
-                  <td><?= number_format($q['quantity'] ?? 0) ?></td>
+                  <td><?= e(quote_quantity_label((int)$q['quantity'], $q['quantity_range'])) ?></td>
                   <td>
                     <span class="badge badge-<?= htmlspecialchars($q['status']) ?>">
                       <?= ucfirst(htmlspecialchars($q['status'])) ?>

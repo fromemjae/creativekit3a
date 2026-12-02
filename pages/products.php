@@ -402,6 +402,7 @@ include __DIR__ . '/../includes/head.php';
         <i class="fas fa-times"></i> Cancel
       </button>
       <form action="<?= BASE_URL ?>/actions/product-actions.php" method="POST" id="form-confirm-delete" style="margin:0;">
+        <input type="hidden" name="csrf" value="<?= e(staff_form_token()) ?>">
         <input type="hidden" name="action" value="delete">
         <input type="hidden" name="id" id="modal-del-prod-id" value="">
         <button type="submit" class="btn btn-danger" id="btn-confirm-delete">

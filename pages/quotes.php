@@ -9,6 +9,7 @@
 
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../auth/guard.php';
+require_once __DIR__ . '/../config/quotes.php';
 
 $page_title = 'Quote Inquiries | CreativeKit 3A';
 $extra_css  = ['/assets/css/admin.css', '/assets/css/quotes.css'];
@@ -65,9 +66,12 @@ if ($pdo) {
                 q.phone,
                 q.product_type,
                 q.quantity,
+                q.quantity_range,
                 q.budget,
                 q.deadline,
                 q.details,
+                q.customization,
+                q.referral_source,
                 q.status,
                 q.assigned_to,
                 q.created_at,
@@ -215,7 +219,8 @@ include __DIR__ . '/../includes/head.php';
                 </td>
               </tr>
             <?php else: ?>
-              <?php foreach ($quotes as $q): ?>
+              <?php foreach ($quotes as $q):
+                $quantity_label = quote_quantity_label((int)$q['quantity'], $q['quantity_range']) . ' pcs'; ?>
                 <tr class="quote-row"
                     data-id="<?= $q['id'] ?>"
                     data-customer="<?= htmlspecialchars(strtolower($q['customer_name'])) ?>"
@@ -250,7 +255,7 @@ include __DIR__ . '/../includes/head.php';
 
                   <!-- Quantity & Budget -->
                   <td>
-                    <div><strong><?= number_format($q['quantity'] ?? 0) ?></strong> pcs</div>
+                    <div><strong><?= e($quantity_label) ?></strong></div>
                     <div class="table-sub" style="color:var(--orange-primary); font-weight:600;">
                       <?= htmlspecialchars($q['budget'] ?: 'Not specified') ?>
                     </div>
@@ -270,6 +275,7 @@ include __DIR__ . '/../includes/head.php';
                   <!-- Status Dropdown (Event: 'change') -->
                   <td>
                     <form action="<?= BASE_URL ?>/actions/quote-actions.php" method="POST" class="status-quick-form" style="margin:0;">
+                      <input type="hidden" name="csrf" value="<?= e(staff_form_token()) ?>">
                       <input type="hidden" name="action" value="update_status">
                       <input type="hidden" name="id" value="<?= $q['id'] ?>">
                       <select name="status" class="status-select-badge badge-<?= htmlspecialchars($q['status']) ?>" onchange="this.form.submit()">
@@ -286,6 +292,7 @@ include __DIR__ . '/../includes/head.php';
                   <td>
                     <?php if ($is_admin): ?>
                       <form action="<?= BASE_URL ?>/actions/quote-actions.php" method="POST" class="assign-form" style="margin:0;">
+                        <input type="hidden" name="csrf" value="<?= e(staff_form_token()) ?>">
                         <input type="hidden" name="action" value="assign">
                         <input type="hidden" name="id" value="<?= $q['id'] ?>">
                         <select name="assigned_to" class="form-control form-control-sm" style="font-size:0.75rem; padding:4px 8px; width:auto;" onchange="this.form.submit()">
@@ -318,10 +325,12 @@ include __DIR__ . '/../includes/head.php';
                         data-email="<?= htmlspecialchars($q['email']) ?>"
                         data-phone="<?= htmlspecialchars($q['phone'] ?? 'N/A') ?>"
                         data-product="<?= htmlspecialchars($q['product_name'] ?? $q['product_type'] ?? 'Custom') ?>"
-                        data-qty="<?= htmlspecialchars($q['quantity']) ?>"
+                        data-qty="<?= e($quantity_label) ?>"
                         data-budget="<?= htmlspecialchars($q['budget'] ?? 'N/A') ?>"
                         data-deadline="<?= htmlspecialchars($q['deadline'] ?? 'Flexible') ?>"
                         data-details="<?= htmlspecialchars($q['details'] ?? 'No additional notes provided.') ?>"
+                        data-customization="<?= e($q['customization']) ?>"
+                        data-source="<?= e(QUOTE_SOURCES[$q['referral_source']] ?? '') ?>"
                         data-status="<?= htmlspecialchars($q['status']) ?>"
                         data-tooltip="View complete quotation inquiry"
                       >
@@ -404,6 +413,14 @@ include __DIR__ . '/../includes/head.php';
           <span class="detail-label">Target Deadline</span>
           <p id="detail-deadline" class="detail-value">—</p>
         </div>
+        <div id="detail-customization-field" hidden>
+          <span class="detail-label">Customization</span>
+          <p id="detail-customization" class="detail-value"></p>
+        </div>
+        <div id="detail-source-field" hidden>
+          <span class="detail-label">How they found us</span>
+          <p id="detail-source" class="detail-value"></p>
+        </div>
       </div>
 
       <div style="margin-top:16px;">
@@ -444,6 +461,7 @@ include __DIR__ . '/../includes/head.php';
     <div class="modal-footer">
       <button type="button" class="btn btn-secondary" id="btn-cancel-del-quote">Cancel</button>
       <form action="<?= BASE_URL ?>/actions/quote-actions.php" method="POST" style="margin:0;">
+        <input type="hidden" name="csrf" value="<?= e(staff_form_token()) ?>">
         <input type="hidden" name="action" value="delete">
         <input type="hidden" name="id" id="modal-del-quote-id" value="">
         <button type="submit" class="btn btn-danger">

@@ -1039,7 +1039,10 @@ const AuthModal = (() => {
   /** Closes the specific modal provided by ID */
   window.closeModal = (id) => {
     const modal   = document.getElementById(id);
-    if (modal) modal.classList.remove('open');
+    if (modal?.classList.contains('open')) {
+      modal.classList.remove('open');
+      modal.dispatchEvent(new Event('modalclose'));
+    }
 
     // Only hide overlay and re-enable scroll if no other modals remain open
     const openModals = document.querySelectorAll('.lm-modal.open');

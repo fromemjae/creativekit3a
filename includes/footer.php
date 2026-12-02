@@ -107,7 +107,7 @@ $footer_flash = function_exists('get_flash') ? get_flash() : null;
     <div class="lm-tabs" role="tablist">
       <button class="lm-tab active" id="tab-login" role="tab" aria-selected="true" type="button">Sign In</button>
       <button class="lm-tab" id="tab-register" role="tab" aria-selected="false" type="button"
-              onclick="closeModal('login-modal'); openModal('register-modal');">Register</button>
+              onclick="openModal('register-modal');">Register</button>
     </div>
 
     <form class="lm-panel" id="panel-login" role="tabpanel" method="post" action="<?= BASE_URL ?>/auth/login.php">
@@ -145,7 +145,7 @@ $footer_flash = function_exists('get_flash') ? get_flash() : null;
 
       <p class="lm-switch">
         Don't have an account?
-        <a href="#register-modal" onclick="closeModal('login-modal'); openModal('register-modal'); return false;">Register here</a>
+        <a href="#register-modal" onclick="openModal('register-modal'); return false;">Register here</a>
       </p>
     </form>
   </div>
@@ -234,7 +234,7 @@ $footer_flash = function_exists('get_flash') ? get_flash() : null;
 
       <p class="lm-switch">
         Already have an account?
-        <a href="#login-modal" onclick="closeModal('register-modal'); openModal('login-modal'); return false;">Sign in here</a>
+        <a href="#login-modal" onclick="openModal('login-modal'); return false;">Sign in here</a>
       </p>
     </form>
   </div>

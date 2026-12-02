@@ -82,3 +82,21 @@ $current_user_role  = $_SESSION['user_role'] ?? 'staff';
 $current_user_name  = $_SESSION['user_name'] ?? 'User';
 $current_user_email = $_SESSION['user_email'] ?? '';
 $is_admin           = ($current_user_role === 'admin');
+
+function staff_form_token(): string
+{
+    return $_SESSION['staff_form_token'] ??= bin2hex(random_bytes(32));
+}
+
+function require_staff_form_token(string $return_path): void
+{
+    $expected = $_SESSION['staff_form_token'] ?? '';
+    $submitted = $_POST['csrf'] ?? null;
+    if ($expected !== '' && is_string($submitted) && hash_equals($expected, $submitted)) {
+        return;
+    }
+
+    set_flash('danger', 'This form expired. Reload the page and try again.');
+    header('Location: ' . BASE_URL . $return_path, true, 303);
+    exit;
+}
