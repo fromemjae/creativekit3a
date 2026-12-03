@@ -43,7 +43,7 @@ SET NAMES utf8mb4;
 
 -- ============================================================
 --  TABLE 0: organizations (CreativeKit3A itself + client companies;
---           managed on admin/super-admin.php, a suspended one cannot sign in)
+--           managed on pages/super-admin.php, a suspended one cannot sign in)
 -- ============================================================
 CREATE TABLE organizations (
   id             INT UNSIGNED  NOT NULL AUTO_INCREMENT,
@@ -180,13 +180,9 @@ CREATE TABLE quote_requests (
   phone          VARCHAR(30)     DEFAULT NULL,
   product_type   VARCHAR(100)    DEFAULT NULL,
   quantity       INT             DEFAULT 100,
-  quantity_range VARCHAR(24)     DEFAULT NULL,
   budget         VARCHAR(50)     DEFAULT NULL,
   deadline       DATE            DEFAULT NULL,
   details        TEXT            DEFAULT NULL,
-  customization  VARCHAR(180)    DEFAULT NULL,
-  referral_source VARCHAR(40)    DEFAULT NULL,
-  logo_file      VARCHAR(255)    DEFAULT NULL COMMENT 'customer logo uploaded with the request (uploads/quote-logos/)',
   status         ENUM('new','reviewing','quoted','accepted','declined') NOT NULL DEFAULT 'new',
   assigned_to    INT UNSIGNED    DEFAULT NULL,
   created_at     DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -251,7 +247,7 @@ CREATE TABLE hero_banners (
 
 -- ============================================================
 --  TABLE 8: system_settings (site-wide switches, edited on
---           admin/super-admin.php and read through config/settings.php)
+--           pages/super-admin.php and read through config/settings.php)
 -- ============================================================
 CREATE TABLE system_settings (
   setting_key    VARCHAR(64)   NOT NULL,
@@ -772,7 +768,7 @@ INSERT INTO product_variants (id, product_id, variant_type, variant_label, type_
 -- ---- Hero Banners (homepage carousel; images in assets/images/hero/) ----
 INSERT INTO hero_banners (id, product_id, eyebrow, title, subtitle, body, image, sort_order, is_active, created_at) VALUES (1,15,'Showcase Your Brand with','CUSTOM CORPORATE JACKETS',NULL,'Stylish and durable custom corporate jackets for events, recognition, and giveaways.','/assets/images/hero/slide-1-custom-corporate-jackets.png',1,1,'2026-11-24 17:19:38');
 INSERT INTO hero_banners (id, product_id, eyebrow, title, subtitle, body, image, sort_order, is_active, created_at) VALUES (2,34,'Get Your','BAMBOO TUMBLER','with your desired design','We specialize in rush orders and make custom item personalization quick and easy.','/assets/images/hero/slide-2-bamboo-tumbler.png',2,1,'2026-11-24 17:19:38');
-INSERT INTO hero_banners (id, product_id, eyebrow, title, subtitle, body, image, sort_order, is_active, created_at) VALUES (3,81,'Elevate Your Brand Identity','CUSTOM LOGO TOTE BAGS',NULL,'Premium custom corporate giveaways and high-quality printing services tailored for your business needs.','/assets/images/products/bags-pouches/tote-bag-custom-logo/canvas-logo-tote.png',3,1,'2026-11-24 17:19:38');
+INSERT INTO hero_banners (id, product_id, eyebrow, title, subtitle, body, image, sort_order, is_active, created_at) VALUES (3,81,'Elevate Your Brand Identity','CUSTOM LOGO TOTE BAGS',NULL,'Premium custom corporate giveaways and high-quality printing services tailored for your business needs.','/assets/images/hero/slide-3-custom-logo-tote-bags.png',3,1,'2026-11-24 17:19:38');
 
 -- ---- Quote Requests ----
 INSERT INTO quote_requests (id, product_id, customer_name, company, organization_id, email, phone, product_type, quantity, budget, deadline, details, status, assigned_to, created_at, updated_at) VALUES (1,1,'Carlo Reyes','TechCorp Philippines',8,'carlo@techcorp.ph','+63 917 111 1111','Car Charger',500,'₱50,000','2026-12-15','Need custom logo printing on single USB chargers for year-end team giveaway.','new',NULL,'2026-11-10 09:15:00','2026-11-26 13:50:39');
@@ -786,7 +782,7 @@ INSERT INTO quote_requests (id, product_id, customer_name, company, organization
 -- ---- System Settings (defaults; config/settings.php falls back to the same values) ----
 INSERT INTO system_settings (setting_key, setting_value, updated_by, updated_at) VALUES ('maintenance_message','The quote desk is closed for maintenance. Please check back shortly.',NULL,'2026-11-26 13:50:39');
 INSERT INTO system_settings (setting_key, setting_value, updated_by, updated_at) VALUES ('maintenance_mode','0',1,'2026-11-26 14:01:25');
-INSERT INTO system_settings (setting_key, setting_value, updated_by, updated_at) VALUES ('quote_min_qty','10',1,'2026-11-26 14:01:25');
+INSERT INTO system_settings (setting_key, setting_value, updated_by, updated_at) VALUES ('quote_min_qty','50',1,'2026-11-26 14:01:25');
 INSERT INTO system_settings (setting_key, setting_value, updated_by, updated_at) VALUES ('registration_open','1',1,'2026-11-26 14:01:56');
 INSERT INTO system_settings (setting_key, setting_value, updated_by, updated_at) VALUES ('session_hours','8',NULL,'2026-11-26 13:50:39');
 INSERT INTO system_settings (setting_key, setting_value, updated_by, updated_at) VALUES ('store_name','CreativeKit3A',NULL,'2026-11-26 13:50:39');
@@ -821,7 +817,7 @@ INSERT INTO activity_log (id, user_id, action, entity_type, entity_id, details, 
 INSERT INTO quote_requests (product_id, customer_name, company, email, product_type, quantity, details)
 VALUES (1, 'Demo Customer', 'Demo Corp', 'demo@example.com', 'Car Charger', 250, 'SQL demo row');
 
--- ---- 2. SELECT + WHERE  (Used in: admin/dashboard.php KPI cards) ----
+-- ---- 2. SELECT + WHERE  (Used in: pages/dashboard.php KPI cards) ----
 SELECT id, customer_name, status
 FROM quote_requests
 WHERE email = 'demo@example.com';
@@ -835,13 +831,13 @@ WHERE email = 'demo@example.com';
 DELETE FROM quote_requests
 WHERE email = 'demo@example.com';
 
--- ---- 5. LIKE + ORDER BY + AS  (Used in: admin/products.php and admin/quotes.php search) ----
+-- ---- 5. LIKE + ORDER BY + AS  (Used in: pages/products.php and pages/quotes.php search) ----
 SELECT p.name AS product_name, p.sku AS product_code, p.price_min AS starting_price
 FROM products AS p
 WHERE p.name LIKE '%Tumbler%' OR p.sku LIKE 'DRK-%'
 ORDER BY p.price_min DESC, p.name ASC;
 
--- ---- 6. INNER JOIN + CONCAT() + AS  (Used in: admin/reports.php → Active Catalog, index.php) ----
+-- ---- 6. INNER JOIN + CONCAT() + AS  (Used in: pages/reports.php → Active Catalog, index.php) ----
 --      Only products that HAVE a matching category are returned.
 SELECT CONCAT(p.name, ' (SKU: ', p.sku, ')') AS product_label,
        sc.name AS subcategory,
@@ -852,7 +848,7 @@ INNER JOIN categories AS mc ON sc.parent_id  = mc.id
 WHERE p.status = 'active'
 ORDER BY mc.sort_order, sc.sort_order, p.name;
 
--- ---- 7. LEFT JOIN  (Used in: admin/quotes.php, admin/dashboard.php, category-page.php) ----
+-- ---- 7. LEFT JOIN  (Used in: pages/quotes.php, pages/dashboard.php, category-page.php) ----
 --      ALL quotes are returned, even those with no product (product_name = NULL).
 SELECT q.id AS quote_id,
        q.customer_name,
@@ -863,7 +859,7 @@ LEFT JOIN products AS p ON q.product_id  = p.id
 LEFT JOIN users    AS u ON q.assigned_to = u.id
 ORDER BY q.created_at DESC;
 
--- ---- 8. RIGHT JOIN  (Used in: admin/reports.php → Staff Assignments) ----
+-- ---- 8. RIGHT JOIN  (Used in: pages/reports.php → Staff Assignments) ----
 --      ALL users are returned, even staff with zero assigned quotes.
 SELECT CONCAT(u.first_name, ' ', u.last_name) AS staff_name,
        u.role,

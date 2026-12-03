@@ -1,12 +1,5 @@
 <?php
-/**
- * auth/register.php — POST handler for the storefront Register modal.
- *
- * Creates a 'customer' account (INSERT with a bcrypt password_hash),
- * logs the activity, signs the new user in, and returns them to the page
- * they registered from. Customers can browse and request quotes; the
- * staff portal (dashboard, products, quotes, reports) stays admin/staff-only.
- */
+
 
 require_once __DIR__ . '/../config/db.php';
 
@@ -16,11 +9,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $return_to  = safe_return_to($_POST['return_to'] ?? '');
-if (!csrf_valid()) {
-    $_SESSION['register_errors'] = ['That form had expired. Please try again.'];
-    header('Location: ' . $return_to);
-    exit;
-}
 $first_name = trim($_POST['first_name'] ?? '');
 $last_name  = trim($_POST['last_name'] ?? '');
 $email      = strtolower(trim($_POST['email'] ?? ''));
@@ -33,8 +21,6 @@ $terms      = !empty($_POST['terms']);
 $errors = [];
 if (mb_strlen($first_name) < 2 || mb_strlen($last_name) < 2) {
     $errors[] = 'Please enter your first and last name.';
-} elseif (!preg_match("/^\p{L}[\p{L}\p{M} .'\-]{1,59}$/u", $first_name) || !preg_match("/^\p{L}[\p{L}\p{M} .'\-]{1,59}$/u", $last_name)) {
-    $errors[] = 'Names can use letters, spaces, hyphens, apostrophes and periods only.';
 }
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     $errors[] = 'Please enter a valid email address.';
@@ -52,9 +38,6 @@ if (!$terms) {
 }
 if (!$pdo) {
     $errors[] = 'Registration is unavailable: the database is not connected.';
-}
-if (function_exists('setting_on') && !setting_on('registration_open')) {
-    $errors = ['New customer accounts are paused. Please send your quote request without an account, or try again later.'];
 }
 
 if (!$errors) {
