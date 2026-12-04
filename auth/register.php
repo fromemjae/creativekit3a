@@ -25,8 +25,8 @@ if (mb_strlen($first_name) < 2 || mb_strlen($last_name) < 2) {
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     $errors[] = 'Please enter a valid email address.';
 }
-if ($phone !== '' && !preg_match('/^[0-9+\-\s()]{7,20}$/', $phone)) {
-    $errors[] = 'Please enter a valid mobile number.';
+if ($phone !== '' && !preg_match('/^(\+63|0)[0-9]{10}$/', preg_replace('/[\s\-]/', '', $phone))) {
+    $errors[] = 'Please enter a valid PH mobile number starting with +63 or 0 followed by 10 digits (e.g. +63 917 000 0000 or 0917 000 0000).';
 }
 if (strlen($password) < 8) {
     $errors[] = 'Password must be at least 8 characters.';

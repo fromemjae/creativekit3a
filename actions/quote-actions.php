@@ -118,8 +118,8 @@ switch ($action) {
         if (mb_strlen($company) > 100) {
             $errors['company'] ??= 'Your company name must be 100 characters or fewer.';
         }
-        if (!preg_match('/^(\+63|0)[0-9]{9,10}$/', preg_replace('/[\s\-]/', '', $phone))) {
-            $errors['phone'] ??= 'Enter a valid PH mobile number (e.g. +63 917 000 0000).';
+        if (!preg_match('/^(\+63|0)[0-9]{10}$/', preg_replace('/[\s\-]/', '', $phone))) {
+            $errors['phone'] ??= 'Enter a valid PH mobile number starting with +63 or 0 followed by 10 digits (e.g. +63 917 000 0000 or 0917 000 0000).';
         }
         if ($product_type === '' || mb_strlen($product_type) > 100) {
             $errors['product-type'] ??= 'Please choose a product category.';

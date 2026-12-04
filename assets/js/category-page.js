@@ -429,31 +429,49 @@
       }
 
       const queryWords = q.split(/\s+/).filter(Boolean);
+      const wordRegexes = queryWords.map(word => {
+        const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const suffix  = word.length <= 3 ? '(?:s|es)?(?=$|[^a-z0-9])' : '';
+        return new RegExp('(?:^|[^a-z0-9])' + escaped + suffix, 'i');
+      });
       const matches = [];
 
-      // Filter all categories
+      // Filter all real categories (skip the server-built 'search' pseudo-category)
       Object.keys(CATEGORY_DATA).forEach(catSlug => {
+        if (catSlug === 'search') return;
         const cat = CATEGORY_DATA[catSlug];
         if (!cat || !Array.isArray(cat.products)) return;
-        cat.products.forEach(p => {
-          const pName   = p.name.toLowerCase();
-          const pSubcat = (p.subcat || '').toLowerCase();
-          const pCat    = cat.name.toLowerCase();
 
-          // Product MUST match all query tokens
-          const isMatch = queryWords.every(word =>
-            pName.includes(word) || pSubcat.includes(word) || pCat.includes(word)
+        const subcatLabels = {};
+        if (Array.isArray(cat.subcats)) {
+          cat.subcats.forEach(sc => {
+            subcatLabels[sc.key] = sc.label || sc.key;
+          });
+        }
+
+        cat.products.forEach(p => {
+          const pName   = p.name || '';
+          const pSubcat = subcatLabels[p.subcat] || p.subcat || '';
+
+          // Product MUST match all query tokens in item name or subcategory label
+          // (never parent category name, e.g. "Pen & Paper", or long descriptions).
+          const nameMatched = wordRegexes.every(re => re.test(pName));
+          const isMatch = nameMatched || wordRegexes.every(re =>
+            re.test(pName) || re.test(pSubcat)
           );
 
           if (isMatch) {
             matches.push({
               ...p,
               catSlug: catSlug,
-              catName: cat.name
+              catName: cat.name,
+              _nameMatch: nameMatched ? 1 : 0
             });
           }
         });
       });
+
+      matches.sort((a, b) => b._nameMatch - a._nameMatch);
 
       // Update Hero banner with search statistics
       const titleEl       = document.getElementById('hero-title');

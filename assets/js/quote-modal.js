@@ -53,9 +53,9 @@
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(str);
   }
 
-  /** Simple PH phone check (accepts +63... or 09...) */
+  /** Simple PH phone check (must start with +63 or 0 followed by 10 digits) */
   function isPhone(str) {
-    return /^(\+63|0)[0-9]{9,10}$/.test(str.replace(/[\s\-]/g, ''));
+    return /^(\+63|0)[0-9]{10}$/.test(str.replace(/[\s\-]/g, ''));
   }
 
 
@@ -96,7 +96,7 @@
       if (!email) return showErr('qm-err-1', 'Please enter your email address.', 'qm-email');
       if (!isEmail(email)) return showErr('qm-err-1', 'Please enter a valid email address.', 'qm-email');
       if (!phone) return showErr('qm-err-1', 'Please enter your mobile number.', 'qm-phone');
-      if (!isPhone(phone)) return showErr('qm-err-1', 'Please enter a valid PH mobile number (e.g. +63 917 000 0000).', 'qm-phone');
+      if (!isPhone(phone)) return showErr('qm-err-1', 'Please enter a valid PH mobile number starting with +63 or 0 followed by 10 digits (e.g. +63 917 000 0000 or 0917 000 0000).', 'qm-phone');
     }
 
     if (fromStep === 2) {

@@ -121,7 +121,9 @@ if ($qm_pdo) {
 
       <div class="lm-field">
         <label for="qm-phone"><i class="fas fa-mobile-alt"></i> Mobile Number <span class="qm-req">*</span></label>
-        <input type="tel" id="qm-phone" placeholder="+63 917 000 0000" autocomplete="tel" required>
+        <input type="tel" id="qm-phone" placeholder="+63 917 000 0000" autocomplete="tel"
+               pattern="\s*(\+63|0)([\s\-]*[0-9]){10}\s*"
+               title="Must start with +63 or 0 followed by 10 digits (e.g. +63 917 000 0000 or 0917 000 0000)" required>
       </div>
 
       <div class="lm-msg lm-msg--error" id="qm-err-1" role="alert" hidden></div>

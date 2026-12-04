@@ -93,25 +93,41 @@ if ($pdo) {
         }
         unset($c);
 
-        // 4. Header search: prepared LIKE across product, description, subcategory
-        //    and category names. Rendered by the same grid as a pseudo-category
-        //    whose tabs are the main categories that have matches.
+        // 4. Header search: word-boundary match across product name and subcategory
+        //    name (excluding parent category names like "Pen & Paper" and
+        //    descriptions so keywords like "paper", "pen", "cap", "hat", "mat",
+        //    and "car" don't pull in unrelated items).
         if ($search !== '') {
-            $like = '%' . $search . '%';
-            $stmt = $pdo->prepare(
-                "SELECT p.id, p.name, p.slug, p.price_min, p.image, p.description,
-                        sc.slug AS sub_slug, mc.slug AS parent_slug, mc.name AS parent_name,
-                        COUNT(v.id) AS variant_count
-                 FROM products AS p
-                 INNER JOIN categories AS sc ON p.category_id = sc.id
-                 INNER JOIN categories AS mc ON sc.parent_id  = mc.id
-                 LEFT JOIN product_variants AS v ON v.product_id = p.id
-                 WHERE p.status = 'active'
-                   AND (p.name LIKE :q1 OR p.description LIKE :q2 OR sc.name LIKE :q3 OR mc.name LIKE :q4)
-                 GROUP BY p.id, p.name, p.slug, p.price_min, p.image, p.description, sc.slug, mc.slug, mc.name, mc.sort_order
-                 ORDER BY mc.sort_order ASC, p.name ASC"
-            );
-            $stmt->execute([':q1' => $like, ':q2' => $like, ':q3' => $like, ':q4' => $like]);
+            $words = preg_split('/\s+/u', $search, -1, PREG_SPLIT_NO_EMPTY);
+            $whereParts = [];
+            $params     = [];
+            foreach ($words as $i => $word) {
+                $escaped = preg_replace('/([\\\\.^$*+?()\[\]{}|])/', '\\\\$1', $word);
+                $suffix  = (mb_strlen($word) <= 3) ? '(s|es)?($|[^[:alnum:]])' : '';
+                $regex   = '(^|[^[:alnum:]])' . $escaped . $suffix;
+                $keyName = ':re_n_' . $i;
+                $keySub  = ':re_s_' . $i;
+                $whereParts[] = "(p.name REGEXP {$keyName} OR sc.name REGEXP {$keySub})";
+                $params[$keyName] = $regex;
+                $params[$keySub]  = $regex;
+            }
+            $firstEsc = preg_replace('/([\\\\.^$*+?()\[\]{}|])/', '\\\\$1', $words[0]);
+            $firstSuf = (mb_strlen($words[0]) <= 3) ? '(s|es)?($|[^[:alnum:]])' : '';
+            $params[':re_rank'] = '(^|[^[:alnum:]])' . $firstEsc . $firstSuf;
+
+            $sql = "SELECT p.id, p.name, p.slug, p.price_min, p.image, p.description,
+                           sc.slug AS sub_slug, mc.slug AS parent_slug, mc.name AS parent_name,
+                           COUNT(v.id) AS variant_count
+                    FROM products AS p
+                    INNER JOIN categories AS sc ON p.category_id = sc.id
+                    INNER JOIN categories AS mc ON sc.parent_id  = mc.id
+                    LEFT JOIN product_variants AS v ON v.product_id = p.id
+                    WHERE p.status = 'active'
+                      AND " . implode(' AND ', $whereParts) . "
+                    GROUP BY p.id, p.name, p.slug, p.price_min, p.image, p.description, sc.slug, mc.slug, mc.name, mc.sort_order
+                    ORDER BY (p.name REGEXP :re_rank) DESC, mc.sort_order ASC, p.name ASC";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute($params);
             $results = ['name' => 'Search: “' . $search . '”', 'icon' => 'fas fa-search',
                         'desc' => '', 'count' => '0', 'subcats' => [], 'products' => []];
             foreach ($stmt->fetchAll() as $p) {

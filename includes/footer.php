@@ -152,6 +152,12 @@ $footer_flash = function_exists('get_flash') ? get_flash() : null;
       <p class="lm-tagline">Create your account</p>
     </div>
 
+    <div class="lm-tabs" role="tablist">
+      <button class="lm-tab" id="tab-reg-login" role="tab" aria-selected="false" type="button"
+              onclick="openModal('login-modal');">Sign In</button>
+      <button class="lm-tab active" id="tab-reg-register" role="tab" aria-selected="true" type="button">Register</button>
+    </div>
+
     <form class="lm-panel" id="panel-register" role="tabpanel" method="post" action="<?= BASE_URL ?>/auth/register.php">
       <?= csrf_field() ?>
       <input type="hidden" name="return_to" value="<?= htmlspecialchars($return_to) ?>">
@@ -181,6 +187,8 @@ $footer_flash = function_exists('get_flash') ? get_flash() : null;
           <span class="lm-optional">(optional)</span>
         </label>
         <input type="tel" id="lm-reg-phone" name="phone" placeholder="+63 917 000 0000" autocomplete="tel"
+               pattern="\s*(\+63|0)([\s\-]*[0-9]){10}\s*"
+               title="Must start with +63 or 0 followed by 10 digits (e.g. +63 917 000 0000 or 0917 000 0000)"
                value="<?= htmlspecialchars($register_old['phone'] ?? '') ?>">
       </div>
 
