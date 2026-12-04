@@ -222,7 +222,7 @@
         fallback catalogue gives /product/<slug>/, turned into the item page link */
     function itemUrl(product, catSlug) {
       const url = product.url || '';
-      if (!url.startsWith('/product/')) return url;
+      if (!url.startsWith('/product/') || url.startsWith('/product/car-charger-adapters.php')) return url;
       const itemSlug = url.replace(/^\/product\//, '').replace(/\/$/, '');
       const page = IS_PHP ? 'product/car-charger-adapters.php' : 'car-charger-adapters.html';
       return `${page}?cat=${encodeURIComponent(catSlug)}&subcat=${encodeURIComponent(product.subcat || '')}&item=${encodeURIComponent(itemSlug)}`;
