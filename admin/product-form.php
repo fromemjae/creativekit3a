@@ -472,6 +472,12 @@ include __DIR__ . '/../includes/head.php';
                 <?php endforeach; ?>
               </select>
             </div>
+
+            <div class="form-group" style="margin-top:12px;">
+              <label for="prod-image-file">Or Upload a New Photo <span class="helper-text">(PNG with a transparent background is best; 5 MB max)</span></label>
+              <input type="file" name="image_file" id="prod-image-file" class="form-control" accept="image/png,image/jpeg,image/webp">
+              <span class="field-error" id="image-file-error"></span>
+            </div>
           </div>
 
         </div>

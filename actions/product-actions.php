@@ -96,6 +96,11 @@ switch ($action) {
             if (!$cat_row) $errors[] = 'Pick a section, then a category inside it.';
         }
 
+        // Product photo upload (optional; replaces the library selection when provided)
+        $prod_upload = $_FILES['image_file'] ?? null;
+        [$prod_ext, $prod_img_errors] = ck_variant_upload_check($prod_upload, 'Product image: ');
+        $errors = array_merge($errors, $prod_img_errors);
+
         // The variants typed in with the product (step 4): every filled row is checked now, empty rows are skipped
         $new_variants = [];
         $vfiles = $_FILES['variant_photo'] ?? null;
@@ -123,6 +128,12 @@ switch ($action) {
 
         $pdo->beginTransaction();
         try {
+        if ($prod_ext !== '') {
+            $stored_prod = ck_variant_store_upload($prod_upload, $prod_ext, (string)$cat_row['section_slug'], $slug, $slug);
+            if ($stored_prod === null) throw new RuntimeException('Could not save the uploaded product photo.');
+            $image = $stored_prod;
+        }
+
         // Insert new product using prepared statement (INSERT requirement)
         $insert_sql = 'INSERT INTO products 
             (category_id, name, slug, sku, description, specs, price_min, image, badge, status, is_featured, created_by)
@@ -210,9 +221,10 @@ switch ($action) {
             header('Location: ' . BASE_URL . '/admin/products.php');
             exit;
         }
-        $exists = $pdo->prepare('SELECT id FROM products WHERE id = :id');
+        $exists = $pdo->prepare('SELECT id, image FROM products WHERE id = :id');
         $exists->execute([':id' => $id]);
-        if (!$exists->fetchColumn()) {
+        $current_prod = $exists->fetch();
+        if (!$current_prod) {
             set_flash('warning', 'That product no longer exists, so nothing was saved.');
             header('Location: ' . BASE_URL . '/admin/products.php');
             exit;
@@ -239,6 +251,20 @@ switch ($action) {
             $errors[] = "The SKU '{$sku}' is already in use by another product.";
         }
 
+        // The category must be a subcategory inside a section (needed for upload path and validation)
+        $cat_row = null;
+        if ($category_id > 0) {
+            $cs = $pdo->prepare('SELECT c.id, mc.slug AS section_slug FROM categories AS c JOIN categories AS mc ON mc.id = c.parent_id WHERE c.id = :id');
+            $cs->execute([':id' => $category_id]);
+            $cat_row = $cs->fetch();
+            if (!$cat_row) $errors[] = 'Pick a section, then a category inside it.';
+        }
+
+        // Product photo upload (optional; replaces the library selection when provided)
+        $prod_upload = $_FILES['image_file'] ?? null;
+        [$prod_ext, $prod_img_errors] = ck_variant_upload_check($prod_upload, 'Product image: ');
+        $errors = array_merge($errors, $prod_img_errors);
+
         if (!empty($errors)) {
             $_SESSION['form_errors'] = $errors;
             $_SESSION['form_data']   = $_POST;
@@ -247,6 +273,16 @@ switch ($action) {
         }
 
         $slug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $name), '-'));
+        if ($prod_ext !== '') {
+            $stored_prod = ck_variant_store_upload($prod_upload, $prod_ext, (string)$cat_row['section_slug'], $slug, $slug, (string)$current_prod['image']);
+            if ($stored_prod === null) {
+                $_SESSION['form_errors'] = ['Could not save the uploaded product photo.'];
+                $_SESSION['form_data']   = $_POST;
+                header("Location: " . BASE_URL . "/admin/product-form.php?id={$id}");
+                exit;
+            }
+            $image = $stored_prod;
+        }
 
         // Update product using prepared statement (UPDATE requirement)
         $update_sql = 'UPDATE products SET 

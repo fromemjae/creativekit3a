@@ -22,6 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const priceInput      = document.getElementById('prod-price');
   const specsInput      = document.getElementById('prod-specs');
   const imageSelect     = document.getElementById('prod-image');
+  const imageFileInput  = document.getElementById('prod-image-file');
   const livePreviewImg  = document.getElementById('img-live-preview');
   const genSkuBtn       = document.getElementById('btn-gen-sku');
   const saveBtn         = document.getElementById('btn-save-product');
@@ -69,18 +70,62 @@ document.addEventListener('DOMContentLoaded', () => {
   // ============================================================
   // 2. Real-Time Image Preview Switcher (Event 3: 'change')
   // ============================================================
+  const updateProductPreviewFromSelect = () => {
+    if (!imageSelect || !livePreviewImg) return;
+    const selectedPath = imageSelect.value;
+    if (selectedPath) {
+      livePreviewImg.style.opacity = '0';
+      setTimeout(() => {
+        livePreviewImg.src = selectedPath.charAt(0) === '/' && selectedPath.charAt(1) !== '/'
+          ? (window.BASE_URL || '') + selectedPath
+          : selectedPath;
+        livePreviewImg.style.opacity = '1';
+      }, 150);
+    }
+  };
+
   if (imageSelect && livePreviewImg) {
-    imageSelect.addEventListener('change', function () {
-      const selectedPath = this.value;
-      if (selectedPath) {
-        livePreviewImg.style.opacity = '0';
-        setTimeout(() => {
-          livePreviewImg.src = selectedPath.charAt(0) === '/' && selectedPath.charAt(1) !== '/'
-            ? (window.BASE_URL || '') + selectedPath
-            : selectedPath;
-          livePreviewImg.style.opacity = '1';
-        }, 150);
+    imageSelect.addEventListener('change', () => {
+      if (imageFileInput) {
+        imageFileInput.value = '';
+        imageFileInput.classList.remove('is-invalid');
+        const err = document.getElementById('image-file-error');
+        if (err) err.textContent = '';
       }
+      updateProductPreviewFromSelect();
+    });
+  }
+
+  if (imageFileInput && livePreviewImg) {
+    imageFileInput.addEventListener('change', function () {
+      const file = this.files && this.files[0];
+      const err  = document.getElementById('image-file-error');
+      this.classList.remove('is-invalid');
+      if (err) err.textContent = '';
+
+      if (!file) {
+        updateProductPreviewFromSelect();
+        return;
+      }
+
+      const okTypes = ['image/png', 'image/jpeg', 'image/webp'];
+      if (!okTypes.includes(file.type)) {
+        this.classList.add('is-invalid');
+        if (err) err.textContent = 'The photo must be a PNG, JPG or WebP image.';
+        this.value = '';
+        updateProductPreviewFromSelect();
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        this.classList.add('is-invalid');
+        if (err) err.textContent = 'The photo must be 5 MB or smaller.';
+        this.value = '';
+        updateProductPreviewFromSelect();
+        return;
+      }
+
+      livePreviewImg.src = URL.createObjectURL(file);
+      livePreviewImg.style.opacity = '1';
     });
   }
 
