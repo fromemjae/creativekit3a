@@ -1,12 +1,4 @@
 <?php
-/**
- * includes/login-role.php — the "Sign in as: User | Admin" switch on both sign-in forms
- * (the storefront Sign In window in includes/footer.php and the portal page admin/login.php).
- *
- * It posts login_as = customer | staff; auth/login.php only signs an account in through the matching
- * option. assets/js/global.js swaps the hint and the role-specific parts of the form ([data-role-only]).
- */
-
 if (!function_exists('ck_login_role')) {
     function ck_login_role(string $selected = 'customer'): void {
         $selected = $selected === 'staff' ? 'staff' : 'customer'; ?>

@@ -1,13 +1,3 @@
-/* ============================================================
-   PINOYBALLERS-STYLE WEBSITE
-   Theme: Orange & White Gradient
-   Author: Custom
-   ============================================================ */
-
-/* ---- Google Fonts ---- */
-/* fonts: assets/vendor/fonts/fonts.css (self-hosted, linked from includes/head.php) */
-
-/* ---- CSS Variables ---- */
 :root {
   --orange-primary:   #FF6B00;
   --orange-mid:       #FF8C42;
@@ -38,18 +28,15 @@
   --text-dark:        var(--grey-dark);
 }
 
-/* Universal hidden rule: guarantees [hidden] elements are never displayed */
 [hidden] {
   display: none !important;
 }
 
-/* Guard: Management link is strictly hidden from public visitors */
 #top-bar-admin-link:not(.admin-active),
 .top-bar-admin-btn:not(.admin-active) {
   display: none !important;
 }
 
-/* ---- Reset & Base ---- */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -91,7 +78,6 @@ h1, h2, h3, h4, h5, h6 {
   line-height: 1.2;
 }
 
-/* ---- Utility ---- */
 .container {
   width: 100%;
   max-width: 1280px;
@@ -107,7 +93,6 @@ h1, h2, h3, h4, h5, h6 {
 .grey-text    { color: var(--grey-mid); }
 .section-gap  { padding: 60px 0; }
 
-/* ---- Buttons ---- */
 .btn {
   display: inline-block;
   padding: 12px 28px;
@@ -160,9 +145,6 @@ h1, h2, h3, h4, h5, h6 {
   font-size: 1rem;
 }
 
-/* ============================================================
-   TOP BAR (Social + Contact)
-   ============================================================ */
 .top-bar {
   background: var(--black);
   color: var(--white);
@@ -220,10 +202,9 @@ h1, h2, h3, h4, h5, h6 {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-left: 4px; /* small breathing room from the Facebook icon */
+  margin-left: 4px;
 }
  
-/* Shared base for both buttons */
 .top-bar-btn {
   display: inline-flex;
   align-items: center;
@@ -238,10 +219,9 @@ h1, h2, h3, h4, h5, h6 {
   white-space: nowrap;
 }
  
-/* Log In — outline style (ghost) */
 .top-bar-login {
   color: var(--orange-light);
-  border: 1.5px solid rgba(255, 179, 71, 0.45); /* semi-transparent orange border */
+  border: 1.5px solid rgba(255, 179, 71, 0.45);
   background: transparent;
 }
  
@@ -251,7 +231,6 @@ h1, h2, h3, h4, h5, h6 {
   background: rgba(255, 179, 71, 0.15);
 }
  
-/* Sign Up — filled solid style */
 .top-bar-signup {
   color: var(--black);
   background: var(--orange-light);
@@ -266,9 +245,6 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: 0 4px 12px rgba(255, 107, 0, 0.3);
 }
 
-/* ============================================================
-   MAIN NAVBAR
-   ============================================================ */
 .navbar {
   position: sticky;
   top: 0;
@@ -289,10 +265,9 @@ h1, h2, h3, h4, h5, h6 {
   gap: 20px;
 }
 
-/* Logo */
 .navbar-logo {
   flex-shrink: 0;
-  display: flex;        /* CHANGED: flex so image + text sit side-by-side */
+  display: flex;
   align-items: center;
   gap: 10px;  
   
@@ -317,7 +292,6 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: -0.5px;
 }
 
-/* Search Bar */
 .navbar-search {
   flex: 1;
   max-width: 380px;
@@ -361,7 +335,6 @@ h1, h2, h3, h4, h5, h6 {
   transform: translateY(-50%) scale(1.15);
 }
 
-/* Nav Right */
 .navbar-right {
   display: flex;
   align-items: center;
@@ -448,7 +421,6 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: var(--shadow-card);
 }
 
-/* Hamburger */
 .hamburger {
   display: none;
   flex-direction: column;
@@ -466,9 +438,6 @@ h1, h2, h3, h4, h5, h6 {
   transition: var(--transition);
 }
 
-/* ============================================================
-   MEGA MENU
-   ============================================================ */
 .mega-menu-bar {
   background: var(--white);
   border-top: 1px solid var(--orange-pale);
@@ -483,7 +452,6 @@ h1, h2, h3, h4, h5, h6 {
   max-width: 1280px;
   margin: 0 auto;
   padding: 0 20px;
-  /* overflow-x: auto; */
   scrollbar-width: none;
   
 }
@@ -522,10 +490,6 @@ h1, h2, h3, h4, h5, h6 {
   transform: rotate(180deg);
 }
 
-/* Dropdown Panel
-   Sized to its columns (no fixed min-width). --mega-cols is set per menu
-   by includes/navbar.php; global.js nudges the panel back inside the
-   viewport when it would overflow an edge. */
 .mega-dropdown {
   display: none;
   position: absolute;
@@ -552,8 +516,6 @@ h1, h2, h3, h4, h5, h6 {
 .mega-menu-item:hover .mega-dropdown,
 .mega-menu-item:focus-within .mega-dropdown {
   display: grid;
-  /* One track per subcategory column (Home Living = 3, Apparel = 3 …);
-     menus with more than 5 wrap into balanced rows instead of overflowing */
   grid-template-columns: repeat(var(--mega-cols, 3), minmax(175px, max-content));
   gap: 24px 32px;
 }
@@ -577,10 +539,9 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--grey-dark);
   font-weight: 500;
   white-space: nowrap;
-  transition: color 0.2s ease;   /* colour only — never animate position */
+  transition: color 0.2s ease;
 }
 
-/* Hover/focus: colour change only. The text never moves horizontally. */
 .mega-dropdown-col a:hover,
 .mega-dropdown-col a:focus-visible {
   color: var(--orange-primary);
@@ -589,9 +550,6 @@ h1, h2, h3, h4, h5, h6 {
   margin-left: 0 !important;
 }
 
-/* ============================================================
-   MOBILE SIDENAV
-   ============================================================ */
 .sidenav-overlay {
   display: none;
   position: fixed;
@@ -680,9 +638,6 @@ h1, h2, h3, h4, h5, h6 {
   padding-left: 28px;
 }
 
-/* ============================================================
-   HERO BANNER / CAROUSEL
-   ============================================================ */
 .hero-section {
   background: var(--gradient-hero);
   overflow: visible;
@@ -768,7 +723,6 @@ h1, h2, h3, h4, h5, h6 {
   line-height: 1.7;
 }
 
-/* Carousel Controls */
 .carousel-dots {
   position: absolute;
   bottom: 20px;
@@ -820,9 +774,6 @@ h1, h2, h3, h4, h5, h6 {
 .carousel-btn.prev { left: 20px; }
 .carousel-btn.next { right: 20px; }
 
-/* ============================================================
-   PRODUCTS SECTION
-   ============================================================ */
 .products-section {
   padding: 60px 0;
   background: var(--white-off);
@@ -880,14 +831,12 @@ h1, h2, h3, h4, h5, h6 {
   gap: 10px;
 }
 
-/* Product Grid */
 .product-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 20px;
 }
 
-/*  */
 .product-card {
   background: var(--white);
   border-radius: var(--radius-md);
@@ -988,9 +937,6 @@ h1, h2, h3, h4, h5, h6 {
   gap: 8px;
 }
 
-/* ============================================================
-   PRICING TABLE
-   ============================================================ */
 .pricing-section {
   padding: 60px 0;
   background: var(--white);
@@ -1071,9 +1017,6 @@ h1, h2, h3, h4, h5, h6 {
   font-size: 0.95rem;
 }
 
-/* ============================================================
-   CORPORATE SECTION
-   ============================================================ */
 .corporate-section {
   padding: 60px 0;
   background: var(--gradient-hero);
@@ -1116,9 +1059,6 @@ h1, h2, h3, h4, h5, h6 {
   font-size: 0.95rem;
 }
 
-/* ============================================================
-   LANYARDS SECTION
-   ============================================================ */
 .lanyards-section {
   padding: 60px 0;
   background: var(--white-off);
@@ -1150,9 +1090,6 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: var(--shadow-card);
 }
 
-/* ============================================================
-   CLIENTS SECTION
-   ============================================================ */
 .clients-section {
   padding: 60px 0;
   background: var(--white);
@@ -1199,9 +1136,6 @@ h1, h2, h3, h4, h5, h6 {
   opacity: 1;
 }
 
-/* ============================================================
-   CONTACT SECTION
-   ============================================================ */
 .contact-section {
   padding: 60px 0;
   background: var(--gradient-card);
@@ -1254,7 +1188,6 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 700;
 }
 
-/* Map + Office */
 .office-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1284,9 +1217,6 @@ h1, h2, h3, h4, h5, h6 {
   object-fit: cover;
 }
 
-/* ============================================================
-   DISCOUNT POPUP / MODAL
-   ============================================================ */
 .modal-overlay {
   display: none;
   position: fixed;
@@ -1415,9 +1345,6 @@ h1, h2, h3, h4, h5, h6 {
   transform: translateY(-1px);
 }
 
-/* ============================================================
-   FOOTER
-   ============================================================ */
 .site-footer {
   background: var(--gradient-footer);
   color: var(--grey-mid);
@@ -1527,7 +1454,6 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--orange-light);
 }
 
-/* Footer Bottom */
 .footer-divider {
   border: none;
   border-top: 1px solid rgba(255,255,255,0.06);
@@ -1568,7 +1494,6 @@ h1, h2, h3, h4, h5, h6 {
   filter: grayscale(0%);
 }
 
-/* Footer Tag Links */
 .footer-tags {
   display: flex;
   flex-wrap: wrap;
@@ -1591,9 +1516,6 @@ h1, h2, h3, h4, h5, h6 {
   border-color: var(--orange-primary);
 }
 
-/* ============================================================
-   DISCOUNT STICKY BAR
-   ============================================================ */
 .discount-sticky {
   position: fixed;
   bottom: 24px;
@@ -1641,9 +1563,6 @@ h1, h2, h3, h4, h5, h6 {
   line-height: 1.3;
 }
 
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
 @media (max-width: 1100px) {
   .product-grid {
     grid-template-columns: repeat(3, 1fr);
@@ -1742,10 +1661,6 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-/* ============================================================
-   ADDED: btn-sm — small variant for top-bar auth buttons
-   Works alongside existing .btn, .btn-outline, .btn-primary
-   ============================================================ */
 .btn-sm {
   padding: 5px 14px;
   font-size: 0.78rem;
@@ -1753,7 +1668,6 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: var(--radius-pill);
 }
  
-/* Fix: .btn-outline in the dark top-bar needs lighter colors */
 .top-bar-auth .btn-outline {
   border-color: rgba(255, 179, 71, 0.6);
   color: var(--orange-light);
@@ -1766,16 +1680,13 @@ h1, h2, h3, h4, h5, h6 {
   border-color: var(--orange-light);
 }
 
-/* Signed-in pills are links: keep them readable over .top-bar-social a */
 .top-bar-auth .btn { display: inline-flex; align-items: center; gap: 6px; line-height: 1.4; }
 .top-bar-auth .btn-primary,
 .top-bar-auth .btn-primary:hover { color: var(--white); }
 
-/* Tablets/small laptops: tighter category labels so all 8 fit the bar */
 @media (max-width: 1180px) and (min-width: 901px) {
   .mega-menu-nav { padding: 0 12px; justify-content: space-between; }
   .mega-menu-item > a { padding: 14px 8px; font-size: 0.76rem; }
-  /* 5-column menus must still fit: narrower minimum columns, links may wrap */
   .mega-menu-item:hover .mega-dropdown,
   .mega-menu-item:focus-within .mega-dropdown {
     grid-template-columns: repeat(var(--mega-cols, 3), minmax(140px, max-content));
@@ -1785,26 +1696,16 @@ h1, h2, h3, h4, h5, h6 {
   .mega-dropdown-col a { white-space: normal; }
 }
 
-/* 901–980px: the 8 category labels need a little less spacing to fit */
 @media (max-width: 980px) and (min-width: 901px) {
   .mega-menu-nav { padding: 0 6px; }
   .mega-menu-item > a { padding: 14px 5px; font-size: 0.72rem; }
 }
 
-/* Phones: header keeps logo + hamburger + cart icon; Request a Quote lives in the sidenav */
 @media (max-width: 440px) {
   .navbar-right .btn-chat { display: none; }
   .navbar-cart > span:not(.cart-count) { display: none; }
 }
-/* END ADDED: btn-sm */
  
-/* ============================================================
-   ADDED: LOGIN / REGISTER MODAL  (.lm-* prefix)
-   Covers overlay, card, tabs, form fields, strength bar,
-   messages, submit button — all scoped to avoid conflicts.
-   ============================================================ */
- 
-/* ── Overlay ─────────────────────────────────────────────── */
 .lm-overlay {
   display: none;
   position: fixed;
@@ -1823,7 +1724,6 @@ h1, h2, h3, h4, h5, h6 {
   to   { opacity: 1; }
 }
  
-/* ── Modal card ──────────────────────────────────────────── */
 .lm-modal {
   display: none;
   position: fixed;
@@ -1856,7 +1756,6 @@ h1, h2, h3, h4, h5, h6 {
   position: relative;
 }
  
-/* ── Close button ────────────────────────────────────────── */
 .lm-close {
   position: absolute;
   top: 12px;
@@ -1880,7 +1779,6 @@ h1, h2, h3, h4, h5, h6 {
   background: rgba(255, 255, 255, 0.40);
 }
  
-/* ── Header / brand ──────────────────────────────────────── */
 .lm-header {
   background: var(--gradient-hero);
   padding: 28px 28px 20px;
@@ -1906,7 +1804,6 @@ h1, h2, h3, h4, h5, h6 {
   margin: 0;
 }
  
-/* ── Tab switcher ────────────────────────────────────────── */
 .lm-tabs {
   display: flex;
   border-bottom: 2px solid var(--orange-pale);
@@ -1939,7 +1836,6 @@ h1, h2, h3, h4, h5, h6 {
   background: var(--white);
 }
  
-/* ── Form panel ──────────────────────────────────────────── */
 .lm-panel {
   padding: 22px 26px 26px;
   display: flex;
@@ -1947,14 +1843,12 @@ h1, h2, h3, h4, h5, h6 {
   gap: 13px;
 }
  
-/* Two-column row for first + last name */
 .lm-field-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
  
-/* ── Form field ──────────────────────────────────────────── */
 .lm-field {
   display: flex;
   flex-direction: column;
@@ -2004,7 +1898,6 @@ h1, h2, h3, h4, h5, h6 {
   border-color: #e53935;
 }
  
-/* ── Password show/hide ──────────────────────────────────── */
 .lm-pw-wrap {
   position: relative;
 }
@@ -2031,7 +1924,6 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--orange-primary);
 }
  
-/* ── Password strength bar ───────────────────────────────── */
 .lm-strength-bar {
   height: 4px;
   background: var(--grey-light);
@@ -2054,7 +1946,6 @@ h1, h2, h3, h4, h5, h6 {
   display: block;
 }
  
-/* ── Remember me + forgot password ──────────────────────── */
 .lm-extras {
   display: flex;
   align-items: center;
@@ -2090,7 +1981,6 @@ h1, h2, h3, h4, h5, h6 {
  
 .lm-forgot:hover { text-decoration: underline; }
  
-/* ── Terms checkbox ──────────────────────────────────────── */
 .lm-terms {
   font-size: 0.8rem;
 }
@@ -2117,7 +2007,6 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 700;
 }
  
-/* ── Error / success message boxes ──────────────────────── */
 .lm-msg {
   padding: 9px 13px;
   border-radius: var(--radius-sm);
@@ -2137,7 +2026,6 @@ h1, h2, h3, h4, h5, h6 {
   border: 1px solid #c5e1a5;
 }
  
-/* ── Submit button (full-width inside modal) ─────────────── */
 .lm-submit {
   width: 100%;
   justify-content: center;
@@ -2155,7 +2043,6 @@ h1, h2, h3, h4, h5, h6 {
   transform: none !important;
 }
  
-/* Spinner shown while submitting */
 .lm-spinner {
   width: 15px;
   height: 15px;
@@ -2170,7 +2057,6 @@ h1, h2, h3, h4, h5, h6 {
   to { transform: rotate(360deg); }
 }
  
-/* ── Switch link ─────────────────────────────────────────── */
 .lm-switch {
   text-align: center;
   font-size: 0.82rem;
@@ -2186,18 +2072,11 @@ h1, h2, h3, h4, h5, h6 {
  
 .lm-switch a:hover { text-decoration: underline; }
  
-/* ── Responsive: stack name fields on tiny screens ───────── */
 @media (max-width: 400px) {
   .lm-field-row { grid-template-columns: 1fr; }
   .lm-panel { padding: 18px 16px 22px; }
 }
-/* ============================================================
-   END ADDED: LOGIN / REGISTER MODAL
-   ============================================================ */
 
-/* ============================================================
-   INTERACTIVE CART / QUOTE INQUIRY DRAWER
-   ============================================================ */
 .cart-drawer-overlay {
   position: fixed;
   inset: 0;

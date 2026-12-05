@@ -1,16 +1,4 @@
 <?php
-/**
- * actions/super-admin-actions.php — POST handler for admin/super-admin.php (admins only)
- *
- * Users:         set_role (promote / demote), set_active, set_org, create_user, delete_user
- * Organizations: save_org (create or edit), set_org_status, delete_org
- * Settings:      save_settings
- *
- * Every request carries the console's CSRF token. Safety rules: an admin never changes,
- * deactivates or deletes their own account here, and the last active admin always stays.
- * Each change is written to activity_log, then the browser returns to the console (PRG).
- */
-
 require_once __DIR__ . '/../config/db.php';
 $required_role = 'admin';
 require_once __DIR__ . '/../auth/guard.php';
@@ -48,7 +36,6 @@ $me     = (int)$_SESSION['user_id'];
 $action = $_POST['action'] ?? '';
 $roles  = ['admin' => 'Admin', 'staff' => 'Staff', 'customer' => 'Customer'];
 
-/** The user a form names, or back to the console */
 function sa_user(PDO $pdo, int $id): array {
     $st = $pdo->prepare('SELECT id, first_name, last_name, email, role, is_active, organization_id FROM users WHERE id = :id');
     $st->execute([':id' => $id]);
@@ -57,7 +44,6 @@ function sa_user(PDO $pdo, int $id): array {
     return $u;
 }
 
-/** Active admins other than the one named */
 function sa_other_admins(PDO $pdo, int $id): int {
     $st = $pdo->prepare("SELECT COUNT(*) FROM users WHERE role = 'admin' AND is_active = 1 AND id <> :id");
     $st->execute([':id' => $id]);
@@ -66,7 +52,6 @@ function sa_other_admins(PDO $pdo, int $id): int {
 
 switch ($action) {
 
-    // ---------------------------------------------------------------- users
     case 'set_role':
         $u = sa_user($pdo, (int)($_POST['user_id'] ?? 0));
         $role = $_POST['role'] ?? '';
@@ -145,7 +130,6 @@ switch ($action) {
         sa_log($pdo, 'delete_user', 'user', (int)$u['id'], "Deleted the account of {$name} ({$u['email']})");
         sa_back('success', "{$name}'s account is deleted. Their quotes and products stay, unassigned.", 'users');
 
-    // -------------------------------------------------------- organizations
     case 'save_org':
         $id    = (int)($_POST['org_id'] ?? 0);
         $name  = trim($_POST['name'] ?? '');
@@ -191,7 +175,6 @@ switch ($action) {
         sa_log($pdo, 'org_delete', 'organization', $id, "Deleted organization {$org['name']}");
         sa_back('success', "{$org['name']} is deleted. Its members and quotes stay, without an organization.", 'organizations');
 
-    // ------------------------------------------------------------- settings
     case 'save_settings':
         $changed = [];
         $errors  = [];

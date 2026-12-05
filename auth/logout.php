@@ -1,16 +1,8 @@
 <?php
-/**
- * auth/logout.php — Logout Handler
- * Destroys session, logs audit trail, and redirects.
- */
-
 require_once __DIR__ . '/../config/db.php';
 
-// Staff return to the portal login; storefront customers return to the shop
-// (read the role now — the session is cleared below)
 $was_staff = in_array($_SESSION['user_role'] ?? '', ['admin', 'staff'], true);
 
-// Log the logout activity before destroying session
 if (isset($_SESSION['user_id']) && $pdo) {
     try {
         $log = $pdo->prepare('INSERT INTO activity_log (user_id, action, details, ip_address) VALUES (:uid, :action, :details, :ip)');
@@ -21,11 +13,9 @@ if (isset($_SESSION['user_id']) && $pdo) {
             ':ip'      => $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1',
         ]);
     } catch (Exception $e) {
-        // Continue logout even if logging fails
     }
 }
 
-// Clear session data
 $_SESSION = [];
 
 if (ini_get("session.use_cookies")) {
@@ -43,7 +33,6 @@ if (ini_get("session.use_cookies")) {
 
 session_destroy();
 
-// Start a fresh session just to hold the goodbye message
 session_start();
 set_flash('info', 'You have been signed out successfully.');
 header('Location: ' . BASE_URL . ($was_staff ? '/admin/login.php?msg=logged_out' : '/'));

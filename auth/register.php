@@ -1,6 +1,4 @@
 <?php
-
-
 require_once __DIR__ . '/../config/db.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -17,7 +15,6 @@ $password   = $_POST['password'] ?? '';
 $confirm    = $_POST['password_confirm'] ?? '';
 $terms      = !empty($_POST['terms']);
 
-// Server-side validation (mirrors the modal's client-side checks)
 $errors = [];
 if (mb_strlen($first_name) < 2 || mb_strlen($last_name) < 2) {
     $errors[] = 'Please enter your first and last name.';
@@ -41,7 +38,6 @@ if (!$pdo) {
 }
 
 if (!$errors) {
-    // Email must be unique (users.email has a UNIQUE index)
     $check = $pdo->prepare('SELECT id FROM users WHERE email = :email LIMIT 1');
     $check->execute([':email' => $email]);
     if ($check->fetchColumn()) {
@@ -56,7 +52,6 @@ if ($errors) {
     exit;
 }
 
-// INSERT the new customer account
 $insert = $pdo->prepare(
     'INSERT INTO users (first_name, last_name, email, phone, password_hash, role, is_active, last_login_at)
      VALUES (:first, :last, :email, :phone, :hash, :role, 1, NOW())'
@@ -82,7 +77,6 @@ $log->execute([
     ':ip'      => $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1',
 ]);
 
-// Sign the new customer in
 session_regenerate_id(true);
 $_SESSION['user_id']    = $user_id;
 $_SESSION['user_role']  = 'customer';

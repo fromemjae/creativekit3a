@@ -1,12 +1,4 @@
 <?php
-/**
- * admin/quotes.php — Quotation Request Lead Management
- * Protected route: requires authentication.
- * Dedicated Assets:
- *   - CSS: /assets/css/quotes.css
- *   - JS:  /assets/js/quotes.js
- */
-
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../auth/guard.php';
 require_once __DIR__ . '/../includes/bulk-bar.php';
@@ -19,28 +11,19 @@ $extra_js   = ['/assets/js/quotes.js', '/assets/js/bulk-actions.js'];
 
 $flash = get_flash();
 
-// -------------------------------------------------------------
-// Parameters & Filtering ($_GET)
-// -------------------------------------------------------------
 $filter_status = trim($_GET['status'] ?? '');
 $filter_assigned = trim($_GET['assigned'] ?? '');
 $search_query  = trim($_GET['q'] ?? '');
 
-// -------------------------------------------------------------
-// Fetch All Active Staff for Assignment Dropdowns (Admin Only)
-// -------------------------------------------------------------
 $staff_members = [];
 if ($pdo) {
     $stmt = $pdo->query("SELECT id, CONCAT(first_name, ' ', last_name) AS full_name, role 
                          FROM users 
                          WHERE is_active = 1 AND role IN ('admin', 'staff')
-                         ORDER BY role ASC, first_name ASC");   // quotes go to the sales team, never to a customer account
+                         ORDER BY role ASC, first_name ASC");
     $staff_members = $stmt->fetchAll();
 }
 
-// -------------------------------------------------------------
-// Fetch Quotes using LEFT JOIN, WHERE, LIKE, ORDER BY
-// -------------------------------------------------------------
 $quotes = [];
 $status_counts = [
     'all'       => 0,
@@ -52,7 +35,6 @@ $status_counts = [
 ];
 
 if ($pdo) {
-    // Count per status
     $counts_stmt = $pdo->query('SELECT status, COUNT(*) AS cnt FROM quote_requests GROUP BY status');
     while ($row = $counts_stmt->fetch()) {
         $status_counts[$row['status']] = (int)$row['cnt'];
@@ -89,22 +71,17 @@ if ($pdo) {
 
     $params = [];
 
-    // Filter by status
     if (!empty($filter_status) && in_array($filter_status, ['new', 'reviewing', 'quoted', 'accepted', 'declined'], true)) {
         $sql .= ' AND q.status = :status';
         $params[':status'] = $filter_status;
     }
 
-    // Filter by assigned staff (e.g., 'me')
     if ($filter_assigned === 'me') {
         $sql .= ' AND q.assigned_to = :assigned_to';
         $params[':assigned_to'] = $current_user_id;
     }
 
-    // Search query using LIKE
     if (!empty($search_query)) {
-        // Native prepares (EMULATE_PREPARES=false) forbid reusing a named placeholder,
-        // so each LIKE gets its own parameter.
         $sql .= ' AND (q.customer_name LIKE :s1 OR q.company LIKE :s2 OR q.email LIKE :s3 OR q.product_type LIKE :s4)';
         $like = '%' . $search_query . '%';
         $params += [':s1' => $like, ':s2' => $like, ':s3' => $like, ':s4' => $like];
@@ -125,7 +102,6 @@ include __DIR__ . '/../includes/head.php';
 <main class="quotes-wrapper">
   <div class="container">
 
-    <!-- Flash message -->
     <?php if ($flash): ?>
       <div class="alert alert-<?= htmlspecialchars($flash['type']) ?>" role="alert">
         <span><i class="fas fa-info-circle"></i> <?= htmlspecialchars($flash['message']) ?></span>
@@ -133,7 +109,6 @@ include __DIR__ . '/../includes/head.php';
       </div>
     <?php endif; ?>
 
-    <!-- Breadcrumb & Header -->
     <header class="quotes-header">
       <div>
         <nav class="breadcrumb-nav" aria-label="Breadcrumb">
@@ -152,7 +127,6 @@ include __DIR__ . '/../includes/head.php';
       </div>
     </header>
 
-    <!-- Status Filter Tab Pills (Event 3: 'click' or 'change') -->
     <div class="status-tabs-bar" role="tablist">
       <a href="<?= BASE_URL ?>/admin/quotes.php" class="status-tab <?= empty($filter_status) ? 'active' : '' ?>">
         All Inquiries <span class="tab-count"><?= $status_counts['all'] ?></span>
@@ -174,7 +148,6 @@ include __DIR__ . '/../includes/head.php';
       </a>
     </div>
 
-    <!-- Real-Time Search & Quick Filter Bar -->
     <div class="quotes-filter-card">
       <div class="quotes-search-wrap">
         <i class="fas fa-search search-icon"></i>
@@ -196,9 +169,8 @@ include __DIR__ . '/../includes/head.php';
       </div>
     </div>
 
-    <!-- Quotes Responsive Table & Cards -->
     <div class="table-card">
-      <?php // the checklist: tick requests, then move them along the pipeline, assign them (admins) or delete them (admins)
+      <?php
       $bulk_opts = ['Set the status' => ['status:new' => 'New', 'status:reviewing' => 'Reviewing', 'status:quoted' => 'Quoted', 'status:accepted' => 'Accepted', 'status:declined' => 'Declined']];
       if ($is_admin) {
           $assign = ['assign:none' => 'Unassigned'];
@@ -241,12 +213,10 @@ include __DIR__ . '/../includes/head.php';
                     data-status="<?= htmlspecialchars($q['status']) ?>"
                 >
                   <td class="col-check"><?php ck_bulk_check('bulk-quotes', (int)$q['id'], 'quote #' . $q['id'] . ' from ' . $q['customer_name']); ?></td>
-                  <!-- Ref ID -->
                   <td>
                     <span class="quote-ref-badge">#<?= $q['id'] ?></span>
                   </td>
 
-                  <!-- Customer Name & Details -->
                   <td>
                     <strong class="customer-name"><?= htmlspecialchars($q['customer_name']) ?></strong>
                     <div class="company-sub"><?= htmlspecialchars($q['company'] ?: 'Individual Buyer') ?></div>
@@ -257,7 +227,6 @@ include __DIR__ . '/../includes/head.php';
                     </div>
                   </td>
 
-                  <!-- Product Requested -->
                   <td>
                     <strong><?= htmlspecialchars($q['product_name'] ?? $q['product_type'] ?? 'Custom Items') ?></strong>
                     <?php if (!empty($q['product_sku'])): ?>
@@ -265,7 +234,6 @@ include __DIR__ . '/../includes/head.php';
                     <?php endif; ?>
                   </td>
 
-                  <!-- Quantity & Budget -->
                   <td>
                     <div><strong><?= e($quantity_label) ?></strong></div>
                     <div class="table-sub" style="color:var(--orange-primary); font-weight:600;">
@@ -273,7 +241,6 @@ include __DIR__ . '/../includes/head.php';
                     </div>
                   </td>
 
-                  <!-- Deadline -->
                   <td>
                     <?php if (!empty($q['deadline'])): ?>
                       <span class="deadline-tag" data-tooltip="Target Delivery Date">
@@ -284,7 +251,6 @@ include __DIR__ . '/../includes/head.php';
                     <?php endif; ?>
                   </td>
 
-                  <!-- Status Dropdown (Event: 'change') -->
                   <td>
                     <form action="<?= BASE_URL ?>/actions/quote-actions.php" method="POST" class="status-quick-form" style="margin:0;">
                       <?= csrf_field() ?>
@@ -300,7 +266,6 @@ include __DIR__ . '/../includes/head.php';
                     </form>
                   </td>
 
-                  <!-- Assigned Coordinator -->
                   <td>
                     <?php if ($is_admin): ?>
                       <form action="<?= BASE_URL ?>/actions/quote-actions.php" method="POST" class="assign-form" style="margin:0;">
@@ -324,10 +289,8 @@ include __DIR__ . '/../includes/head.php';
                     <?php endif; ?>
                   </td>
 
-                  <!-- Actions -->
                   <td style="text-align:right;">
                     <div class="action-buttons">
-                      <!-- View Details Modal Trigger -->
                       <button 
                         type="button" 
                         class="btn-action btn-view-quote" 
@@ -351,7 +314,6 @@ include __DIR__ . '/../includes/head.php';
                         <i class="fas fa-eye"></i>
                       </button>
 
-                      <!-- Delete Quote (Role-Restricted: Admin Only) -->
                       <?php if ($is_admin): ?>
                         <button 
                           type="button" 
@@ -383,9 +345,6 @@ include __DIR__ . '/../includes/head.php';
   </div>
 </main>
 
-<!-- ============================================================
-     VIEW QUOTE DETAILS MODAL
-     ============================================================ -->
 <div class="modal-overlay" id="quote-detail-modal" role="dialog" aria-modal="true" aria-labelledby="view-modal-title">
   <div class="modal-card" style="max-width:580px;">
     <div class="modal-header">
@@ -445,7 +404,6 @@ include __DIR__ . '/../includes/head.php';
         </div>
       </div>
 
-      <!-- the logo the customer uploaded with the request (uploads/quote-logos/), when there is one -->
       <div id="detail-logo-wrap" style="margin-top:16px;" hidden>
         <span class="detail-label">Customer's logo</span>
         <a id="detail-logo-link" href="#" target="_blank" rel="noopener" class="detail-logo">
@@ -460,9 +418,6 @@ include __DIR__ . '/../includes/head.php';
   </div>
 </div>
 
-<!-- ============================================================
-     DELETE QUOTE CONFIRMATION MODAL (Event 1: 'click')
-     ============================================================ -->
 <div class="modal-overlay" id="delete-quote-modal" role="dialog" aria-modal="true" aria-labelledby="del-quote-title">
   <div class="modal-card">
     <div class="modal-header" style="background:#FEF2F2; border-bottom-color:#FEE2E2;">

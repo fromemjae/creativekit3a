@@ -1,29 +1,8 @@
-/**
- * ============================================================
- * assets/js/global.js — Shared JavaScript for every page
- * (CreativeKit3A Main UI behaviours)
- * Includes:
- *   - Modal controller (openModal / closeModal / closeAllModals)
- *   - Mobile sidenav (hamburger)
- *   - Sticky navbar scroll behaviour
- *   - Navbar search (search icon submits the form)
- *   - Image onerror fallback → assets/images/placeholder.png
- *   - Auth modal helpers (password toggle + strength meter)
- *   - Toast notifications, tooltips, auto-dismiss alerts
- * ============================================================
- */
-
 'use strict';
 
 const BASE = window.BASE_URL || '';
 const PLACEHOLDER_IMG = BASE + '/assets/images/placeholder.png';
 
-// ============================================================
-// 1. Image fallback — any <img> that fails to load gets the local
-//    placeholder once (capture phase: image errors don't bubble).
-//    Replace files in assets/images/{hero,items,categories}/ with real
-//    photos of the same name; no code change needed.
-// ============================================================
 document.addEventListener('error', (e) => {
   const img = e.target;
   if (!(img instanceof HTMLImageElement) || img.dataset.fallbackApplied) return;
@@ -31,14 +10,8 @@ document.addEventListener('error', (e) => {
   img.src = img.dataset.fallback || PLACEHOLDER_IMG;
 }, true);
 
-// ============================================================
-// 2. Modal controller
-//    Main UI modals (.lm-modal: Sign In, Register, Request a Quote) use the
-//    .open class + #lm-overlay; admin dialogs (.modal-overlay) use .active.
-// ============================================================
-let modalTrigger = null;   // the control that opened the storefront window, focused again when it closes
+let modalTrigger = null;
 
-/** Keyboard users start inside the window: its first empty field, else its first field or control */
 function focusInside(modal) {
   requestAnimationFrame(() => {
     const fields = [...modal.querySelectorAll('input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled])')]
@@ -54,7 +27,6 @@ window.openModal = function (modalId, trigger = document.activeElement) {
   const modal = document.getElementById(modalId);
   if (!modal) return;
   if (modal.classList.contains('lm-modal')) {
-    // one storefront window at a time: switching (Sign in -> Register) closes the other and keeps the first trigger
     const previous = document.querySelector('.lm-modal.open');
     if (previous === modal) return;
     if (previous) {
@@ -65,7 +37,7 @@ window.openModal = function (modalId, trigger = document.activeElement) {
     }
     document.getElementById('lm-overlay')?.classList.add('open');
   } else if (!modal.classList.contains('active') && document.activeElement && !modal.contains(document.activeElement)) {
-    modal._returnFocus = document.activeElement;   // an admin dialog remembers its own trigger
+    modal._returnFocus = document.activeElement;
   }
   modal.classList.add('open', 'active');
   document.body.style.overflow = 'hidden';
@@ -83,7 +55,6 @@ window.closeModal = function (modalId) {
     document.body.style.overflow = '';
   }
   if (closingStorefront) {
-    // listeners (quote-modal.js) reset the window; focus returns to the control that opened it
     modal.dispatchEvent(new Event('modalclose'));
     const trigger = modalTrigger;
     modalTrigger = null;
@@ -100,9 +71,6 @@ window.closeAllModals = function () {
   document.querySelectorAll('.lm-modal.open, .modal-overlay.active').forEach((modal) => closeModal(modal.id));
 };
 
-// ============================================================
-// 3. Auth modal helpers
-// ============================================================
 window.togglePw = function (inputId, btn) {
   const input = document.getElementById(inputId);
   if (!input) return;
@@ -115,9 +83,6 @@ window.togglePw = function (inputId, btn) {
   }
 };
 
-// ============================================================
-// 4. Toast notifications (used for storefront flash messages)
-// ============================================================
 window.showToast = function (message, type = 'info') {
   let box = document.getElementById('ck-toasts');
   if (!box) {
@@ -140,9 +105,6 @@ window.showToast = function (message, type = 'info') {
 
 document.addEventListener('DOMContentLoaded', () => {
 
-  // ============================================================
-  // 5. Mobile sidenav (hamburger)
-  // ============================================================
   const sidenav  = document.querySelector('.sidenav');
   const overlay  = document.querySelector('.sidenav-overlay');
   const openBtn  = document.querySelector('.hamburger');
@@ -180,9 +142,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // ============================================================
-  // 6. Sticky navbar: shadow after scrolling, hide on scroll down
-  // ============================================================
   const navbar = document.querySelector('.navbar');
   if (navbar) {
     const style = document.createElement('style');
@@ -207,12 +166,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }, { passive: true });
   }
 
-  // ============================================================
-  // 6b. Mega menu: keep each dropdown inside the viewport.
-  //     Panels open left-aligned under their category; if one would run past
-  //     the right edge (Gift Set, Home Living, Pen & Paper, PU Leather…) it is
-  //     shifted left just enough, never past the left gutter.
-  // ============================================================
   const EDGE = 16;
   const placeDropdown = (item) => {
     const panel = item.querySelector('.mega-dropdown');
@@ -221,13 +174,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const r = panel.getBoundingClientRect();
     if (!r.width) return;
     const vw = document.documentElement.clientWidth;
-    if (r.width >= vw - 1) return;                                  // a full-width panel already fits: leave it at 0
+    if (r.width >= vw - 1) return;
     let shift = 0;
-    if (r.right > vw - EDGE) shift = (vw - EDGE) - r.right;      // pull back from the right edge
-    if (r.left + shift < EDGE) shift = EDGE - r.left;             // but never past the left gutter
+    if (r.right > vw - EDGE) shift = (vw - EDGE) - r.right;
+    if (r.left + shift < EDGE) shift = EDGE - r.left;
     panel.style.left = shift + 'px';
   };
-  // Measure on the next frame: :hover / :focus-within must be applied first
   const schedulePlace = (item) => requestAnimationFrame(() => placeDropdown(item));
   document.querySelectorAll('.mega-menu-item').forEach((item) => {
     item.addEventListener('mouseenter', () => schedulePlace(item));
@@ -237,9 +189,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.mega-menu-item:hover, .mega-menu-item:focus-within').forEach(placeDropdown);
   });
 
-  // ============================================================
-  // 7. Navbar search — clicking the magnifier or pressing Enter submits search
-  // ============================================================
   document.querySelectorAll('.navbar-search').forEach((container) => {
     const icon  = container.querySelector('.search-icon');
     const input = container.querySelector('input');
@@ -266,7 +215,7 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         executeSearch();
       });
-      icon.addEventListener('keydown', (e) => {   // keyboard: Enter / Space on the search icon
+      icon.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           executeSearch();
@@ -274,8 +223,6 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    // From 1024 to 1439px the header's search is folded to its round button (storefront.css): the first press
-    // opens the field over the bar's words and focuses it; Escape, or leaving it empty, folds it again.
     const folded = window.matchMedia('(min-width: 1024px) and (max-width: 1439px)');
     const go = container.querySelector('.ck-search__go');
     const fold = () => { container.classList.remove('is-open'); go?.setAttribute('aria-expanded', 'false'); };
@@ -309,9 +256,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // ============================================================
-  // 8. Register modal: password strength meter + confirm check
-  // ============================================================
   const regPw      = document.getElementById('lm-reg-password');
   const regConfirm = document.getElementById('lm-reg-confirm');
   const fill       = document.getElementById('lm-strength-fill');
@@ -339,9 +283,6 @@ document.addEventListener('DOMContentLoaded', () => {
   regPw?.addEventListener('input', checkConfirm);
   regConfirm?.addEventListener('input', checkConfirm);
 
-  // ============================================================
-  // 9. Global tooltip system ([data-tooltip])
-  // ============================================================
   let tooltipEl = document.getElementById('app-tooltip');
   if (!tooltipEl) {
     tooltipEl = document.createElement('div');
@@ -369,9 +310,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.target.closest('[data-tooltip]')) tooltipEl.classList.remove('visible');
   });
 
-  // ============================================================
-  // 10. Auto-dismiss flash alerts (admin pages)
-  // ============================================================
   document.querySelectorAll('.alert').forEach((alert) => {
     alert.querySelector('.alert-close')?.addEventListener('click', () => {
       alert.style.opacity = '0';
@@ -390,14 +328,10 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
-// ============================================================
-// "Sign in as: User | Admin" (includes/login-role.php): the chosen option shows its own hint, button
-// label and links ([data-role-only="customer" | "staff"]) within the same form; Register is for users only.
-// ============================================================
 document.addEventListener('change', (e) => {
   const radio = e.target;
   if (!radio.matches('[data-login-role] input[name="login_as"]')) return;
   const form = radio.closest('form') || document;
   form.querySelectorAll('[data-role-only]').forEach((el) => { el.hidden = el.dataset.roleOnly !== radio.value; });
-  form.querySelector('.lm-msg--error')?.setAttribute('hidden', '');   // an old error was about the other choice
+  form.querySelector('.lm-msg--error')?.setAttribute('hidden', '');
 });

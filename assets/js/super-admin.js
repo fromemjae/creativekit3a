@@ -1,26 +1,16 @@
-/**
- * assets/js/super-admin.js — the super admin console (admin/super-admin.php)
- *   - search and role filters for the user table
- *   - the Manage dialog (role, organization, sign-in, delete), filled from the row's button
- *   - the add-user and organization dialogs
- *   - a confirm step before any change that removes access (forms with data-confirm)
- * Without this script every row's promote / demote / suspend form still posts as written.
- */
 'use strict';
 
 document.addEventListener('DOMContentLoaded', () => {
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
-  /* ---------- dialogs */
   const open = (d) => { if (d && !d.open) d.showModal(); };
   $$('dialog.sa-dialog').forEach((d) => {
     $$('[data-close]', d).forEach((b) => b.addEventListener('click', () => d.close()));
-    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });   // a click on the backdrop
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
   });
   $$('[data-open]').forEach((b) => b.addEventListener('click', () => open(document.getElementById(b.dataset.open))));
 
-  /* ---------- confirm before a change that removes access */
   const confirmBox = $('#sa-confirm');
   let pending = null;
   document.addEventListener('submit', (e) => {
@@ -43,7 +33,6 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   confirmBox?.addEventListener('close', () => { if (pending && pending.dataset.confirmed !== '1') pending = null; });
 
-  /* ---------- Manage a user */
   const manage = $('#sa-manage');
   $$('[data-manage]').forEach((btn) => btn.addEventListener('click', () => {
     const d = btn.dataset;
@@ -62,7 +51,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     $('[data-delete-form]', manage).dataset.confirm = `Delete ${d.name}'s account? This cannot be undone. Their quotes and products stay, unassigned.`;
 
-    // a demotion from admin asks first; a promotion goes straight through
     const roleForm = $('input[name="role"]', manage).form;
     roleForm.onchange = () => {
       const to = $('input[name="role"]:checked', manage)?.value;
@@ -73,7 +61,6 @@ document.addEventListener('DOMContentLoaded', () => {
     open(manage);
   }));
 
-  /* ---------- add or edit an organization */
   const orgBox = $('#sa-org');
   $$('[data-org-edit]').forEach((btn) => btn.addEventListener('click', () => {
     const d = btn.dataset;
@@ -87,7 +74,6 @@ document.addEventListener('DOMContentLoaded', () => {
     open(orgBox);
   }));
 
-  /* ---------- search and filter the user table */
   const rows = $$('#sa-users tbody tr');
   const search = $('#sa-user-search');
   const empty = $('#sa-users-empty');

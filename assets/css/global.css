@@ -1,13 +1,3 @@
-/**
- * ============================================================
- * assets/css/global.css — Minimal Global Styles & Design System
- * CreativeKit 3A Theme: Orange (#FF6B00) & White Gradient
- * ============================================================
- */
-
-/* fonts: assets/vendor/fonts/fonts.css (self-hosted, linked from includes/head.php) */
-
-/* ---- CSS Design Tokens ---- */
 :root {
   --orange-primary:   #FF6B00;
   --orange-mid:       #FF8C42;
@@ -54,7 +44,6 @@
   --font-display:     'Poppins', sans-serif;
 }
 
-/* ---- Reset & Base Styles ---- */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -93,7 +82,6 @@ img {
   display: block;
 }
 
-/* ---- Layout Container ---- */
 .container {
   width: 100%;
   max-width: 1240px;
@@ -101,11 +89,6 @@ img {
   padding: 0 20px;
 }
 
-/* ---- Top bar, navbar, mega menu, sidenav & footer ----
-   Provided by assets/css/style.css (the CreativeKit3A Main UI).
-   ------------------------------------------------------------ */
-
-/* ---- Buttons ---- */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -176,7 +159,6 @@ img {
   font-size: 1rem;
 }
 
-/* ---- Form Controls (admin filters & CRUD forms) ---- */
 .form-control {
   width: 100%;
   padding: 11px 16px;
@@ -197,7 +179,6 @@ img {
 select.form-control { cursor: pointer; }
 textarea.form-control { resize: vertical; min-height: 96px; }
 
-/* ---- Admin breadcrumbs & table action buttons (Products, Quotes, Reports, forms) ---- */
 .breadcrumb-nav {
   display: flex;
   align-items: center;
@@ -250,7 +231,6 @@ textarea.form-control { resize: vertical; min-height: 96px; }
   cursor: not-allowed;
 }
 
-/* ---- Badges ---- */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -313,7 +293,6 @@ textarea.form-control { resize: vertical; min-height: 96px; }
   color: var(--danger);
 }
 
-/* ---- Alerts ---- */
 .alert {
   padding: 14px 18px;
   border-radius: var(--radius-md);
@@ -363,7 +342,6 @@ textarea.form-control { resize: vertical; min-height: 96px; }
   opacity: 1;
 }
 
-/* ---- Modals ---- */
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -383,7 +361,7 @@ textarea.form-control { resize: vertical; min-height: 96px; }
 }
 
 .modal-overlay.active {
-  display: flex;   /* style.css (loaded after) hides every .modal-overlay until .open; the staff portal opens them with .active */
+  display: flex;
   opacity: 1;
   visibility: visible;
   z-index: 3000;
@@ -449,7 +427,6 @@ textarea.form-control { resize: vertical; min-height: 96px; }
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
 }
 
-/* ---- Tooltip System ---- */
 #app-tooltip {
   position: fixed;
   background: var(--black-deep);
@@ -472,7 +449,6 @@ textarea.form-control { resize: vertical; min-height: 96px; }
   transform: translateY(0);
 }
 
-/* ---- Purposeful CSS Motion Keyframes ---- */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }

@@ -1,40 +1,14 @@
-/* ============================================================
-   car-charger-adapters.js — Product Items / Variants Page renderer
-
-   HOW IT WORKS:
-   1. product/car-charger-adapters.php reads ?item=PRODUCT_SLUG,
-      queries products + product_variants + categories from the
-      single creativekit3a_db database (via config/db.php) and prints
-      window.ITEMS_DATA and window.SIBLING_DATA.
-   2. This file only renders: breadcrumb, hero banner, variant
-      filter tabs, item cards, and "You May Also Like".
-   To add/edit items, use the database. The static copy (car-charger-adapters.html)
-   falls back to the curated catalogue below for products it has no data for.
-   ============================================================ */
-
 (function () {
   'use strict';
 
-  /* ============================================================
-     ITEMS DATA — from MySQL (see product/car-charger-adapters.php)
-       ITEMS_DATA[categorySlug][itemSlug] = {
-         name, eyebrow, catName, price, heroImg, desc,
-         variantTypes: [ { key, label } ],
-         items: [ { id, name, specs, price, priceValue, img, badge, variantType } ]
-       }
-  ============================================================ */
   const ITEMS_DATA   = window.ITEMS_DATA   || {};
   const SIBLING_DATA = window.SIBLING_DATA || {};
 
-  /** Escape DB text before inserting it into innerHTML */
   function esc(str) {
     return String(str ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;", "'":"&#39;" }[ch]));
   }
 
 
-  /* ============================================================
-     CATEGORY DATA CATALOG (Shared definitions across site)
-     ============================================================ */
   const CATEGORY_CATALOG = {
     'accessories-gadgets': {
       name: 'Accessories & Gadgets',
@@ -180,9 +154,6 @@
     }
   };
 
-  /* ============================================================
-     CURATED ITEMS (static fallback for the .html build)
-     ============================================================ */
   const STATIC_ITEMS = {
     'accessories-gadgets': {
       'car-charger-adapter': {
@@ -453,11 +424,6 @@
   };
 
 
-  /* ============================================================
-     HELPER: Resolve the current product
-     ?cat=&subcat=&item= from the URL when the database (or the static
-     catalogue) knows it; otherwise the one product the PHP page printed.
-  ============================================================ */
   function getParams() {
     const q      = new URLSearchParams(window.location.search);
     const cat    = q.get('cat') || '';
@@ -471,17 +437,14 @@
   }
 
   function resolveItemData(params) {
-    // 0. The database (printed by the page into window.ITEMS_DATA)
     if (ITEMS_DATA[params.cat] && ITEMS_DATA[params.cat][params.item]) {
       return ITEMS_DATA[params.cat][params.item];
     }
 
-    // 1. Curated static entry
     if (STATIC_ITEMS[params.cat] && STATIC_ITEMS[params.cat][params.item]) {
       return STATIC_ITEMS[params.cat][params.item];
     }
 
-    // 2. Check if product exists in CATEGORY_CATALOG
     const catCatalog = CATEGORY_CATALOG[params.cat] || CATEGORY_CATALOG['accessories-gadgets'];
     const catalogProduct = catCatalog.products?.find(p => {
       const pSlug = p.url.replace(/^\/product\//, '').replace(/\/$/, '');
@@ -497,7 +460,6 @@
     const subcatObj = catCatalog.subcats?.find(s => s.key === params.subcat);
     const eyebrow   = subcatObj ? subcatObj.label : catCatalog.name;
 
-    // Synthesize rich variant data dynamically
     return {
       name:    humanName,
       eyebrow: eyebrow,
@@ -546,22 +508,16 @@
 
   let currentItem = null;
 
-  /** Open the shared "Request a Quote" modal (includes/quote-modal.php) */
   function openQuote() {
     if (currentItem && currentItem.id && typeof window.openQuoteFor === 'function') window.openQuoteFor(currentItem.id);
     else if (typeof window.openModal === 'function') window.openModal('quote-modal');
   }
 
 
-  /* ============================================================
-     RENDER BREADCRUMB
-     Updates: Home > Category > Subcategory > Item Name
-  ============================================================ */
   function renderBreadcrumb(params, itemData) {
     const bcCatLink    = document.getElementById('bc-category-link');
     const bcSubcatLink = document.getElementById('bc-subcat-link');
     const bcItemName   = document.getElementById('bc-item-name');
-    // the static build (car-charger-adapters.html) links to the static catalogue, the PHP page to the PHP one
     const isStatic     = /\.html$/.test(window.location.pathname);
     const catUrl       = isStatic
       ? 'category-page.html?cat=' + encodeURIComponent(params.cat)
@@ -582,12 +538,6 @@
   }
 
 
-  /* ============================================================
-     RENDER HERO BANNER
-     Populates the item hero section at the top of the page.
-     CHANGED: Added onerror on heroImg so a missing image shows
-              a styled placeholder instead of a broken icon.
-  ============================================================ */
   function renderHero(itemData) {
     const title   = document.getElementById('item-hero-title');
     const eyebrow = document.getElementById('item-eyebrow');
@@ -602,7 +552,6 @@
     if (img) {
       img.src = itemData.heroImg;
       img.alt = itemData.name;
-      // CHANGED: if the heroImg path is wrong/missing, swap in a visible placeholder
       img.onerror = function () {
         this.style.display = 'none';
         const ph = document.createElement('div');
@@ -614,19 +563,13 @@
   }
 
 
-  /* ============================================================
-     RENDER VARIANT FILTER TABS
-     If the item has variantTypes, renders filter tabs.
-     "All" tab always shown first.
-  ============================================================ */
-  let activeVariantType = ''; // '' means show all
+  let activeVariantType = '';
 
   function renderVariantTabs(itemData) {
     const container = document.getElementById('item-variants-tabs-container');
     if (!container) return;
     container.innerHTML = '';
 
-    // Hide the tab bar if no variant types defined
     const wrapper = document.getElementById('item-variants-tabs-wrapper');
     if (!itemData.variantTypes || !itemData.variantTypes.length) {
       if (wrapper) wrapper.style.display = 'none';
@@ -634,7 +577,6 @@
     }
     if (wrapper) wrapper.style.display = '';
 
-    // "All" tab
     const allBtn = document.createElement('button'); allBtn.type = 'button';
     allBtn.className   = 'item-variant-tab' + (!activeVariantType ? ' active' : '');
     allBtn.dataset.key = '';
@@ -646,7 +588,6 @@
     });
     container.appendChild(allBtn);
 
-    // One tab per variant type
     itemData.variantTypes.forEach(vt => {
       const count = itemData.items.filter(i => i.variantType === vt.key).length;
       const btn = document.createElement('button'); btn.type = 'button';
@@ -663,13 +604,6 @@
   }
 
 
-  /* ============================================================
-     BUILD INDIVIDUAL ITEM CARD
-     Renders a single item variant card.
-     CHANGED: Added onerror fallback on <img> so that if the image
-              file is missing, a grey placeholder is shown instead
-              of a broken image icon.
-  ============================================================ */
   function buildItemCard(item) {
     const badge = item.badge
       ? '<span class="item-card-badge">' + esc(item.badge) + '</span>'
@@ -680,8 +614,6 @@
     const productName = (currentItem && currentItem.name) || '';
     const productId   = (currentItem && currentItem.id) || '';
 
-    // One variant: its picture and facts, then two actions: add it to the quote list (assets/js/quote-list.js),
-    // or ask for a quote for this one alone (the quote form); onerror shows the "no image" panel instead
     return `
       <div class="card ck-card item-card" data-variant-id="${esc(item.id)}">
         <span class="ck-card__img item-card-img">
@@ -701,14 +633,12 @@
       </div>`;
   }
 
-  /** "Quote just this one" opens the quote request form for the product */
   function bindItemClicks(grid) {
     grid.querySelectorAll('[data-quote-one]').forEach(btn => {
       btn.addEventListener('click', openQuote);
     });
   }
 
-  /** One group: its heading and its own grid, so every row starts full from the left */
   function itemGroupHtml(label, items) {
     return `<div class="ck-group">
         <h3 class="ck-group__head items-type-heading">${esc(label)}</h3>
@@ -717,11 +647,6 @@
   }
 
 
-  /* ============================================================
-     RENDER ITEMS GRID
-     Populates the main grid with item cards.
-     Groups by variantType when showing "All".
-  ============================================================ */
   function renderItemsGrid(itemData, sortVal) {
     const grid = document.getElementById('items-grid');
     if (!grid) return;
@@ -731,13 +656,11 @@
       ? itemData.items.filter(i => i.variantType === activeVariantType)
       : itemData.items;
 
-    // Apply sort
     if (sortVal === 'name-asc')  items = [...items].sort((a,b) => a.name.localeCompare(b.name));
     if (sortVal === 'name-desc') items = [...items].sort((a,b) => b.name.localeCompare(a.name));
     if (sortVal === 'price-asc')  items = [...items].sort((a,b) => a.priceValue - b.priceValue);
     if (sortVal === 'price-desc') items = [...items].sort((a,b) => b.priceValue - a.priceValue);
 
-    // Update count label
     const countEl = document.getElementById('items-showing-count');
     const nameEl  = document.getElementById('items-showing-name');
     if (countEl) countEl.textContent = items.length;
@@ -748,28 +671,18 @@
       return;
     }
 
-    // Group by variantType when showing all, if variantTypes exist
     if (!activeVariantType && itemData.variantTypes && itemData.variantTypes.length) {
       itemData.variantTypes.forEach(vt => {
         const group = items.filter(i => i.variantType === vt.key);
         if (group.length) grid.insertAdjacentHTML('beforeend', itemGroupHtml(vt.label, group));
       });
     } else {
-      // Just render flat
       grid.insertAdjacentHTML('beforeend', `<div class="ck-grid">${items.map(buildItemCard).join('')}</div>`);
     }
 
     bindItemClicks(grid);
   }
 
-
-  /* ============================================================
-     RENDER RELATED PRODUCTS
-     Shows sibling sub-category cards from the same category
-     so the user can easily browse nearby products.
-     SIBLING_DATA comes from the PHP page (same main category,
-     current product excluded by the SQL query).
-  ============================================================ */
 
   function renderRelated(params, currentItemSlug) {
     const relatedGrid = document.getElementById('related-grid');
@@ -779,7 +692,6 @@
     let siblings = (SIBLING_DATA[params.cat] || [])
       .filter(s => s.slug !== currentItemSlug);
 
-    // static build with no database siblings: up to 4 from the curated catalogue
     if (!siblings.length && CATEGORY_CATALOG[params.cat]) {
       const page = /\.html$/.test(window.location.pathname) ? 'car-charger-adapters.html' : 'car-charger-adapters.php';
       siblings = CATEGORY_CATALOG[params.cat].products
@@ -796,7 +708,7 @@
 
     siblings.forEach(sib => {
       const card = document.createElement('a');
-      card.className = 'card ck-card product-card';   // the one card recipe (storefront.css)
+      card.className = 'card ck-card product-card';
       card.href = sib.url;
       card.dataset.url = sib.url;
       const price = String(sib.price || '').replace(/^As low as /, 'From ');
@@ -811,18 +723,12 @@
   }
 
 
-  /* ============================================================
-     HELPER: Get current sort dropdown value
-  ============================================================ */
   function getSortValue() {
     const sel = document.getElementById('items-sort-select');
     return sel ? sel.value : 'default';
   }
 
 
-  /* ============================================================
-     SEARCH: Live filter on items grid
-  ============================================================ */
   function initSearch(itemData) {
     const input = document.getElementById('items-search-input');
     if (!input) return;
@@ -853,19 +759,14 @@
   }
 
 
-  /* ============================================================
-     INIT — Runs on page load
-  ============================================================ */
   (function init() {
     const params   = getParams();
     const itemData = resolveItemData(params);
     currentItem = itemData;
 
-    // Hero "Request a Quote" button
     const heroCta = document.getElementById('item-hero-cta');
     if (heroCta) heroCta.addEventListener('click', openQuote);
 
-    // Render all sections
     renderBreadcrumb(params, itemData);
     renderHero(itemData);
     renderVariantTabs(itemData);
@@ -873,7 +774,6 @@
     renderRelated(params, params.item);
     initSearch(itemData);
 
-    // Sort dropdown listener
     const sortSel = document.getElementById('items-sort-select');
     if (sortSel) {
       sortSel.addEventListener('change', function () {

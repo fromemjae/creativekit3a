@@ -1,14 +1,3 @@
-/**
- * ============================================================
- * assets/js/login.js — Dedicated JavaScript for Login Portal
- * Paired with: /admin/login.php
- * Demonstrates:
- *   - 'submit' event for client-side form validation
- *   - 'click' event for the password toggle
- *   - 'input' events for real-time error clearing
- * ============================================================
- */
-
 'use strict';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -26,9 +15,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const togglePwIcon   = document.getElementById('toggle-pw-icon');
   const togglePwText   = document.getElementById('toggle-pw-text');
 
-  // ============================================================
-  // 1. Password Visibility Toggle (click event)
-  // ============================================================
   if (togglePwBtn && passwordInput) {
     togglePwBtn.addEventListener('click', () => {
       const isPassword = passwordInput.type === 'password';
@@ -43,9 +29,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ============================================================
-  // 2. Real-time Input Clearing (input event)
-  // ============================================================
   function clearErrors() {
     if (emailInput) emailInput.classList.remove('is-invalid');
     if (passwordInput) passwordInput.classList.remove('is-invalid');
@@ -68,11 +51,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ============================================================
-  // 3. Client-Side Form Validation (submit event)
-  //    REQUIRED EVENT: Validates fields before sending to PHP.
-  //    Blocks submission and displays clear error feedback.
-  // ============================================================
   if (loginForm) {
     loginForm.addEventListener('submit', (e) => {
       let isValid = true;
@@ -83,7 +61,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const emailVal = emailInput.value.trim();
       const passVal  = passwordInput.value;
 
-      // Email validation
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailVal) {
         isValid = false;
@@ -97,7 +74,6 @@ document.addEventListener('DOMContentLoaded', () => {
         errors.push('The email address format is invalid.');
       }
 
-      // Password validation
       if (!passVal) {
         isValid = false;
         passwordInput.classList.add('is-invalid');
@@ -110,7 +86,6 @@ document.addEventListener('DOMContentLoaded', () => {
         errors.push('Password must be at least 6 characters long.');
       }
 
-      // If invalid, block form submission
       if (!isValid) {
         e.preventDefault();
 
@@ -128,7 +103,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return false;
       }
 
-      // Valid: Show loading state on button
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Authenticating...';

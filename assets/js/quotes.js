@@ -1,15 +1,3 @@
-/**
- * ============================================================
- * assets/js/quotes.js — Dedicated JavaScript for Quote Management
- * Paired with: /admin/quotes.php
- * Demonstrates:
- *   - 'click' events: View Details modal & Delete confirmation modal
- *   - 'input' event: Real-time search filter for quote inquiries
- *   - 'change' event: Inline status changer
- *   - 'mouseover' / 'mouseout': Row micro-interactions
- * ============================================================
- */
-
 'use strict';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -21,9 +9,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const noMatchNotice  = document.getElementById('quotes-no-match');
   const quotesTable    = document.getElementById('quotes-table');
 
-  // ============================================================
-  // 1. View Quote Details Modal (Event 1: 'click')
-  // ============================================================
   const viewModal       = document.getElementById('quote-detail-modal');
   const closeViewBtn    = document.getElementById('btn-close-view-modal');
   const closeViewFooter = document.getElementById('btn-close-view-footer');
@@ -51,7 +36,6 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('detail-deadline').textContent = deadline || 'Flexible';
       document.getElementById('detail-notes').textContent = details || 'No additional specifications provided.';
 
-      // the customer's uploaded logo: a picture shows itself, a PDF shows as a link
       const logo = btn.getAttribute('data-logo') || '';
       const logoWrap = document.getElementById('detail-logo-wrap');
       if (logoWrap) {
@@ -60,11 +44,10 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('detail-logo-link').href = logo || '#';
         const img = document.getElementById('detail-logo-img');
         img.hidden = !logo || isPdf;
-        if (logo && !isPdf) img.src = logo; else img.removeAttribute('src');   // no empty src (it counts as a broken image)
+        if (logo && !isPdf) img.src = logo; else img.removeAttribute('src');
         document.getElementById('detail-logo-name').textContent = isPdf ? 'Open the PDF logo' : (logo ? 'Open the full-size file' : '');
       }
 
-      // customization choices and how they found us (only when the customer gave them)
       for (const field of ['customization', 'source']) {
         const value = btn.dataset[field] || '';
         document.getElementById('detail-' + field).textContent = value;
@@ -100,10 +83,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ============================================================
-  // 2. Delete Quote Confirmation Modal (Event 1: 'click')
-  //    Canceling prevents deletion.
-  // ============================================================
   const deleteModal      = document.getElementById('delete-quote-modal');
   const deleteModalName  = document.getElementById('modal-del-quote-name');
   const deleteModalId    = document.getElementById('modal-del-quote-id');
@@ -143,9 +122,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ============================================================
-  // 3. Real-Time Search Filter (Event 4: 'input')
-  // ============================================================
   if (searchInput) {
     searchInput.addEventListener('input', function () {
       const term = this.value.trim().toLowerCase();
@@ -196,9 +172,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // ============================================================
-  // 4. Row Hover Micro-interactions (mouseover & mouseout)
-  // ============================================================
   quoteRows.forEach((row) => {
     row.addEventListener('mouseover', () => {
       row.style.boxShadow = 'inset 3px 0 0 var(--orange-primary)';
@@ -210,8 +183,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
 });
 
-/* ---------- quotes.php?id=N (the dashboard's "Open" buttons): scroll to that request, mark its row and open
-   its details; a request that is not in the list (deleted, or hidden by a filter) gets a short notice */
 document.addEventListener('DOMContentLoaded', () => {
   const id = new URLSearchParams(location.search).get('id');
   if (!id || !/^\d+$/.test(id)) return;

@@ -1,14 +1,6 @@
 <?php
-/**
- * admin/login.php — Staff & Administrator Authentication Portal
- * Dedicated Assets:
- *   - CSS: /assets/css/login.css
- *   - JS:  /assets/js/login.js
- */
-
 require_once __DIR__ . '/../config/db.php';
 
-// If already logged in, redirect straight to dashboard
 if (isset($_SESSION['user_id'])) {
     header('Location: ' . BASE_URL . '/admin/dashboard.php');
     exit;
@@ -18,10 +10,9 @@ $page_title = 'Staff & Admin Login | CreativeKit 3A';
 $extra_css  = ['/assets/css/login.css'];
 $extra_js   = ['/assets/js/login.js'];
 
-// Retrieve and clear flash errors from session
 $login_errors = $_SESSION['login_errors'] ?? [];
 $login_email  = $_SESSION['login_email'] ?? '';
-$login_as     = $_SESSION['login_as'] ?? 'staff';   // this page starts on Admin; a failed attempt keeps the choice
+$login_as     = $_SESSION['login_as'] ?? 'staff';
 unset($_SESSION['login_errors'], $_SESSION['login_email'], $_SESSION['login_as']);
 require_once __DIR__ . '/../includes/login-role.php';
 
@@ -38,7 +29,6 @@ include __DIR__ . '/../includes/navbar.php';
 <main class="login-wrapper">
   <div class="container login-container">
 
-    <!-- Flash message if redirected with status -->
     <?php if ($flash): ?>
       <div class="alert alert-<?= htmlspecialchars($flash['type']) ?>" role="alert">
         <span><i class="fas fa-info-circle"></i> <?= htmlspecialchars($flash['message']) ?></span>
@@ -48,7 +38,6 @@ include __DIR__ . '/../includes/navbar.php';
 
     <div class="login-grid">
 
-      <!-- Login Card -->
       <div class="login-card">
         <div class="login-header">
           <div class="login-badge">
@@ -58,7 +47,6 @@ include __DIR__ . '/../includes/navbar.php';
           <p>Sign in to manage products, quote requests, and summary reports.</p>
         </div>
 
-        <!-- Server-side validation errors -->
         <?php if (!empty($login_errors)): ?>
           <div class="alert alert-danger" id="server-error-box" role="alert">
             <div>
@@ -74,12 +62,10 @@ include __DIR__ . '/../includes/navbar.php';
           </div>
         <?php endif; ?>
 
-        <!-- Client-side dynamic error box (populated via JS submit event) -->
         <div class="alert alert-danger" id="client-error-box" style="display:none;" role="alert">
           <div id="client-error-msg"></div>
         </div>
 
-        <!-- Login Form -->
         <form action="<?= BASE_URL ?>/auth/login.php" method="POST" id="login-form" novalidate>
           <?= csrf_field() ?>
           <?php ck_login_role($login_as); ?>

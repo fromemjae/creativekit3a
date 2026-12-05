@@ -1,22 +1,11 @@
-/* ============================================================
-   quote-modal.js
-   Logic for the "Request a Quote" multi-step modal.
-
-   Posts quote requests to actions/quote-actions.php.
-   ============================================================ */
-
 (function () {
   'use strict';
 
   const modal = document.getElementById('quote-modal');
-  // the step that holds each field the server can name in an error (quote-actions.php 'field')
   const fieldSteps = { name: 1, company: 1, email: 1, phone: 1, 'product-type': 2, quantity: 2, budget: 2, deadline: 2, details: 3, logo: 3 };
   let submitting = false;
   let modalVersion = 0;
 
-  /* ── Helpers ───────────────────────────────────────────── */
-
-  /** Show an error message in the given element id */
   function showErr(id, msg, fieldId) {
     const el = document.getElementById(id);
     if (!el) return;
@@ -31,7 +20,6 @@
     }
   }
 
-  /** Hide an error/success message */
   function hideMsg(id) {
     const el = document.getElementById(id);
     if (!el) return;
@@ -42,24 +30,20 @@
     delete el.dataset.field;
   }
 
-  /** Returns trimmed value of an input/select by id */
   function val(id) {
     const el = document.getElementById(id);
     return el ? el.value.trim() : '';
   }
 
-  /** Simple email format check */
   function isEmail(str) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(str);
   }
 
-  /** Simple PH phone check (must start with +63 or 0 followed by 10 digits) */
   function isPhone(str) {
     return /^(\+63|0)[0-9]{10}$/.test(str.replace(/[\s\-]/g, ''));
   }
 
 
-  /* ── Set min date to today + 3 days ────────────────────── */
   window.addEventListener('DOMContentLoaded', () => {
     const dateInput = document.getElementById('qm-deadline');
     if (dateInput) {
@@ -68,8 +52,6 @@
       dateInput.min = minDate.toISOString().split('T')[0];
     }
 
-    // Wire up the "Request a Quote" btn-chat button if it exists
-    // and doesn't already have an onclick set in HTML
     document.querySelectorAll('.btn-chat').forEach(btn => {
       if (!btn.getAttribute('onclick')) {
         btn.addEventListener('click', () => openModal('quote-modal'));
@@ -78,11 +60,8 @@
   });
 
 
-  /* ── Step management ────────────────────────────────────── */
-
   const TOTAL_STEPS = 3;
 
-  /** Advance to next step after validating the current one */
   window.qmNextStep = function (fromStep) {
     hideMsg('qm-err-' + fromStep);
 
@@ -110,20 +89,16 @@
     goToStep(fromStep + 1);
   };
 
-  /** Go back to the previous step */
   window.qmPrevStep = function (fromStep) {
     goToStep(fromStep - 1);
   };
 
-  /** Show the target step panel and update step dots */
   function goToStep(step, moveFocus = true) {
-    // Hide all panels
     for (let i = 1; i <= TOTAL_STEPS; i++) {
       const panel = document.getElementById('qm-panel-' + i);
       if (panel) panel.hidden = (i !== step);
     }
 
-    // Update step dots
     for (let i = 1; i <= TOTAL_STEPS; i++) {
       const dot = document.getElementById('qm-step-dot-' + i);
       if (!dot) continue;
@@ -132,10 +107,8 @@
       if (i === step) dot.classList.add('active');
     }
 
-    // Update connector lines
     const lines = document.querySelectorAll('#quote-modal .qm-step-line');
     lines.forEach((line, idx) => {
-      // Line at index 0 connects step 1→2, index 1 connects step 2→3
       line.classList.toggle('done', idx + 2 <= step);
     });
 
@@ -148,8 +121,6 @@
   }
 
 
-  /* ── Product link (hidden #qm-product, data from window.QM_PRODUCTS = products table) ── */
-
   const qmCategory = document.getElementById('qm-product-type');
   const qmProduct  = document.getElementById('qm-product');
 
@@ -157,15 +128,10 @@
     if (qmProduct) qmProduct.value = selectId ? String(selectId) : '';
   }
 
-  // Picking a different category manually clears any pre-selected product
   if (qmCategory) {
     qmCategory.addEventListener('change', function () { fillProducts(''); });
   }
 
-  /**
-   * Open the quote modal pre-filled for a product from the database.
-   * Usage: openQuoteFor(productId)
-   */
   window.openQuoteFor = function (productId) {
     const prod = (window.QM_PRODUCTS || []).find(p => String(p.id) === String(productId));
     if (prod && qmCategory) {
@@ -175,8 +141,6 @@
     fillProducts(prod ? prod.cat : '', prod ? prod.id : '');
     if (typeof window.openModal === 'function') window.openModal('quote-modal');
   };
-
-  /* ── Logo upload (optional): PNG, JPG, WEBP or PDF up to 5 MB; checked here, checked again by the server ── */
 
   const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'application/pdf'];
   const logoInput  = document.getElementById('qm-logo');
@@ -204,8 +168,6 @@
   document.getElementById('qm-file-remove')?.addEventListener('click', clearLogo);
 
 
-  /* ── Submit ─────────────────────────────────────────────── */
-
   window.submitQuote = async function () {
     if (submitting) return;
     const version = modalVersion;
@@ -216,11 +178,9 @@
     const submitBtn = document.getElementById('qm-submit-btn');
     const backBtn   = document.getElementById('qm-back-btn-3');
 
-    // Collect customization checkboxes
     const customization = [...modal.querySelectorAll('input[name="qm-custom"]:checked')]
       .map(cb => cb.value);
 
-    // Build payload
     const payload = {
       name:          val('qm-name'),
       company:       val('qm-company'),
@@ -235,17 +195,15 @@
       source:        val('qm-source'),
     };
 
-    // Disable buttons + show spinner
     if (submitBtn) {
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<span class="lm-spinner"></span> Sending…';
     }
     if (backBtn) backBtn.disabled = true;
 
-    // Prepare form data
     const formData = new FormData();
     formData.append('action', 'submit');
-    formData.append('csrf_token', val('qm-csrf'));   // the form came from this site (actions/quote-actions.php checks it)
+    formData.append('csrf_token', val('qm-csrf'));
     formData.append('is_ajax', '1');
     formData.append('name', payload.name);
     formData.append('company', payload.company);
@@ -256,7 +214,6 @@
     formData.append('quantity', payload.quantity);
     formData.append('budget', payload.budget);
     formData.append('deadline', payload.deadline);
-    // the items from the quote list (quote-list.js), above what the customer wrote
     const listLines = (window.QuoteList && typeof window.QuoteList.formLines === 'function') ? window.QuoteList.formLines() : '';
     formData.append('details', listLines + payload.details);
     for (const option of payload.customization) {
@@ -275,7 +232,6 @@
       if (version !== modalVersion) return;
 
       if (res.ok && data.success) {
-        // Show success panel
         const confirmEmail = document.getElementById('qm-confirm-email');
         if (confirmEmail) confirmEmail.textContent = payload.email;
 
@@ -290,10 +246,8 @@
           successPanel.querySelector('.qm-success-title')?.focus();
         }
 
-        // tell the quote list (quote-list.js) the request went through, so it can empty itself
         document.dispatchEvent(new CustomEvent('ck:quote-sent'));
 
-        // Hide step dots
         const stepsEl = document.querySelector('#quote-modal .qm-steps');
         if (stepsEl) stepsEl.style.display = 'none';
 
@@ -315,7 +269,6 @@
       }
     } finally {
       submitting = false;
-      // Re-enable buttons
       if (submitBtn) {
         submitBtn.disabled = false;
         submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Quote Request';
@@ -325,26 +278,21 @@
   };
 
 
-  /* ── Reset modal state on close ─────────────────────────── */
   modal?.addEventListener('modalclose', resetQuoteModal);
 
   function resetQuoteModal() {
     modalVersion++;
     goToStep(1, false);
 
-    // Show steps bar again (in case success panel hid it)
     const stepsEl = document.querySelector('#quote-modal .qm-steps');
     if (stepsEl) stepsEl.style.display = '';
 
-    // Hide success panel
     const successPanel = document.getElementById('qm-panel-success');
     if (successPanel) successPanel.hidden = true;
 
-    // Show panel 1
     const p1 = document.getElementById('qm-panel-1');
     if (p1) p1.hidden = false;
 
-    // Clear all inputs
     ['qm-name','qm-company','qm-email','qm-phone',
      'qm-details','qm-deadline'].forEach(id => {
       const el = document.getElementById(id);
@@ -363,7 +311,6 @@
       cb.checked = false;
     });
 
-    // Hide all messages
     ['qm-err-1','qm-err-2','qm-err-3','qm-success'].forEach(hideMsg);
 
   }

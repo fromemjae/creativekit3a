@@ -1,13 +1,4 @@
 <?php
-/**
- * admin/index.php — Management portal: the information (MIS), inventory and purchasing systems
- * Admins only, through the same sign-in and sidebar as every other page in admin/.
- * Look: the super admin console's components (assets/css/super-admin.css): a navy overview with the
- * live counts, the three systems as tabs, then each system's cards and tables.
- * admin-system.js still renders every table and count (stock, movements, purchase orders, suppliers);
- * its data is demo data kept in this browser (localStorage), as before.
- */
-
 require_once __DIR__ . '/../config/db.php';
 $required_role = 'admin';
 require_once __DIR__ . '/../auth/guard.php';
@@ -25,7 +16,6 @@ include __DIR__ . '/../includes/head.php';
 
 <main class="sa" id="sa-main">
 
-  <!-- 1. Overview: the three systems and their live counts (filled by admin-system.js) -->
   <section class="sa-hero" data-enter aria-labelledby="portal-title">
     <div class="wrap">
     <div class="sa-hero__text">
@@ -67,7 +57,6 @@ include __DIR__ . '/../includes/head.php';
     </div>
   </section>
 
-  <!-- 2. The three systems as tabs (admin-system.js switches the panels) -->
   <nav class="sa-jump adm-systems" aria-label="Systems">
     <button type="button" class="admin-tab active" data-tab="information" aria-current="page"><i class="fas fa-chart-pie" aria-hidden="true"></i> Information</button>
     <button type="button" class="admin-tab" data-tab="inventory"><i class="fas fa-boxes-stacked" aria-hidden="true"></i> Inventory <span id="tab-badge-inventory">0</span></button>
@@ -86,8 +75,6 @@ include __DIR__ . '/../includes/head.php';
 
         <section class="tab-content-panel" id="panel-information" aria-labelledby="admin-page-title">
 
-          <!-- Executive KPI Cards: the two peso figures large, the three counts under them -->
-          <!-- MIS Visual Breakdown Grid -->
           <div class="grid-2col">
             <div class="admin-card">
               <div class="admin-card-header">
@@ -145,7 +132,6 @@ include __DIR__ . '/../includes/head.php';
             </div>
           </div>
 
-          <!-- Management Audit Trail & System Logs -->
           <div class="admin-card">
             <div class="admin-card-header">
               <h2><i class="fas fa-clipboard-list" aria-hidden="true"></i> Activity log and audit trail</h2>
@@ -162,7 +148,6 @@ include __DIR__ . '/../includes/head.php';
                   </tr>
                 </thead>
                 <tbody id="audit-logs-table-body">
-                  <!-- Rendered via admin-system.js -->
                 </tbody>
               </table>
             </div>
@@ -170,9 +155,6 @@ include __DIR__ . '/../includes/head.php';
 
         </section>
 
-        <!-- ============================================================
-             2. INVENTORY SYSTEM
-             ============================================================ -->
         <section class="tab-content-panel" id="panel-inventory" style="display:none;" aria-labelledby="admin-page-title">
 
           <div class="admin-card">
@@ -227,13 +209,11 @@ include __DIR__ . '/../includes/head.php';
                   </tr>
                 </thead>
                 <tbody id="inventory-table-body">
-                  <!-- Rendered via admin-system.js -->
                 </tbody>
               </table>
             </div>
           </div>
 
-          <!-- Stock Movement History Ledger -->
           <div class="admin-card">
             <div class="admin-card-header">
               <h2><i class="fas fa-history" aria-hidden="true"></i> Stock movement ledger</h2>
@@ -252,7 +232,6 @@ include __DIR__ . '/../includes/head.php';
                   </tr>
                 </thead>
                 <tbody id="movements-table-body">
-                  <!-- Rendered via admin-system.js -->
                 </tbody>
               </table>
             </div>
@@ -260,9 +239,6 @@ include __DIR__ . '/../includes/head.php';
 
         </section>
 
-        <!-- ============================================================
-             3. PURCHASING SYSTEM (PROCUREMENT & SUPPLIERS)
-             ============================================================ -->
         <section class="tab-content-panel" id="panel-purchasing" style="display:none;" aria-labelledby="admin-page-title">
 
           <div class="admin-card">
@@ -289,13 +265,11 @@ include __DIR__ . '/../includes/head.php';
                   </tr>
                 </thead>
                 <tbody id="purchasing-table-body">
-                  <!-- Rendered via admin-system.js -->
                 </tbody>
               </table>
             </div>
           </div>
 
-          <!-- Supplier Directory -->
           <div class="admin-card">
             <div class="admin-card-header">
               <h2><i class="fas fa-building" aria-hidden="true"></i> Supplier directory</h2>
@@ -315,7 +289,6 @@ include __DIR__ . '/../includes/head.php';
                   </tr>
                 </thead>
                 <tbody id="suppliers-table-body">
-                  <!-- Rendered via admin-system.js -->
                 </tbody>
               </table>
             </div>
@@ -326,9 +299,6 @@ include __DIR__ . '/../includes/head.php';
   </section>
 </main>
 
-  <!-- ============================================================
-       MODAL 1: STOCK ADJUSTMENT
-       ============================================================ -->
   <div class="admin-modal-overlay" id="modal-stock-adjust">
     <div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="adj-title">
       <div class="admin-modal-header">
@@ -374,9 +344,6 @@ include __DIR__ . '/../includes/head.php';
     </div>
   </div>
 
-  <!-- ============================================================
-       MODAL 2: CREATE PURCHASE ORDER
-       ============================================================ -->
   <div class="admin-modal-overlay" id="modal-create-po">
     <div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="po-title">
       <div class="admin-modal-header">
@@ -387,7 +354,6 @@ include __DIR__ . '/../includes/head.php';
         <div class="form-group">
           <label for="po-supplier-select">Select Supplier / Manufacturer</label>
           <select id="po-supplier-select" class="admin-select">
-            <!-- Populated via JS -->
           </select>
         </div>
 

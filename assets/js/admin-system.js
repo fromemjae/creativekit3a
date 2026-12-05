@@ -1,12 +1,6 @@
-/* ============================================================
-   admin-system.js — CreativeKit 3A Management Portal
-   Core logic for Purchasing, Inventory, and Information Systems
-   ============================================================ */
-
 (function () {
   'use strict';
 
-  /** An inline message inside a window (in place of a browser alert); an empty message hides it */
   function formError(id, message, focusId) {
     const el = document.getElementById(id);
     if (!el) return;
@@ -15,7 +9,6 @@
     if (message && focusId) document.getElementById(focusId)?.focus();
   }
 
-  // Local storage keys for persistent demo & live state
   const KEYS = {
     INVENTORY: 'ck_admin_inventory',
     PURCHASING: 'ck_admin_purchasing',
@@ -24,7 +17,6 @@
     MOVEMENTS: 'ck_admin_movements'
   };
 
-  /* ── 1. DEFAULT SEED DATA ── */
   const DEFAULT_SUPPLIERS = [
     { id: 1, code: 'SUP-PH-001', name: 'Luzon Garments & Apparel Mfg', contact: 'Maricel Bautista', email: 'orders@luzongarments.ph', phone: '+63 2 8712 3456', location: 'Taytay, Rizal', terms: 'Net 30', rating: 4.9 },
     { id: 2, code: 'SUP-PH-002', name: 'Pacific Tech & Gadgets Import Corp', contact: 'Kenji Tanaka', email: 'supply@pacifictech.com.ph', phone: '+63 2 8923 8812', location: 'Binondo, Manila', terms: 'Net 15', rating: 4.8 },
@@ -116,7 +108,6 @@
     { id: 3, module: 'Quotes', action: 'Approval', details: 'Quotation inquiry CK3A-849201 marked as Approved & In Production.', user: 'Sales Manager', time: '2026-11-20 11:45' }
   ];
 
-  /* ── 2. STATE STORE HELPERS ── */
   function getStore(key, defaults) {
     try {
       const data = localStorage.getItem(key);
@@ -130,7 +121,6 @@
     localStorage.setItem(key, JSON.stringify(value));
   }
 
-  /* ── 3. STATE INITIALIZATION ── */
   let inventory = getStore(KEYS.INVENTORY, DEFAULT_INVENTORY);
   let purchasing = getStore(KEYS.PURCHASING, DEFAULT_PURCHASE_ORDERS);
   let suppliers = getStore(KEYS.SUPPLIERS, DEFAULT_SUPPLIERS);
@@ -151,9 +141,7 @@
     renderAuditLogs();
   }
 
-  /* ── 4. INFORMATION SYSTEM (MIS & Analytics) ── */
   function renderMISDashboard() {
-    // KPI calculations
     let totalStockUnits = 0;
     let totalInventoryValuation = 0;
     let lowStockCount = 0;
@@ -177,7 +165,6 @@
       }
     });
 
-    // Update KPI UI
     const elValuation = document.getElementById('kpi-inventory-val');
     const elUnits = document.getElementById('kpi-inventory-units');
     const elLowStock = document.getElementById('kpi-low-stock');
@@ -190,10 +177,8 @@
     if (elProcurement) elProcurement.textContent = '₱' + totalProcurementSpend.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     if (elActivePO) elActivePO.textContent = activePOCount;
 
-    // Update Tab Badges
     const invBadge = document.getElementById('tab-badge-inventory');
     const poBadge = document.getElementById('tab-badge-purchasing');
-    // the word "alerts" hides on the collapsed rail, where only the number fits
     if (invBadge) {
       if (lowStockCount > 0) invBadge.innerHTML = `${lowStockCount}<span class="badge__word"> alerts</span>`;
       else invBadge.textContent = inventory.length;
@@ -224,7 +209,6 @@
     `).join('');
   }
 
-  /* ── 5. INVENTORY SYSTEM (Stock & Warehouses) ── */
   function renderInventoryTable(filterKeyword = '', filterCategory = 'all', filterStatus = 'all') {
     const tbody = document.getElementById('inventory-table-body');
     if (!tbody) return;
@@ -306,7 +290,6 @@
     `).join('');
   }
 
-  /* ── 6. PURCHASING SYSTEM (Procurement & Orders) ── */
   function renderPurchasingTable(filterStatus = 'all') {
     const tbody = document.getElementById('purchasing-table-body');
     if (!tbody) return;
@@ -369,8 +352,6 @@
     `).join('');
   }
 
-  /* ── 7. INTERACTIVE ACTIONS ── */
-  // the top bar's eyebrow and title for each system
   const PANEL_TITLES = {
     information: ['Information system (MIS)', 'Corporate giveaways overview'],
     inventory: ['Inventory system', 'Giveaway stock and movements'],
@@ -388,7 +369,6 @@
     else if (wasOpen && toggle) toggle.focus();
   }
 
-  // Desktop (1024px and up): the same button collapses the side menu to an icon rail; the choice is remembered
   const DESKTOP = window.matchMedia('(min-width: 1024px)');
   function setSideCollapsed(collapsed) {
     const shell = document.querySelector('.adm-shell');
@@ -424,7 +404,6 @@
       if (targetTab) { targetTab.classList.add('active'); targetTab.setAttribute('aria-current', 'page'); }
       if (targetPanel) targetPanel.style.display = 'block';
 
-      // the top bar names the open system; on a phone the drawer closes
       const head = PANEL_TITLES[tabId];
       const elTitle = document.getElementById('admin-page-title');
       const elEyebrow = document.getElementById('admin-page-eyebrow');
@@ -492,7 +471,6 @@
 
       setStore(KEYS.INVENTORY, inventory);
 
-      // Record movement
       const movRef = `MOV-${Date.now().toString().slice(-6)}`;
       movements.unshift({
         id: Date.now(),
@@ -580,7 +558,6 @@
       po.receivedDate = new Date().toISOString().split('T')[0];
       setStore(KEYS.PURCHASING, purchasing);
 
-      // Increment inventory stock
       po.items.forEach(poItem => {
         let invItem = inventory.find(i => i.name.toLowerCase() === poItem.name.toLowerCase() || (poItem.sku && i.sku === poItem.sku));
         if (invItem) {
@@ -600,7 +577,6 @@
           });
         }
 
-        // Add movement ledger entry
         movements.unshift({
           id: Date.now() + Math.random(),
           ref: `MOV-${Date.now().toString().slice(-6)}`,
@@ -637,7 +613,6 @@
           .map(field).join(',') + '\n';
       });
 
-      // a Blob, not a data: URL (a # in a name cut a data: URL short)
       const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
       const href = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -702,7 +677,6 @@
 
     const isAdmin = user && (user.role === 'admin' || user.email === 'admin@creativekit3a.com' || user.email === 'admin@ck3a.com');
     const userDisplay = document.getElementById('admin-user-display');
-    // signed out: the sign-in page (its nav and main); signed in: the portal. Only one of the two is in the page.
     const signIn = [document.getElementById('adm-pub-nav'), document.getElementById('adm-pub-main')];
     const shell = document.querySelector('.adm-shell');
 
@@ -726,7 +700,6 @@
     return true;
   }
 
-  /* Each rendered cell carries its column's name (data-label), so a phone can stack a row as a card */
   function labelCells(tbody) {
     const heads = [...tbody.closest('table').querySelectorAll('thead th')].map(th => th.textContent.trim());
     tbody.querySelectorAll('tr').forEach(tr => [...tr.children].forEach((td, i) => {
@@ -734,12 +707,9 @@
     }));
   }
 
-  /* ── 8. BOOTSTRAP ── */
   document.addEventListener('DOMContentLoaded', () => {
-    // 0. Check admin authentication
     checkAdminAuth();
 
-    // Live Clock
     const clockEl = document.getElementById('admin-clock-time');
     if (clockEl) {
       const updateClock = () => {
@@ -749,11 +719,9 @@
       setInterval(updateClock, 1000);
     }
 
-    // Today's date in the top bar
     const dateEl = document.getElementById('admin-page-date');
     if (dateEl) dateEl.textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 
-    // Side menu: on a desktop the top bar's button collapses it to icons; under 1024px it opens the drawer (the close button, the scrim and Escape close it)
     document.querySelectorAll('[data-side-toggle]').forEach(b => b.addEventListener('click', () => {
       if (DESKTOP.matches) setSideCollapsed(!document.querySelector('.adm-shell')?.classList.contains('is-collapsed'));
       else setSideOpen(true);
@@ -763,14 +731,12 @@
     document.querySelectorAll('[data-side-close]').forEach(b => b.addEventListener('click', () => setSideOpen(false)));
     document.addEventListener('keydown', e => { if (e.key === 'Escape') setSideOpen(false); });
 
-    // Tab bindings
     document.querySelectorAll('.admin-tab').forEach(tab => {
       tab.addEventListener('click', () => {
         AdminApp.switchTab(tab.dataset.tab);
       });
     });
 
-    // Inventory search & filters
     const searchInput = document.getElementById('inv-search-input');
     const catSelect = document.getElementById('inv-category-select');
     const statusSelect = document.getElementById('inv-status-select');
@@ -787,12 +753,10 @@
     if (catSelect) catSelect.addEventListener('change', handleFilterChange);
     if (statusSelect) statusSelect.addEventListener('change', handleFilterChange);
 
-    // Label the cells after every render
     document.querySelectorAll('.admin-table tbody').forEach(tb => {
       new MutationObserver(() => labelCells(tb)).observe(tb, { childList: true });
     });
 
-    // Initial render
     renderMISDashboard();
     renderInventoryTable();
     renderMovementsTable();

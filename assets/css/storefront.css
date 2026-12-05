@@ -1,19 +1,6 @@
-/* ============================================================
-   CreativeKit3A storefront — page CSS on top of the design system in /assets/kit
-   (system.css, ui/cards.css, motion/motion.css, layout/layout.css) and the :root palette in
-   includes/head.php. Plain CSS, one file for every storefront page; each page adds its own
-   (home.css, category-page.css, car-charger-adapters.css).
-   1. bridge tokens for the older component CSS (quote-modal.css, the modals and the quote cart below)
-   2. the logo, the header's search, account and quote cart, the category panel
-   3. the home page parts shared with other pages: product cards, chips
-   4. the close and the footer
-   5. modals, the quote cart drawer and the toast (the former style.css components, restyled)
-   ============================================================ */
-
-/* ---------------------------------------------------------------- 1. bridge tokens */
 :root {
-  --orange-primary: #ff6b00;   /* the brand orange: fills only (buttons, active steps) */
-  --orange-text: #b34700;      /* the brand orange darkened for text on the light grounds (5.3:1) */
+  --orange-primary: #ff6b00;
+  --orange-text: #b34700;
   --orange-mid: #ff8c42;
   --orange-light: #ffb347;
   --orange-pale: var(--p-surface);
@@ -37,14 +24,11 @@
   --shadow-soft: none; --shadow-card: none; --shadow-strong: none;
 }
 [hidden] { display: none !important; }
-/* the focus ring in ink: the brand orange reads 2.7:1 on the warm white, under the 3:1 a ring needs */
 :root :focus-visible { outline-color: var(--p-ink); }
 :root .ground-inverse :focus-visible { outline-color: var(--p-inv-ink); }
 #top-bar-admin-link:not(.admin-active), .top-bar-admin-btn:not(.admin-active) { display: none !important; }
 img { max-width: 100%; }
 
-/* ---------------------------------------------------------------- 2. logo and header */
-/* the client's logo, unchanged: the gift-box mark and the Poppins 900 wordmark in the brand gradient */
 .ck-logo { gap: 10px; }
 .ck-logo img { width: 28px; height: 28px; flex: none; }
 .ck-logo__name {
@@ -53,22 +37,15 @@ img { max-width: 100%; }
   background: linear-gradient(135deg, #FF6B00 0%, #FF8C42 50%, #FFB347 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
 }
-/* the bar itself: see "2b. the bar" below */
 
-/* the category panel (Catalogue): four columns, two categories each */
 .menu-group { display: grid; gap: 2px; align-content: start; margin-bottom: var(--s-6); }
 .menu-col a.menu-group__head { display: grid; gap: 2px; padding: 0 0 var(--s-2); font: 500 17px/1.3 var(--font-text); color: var(--ink); }
 .menu-col a.menu-group__head span { font-size: 13px; color: var(--muted); }
 .menu-group a:not(.menu-group__head) { padding: 6px 0; font-weight: 400; color: var(--ink); }
 .menu-col a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
-/* ---------------------------------------------------------------- 2b. the bar (2026-12 redesign)
-   One row on a laptop: the logo, the search (the widest thing in the bar), the account, the quote list and
-   Request a quote; the categories sit in the navy row under it. How it works / About / Contact live in the
-   phone sheet and the footer. Every control is 48px tall, white with a navy hairline, orange on hover. */
 .ck-sheet-register { display: none; }
 @media (min-width: 1024px) {
-  /* How it works, About, Contact us after the logo; Categories is the phone sheet's fold only */
   .nav__links { flex: none; gap: var(--s-1); }
   .nav__links > .ck-catalogue { display: none; }
   .nav__links .nav__link { font: 500 15px/1 var(--font-text); color: #1f2b4d; padding: 0 var(--s-2); }
@@ -79,7 +56,6 @@ img { max-width: 100%; }
 }
 :root { --ck-ctl-line: color-mix(in oklab, #1f2b4d 20%, transparent); }
 
-/* search: a white pill, its label "Search" inside on the left, the words, and a navy round button with the magnifier */
 .ck-search { position: relative; display: flex; align-items: center; }
 .ck-search__label { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); font: 600 15px/1 var(--font-text); color: #1f2b4d; pointer-events: none; }
 .ck-search input {
@@ -100,8 +76,6 @@ img { max-width: 100%; }
 .ck-search__go:hover { background: #ff6b00; color: #111; }
 .ck-search__go:active { transform: scale(.94); }
 
-/* the account: Sign in for a guest; signed in, the initials on an orange disc (navy with an orange ring for staff),
-   the first name over the role, and a menu with Dashboard (staff), My quote list and Log out */
 .ck-account { display: flex; align-items: center; gap: var(--s-2); }
 .ck-signin, .ck-acct__btn, .ck-cart {
   display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px; flex: none;
@@ -113,7 +87,7 @@ img { max-width: 100%; }
 .ck-signin:active, .ck-cart:active { transform: scale(.97); }
 .ck-signin svg, .ck-cart svg { width: 20px; height: 20px; flex: none; }
 .ck-acct { position: relative; }
-.ck-account, .ck-acct, .ck-acct__btn, .ck-acct__who { flex: none; }   /* the name never shrinks to an ellipsis to make room */
+.ck-account, .ck-acct, .ck-acct__btn, .ck-acct__who { flex: none; }
 .ck-acct__btn { list-style: none; padding: 0 14px 0 4px; border-radius: 999px; gap: 10px; }
 .ck-acct__btn::-webkit-details-marker { display: none; }
 .ck-acct__avatar {
@@ -139,7 +113,6 @@ img { max-width: 100%; }
 .ck-acct__item i { width: 18px; text-align: center; color: #c25000; }
 .ck-acct__item:hover { background: #fff1e6; }
 
-/* the quote list: a cart icon, its count on an orange badge once something is on the list (quote-list.js sets it) */
 .ck-cart { position: relative; width: 48px; padding: 0; justify-content: center; }
 .ck-cart svg { width: 24px; height: 24px; }
 .ck-cart .ck-cart__label { display: none; }
@@ -153,8 +126,6 @@ img { max-width: 100%; }
 @keyframes ck-bump { 40% { transform: scale(1.35); } }
 @media (prefers-reduced-motion: reduce) { .ck-cart.is-bumped .cart-count { animation: none; } }
 
-/* 1024-1439: the search folds to its round button at the end of the words; pressed, it opens over the words
-   (global.js), its label and field back, from the logo's end to the bar's right line */
 @media (min-width: 1024px) and (max-width: 1439px) {
   .nav__bar { position: relative; }
   .nav__actions > .ck-search { flex: none; width: 52px; max-width: none; margin-right: auto; }
@@ -165,7 +136,6 @@ img { max-width: 100%; }
   .ck-search.is-open input { box-shadow: 0 12px 28px -12px rgb(31 43 77 / .35); }
 }
 
-/* 1024-1279: the role line under the name goes, the gaps tighten */
 @media (min-width: 1024px) and (max-width: 1279px) {
   .nav__bar { gap: var(--s-4); }
   .nav__actions { gap: var(--s-2); }
@@ -179,8 +149,6 @@ img { max-width: 100%; }
   .nav__links { gap: 0; }
 }
 
-/* a tablet and a phone: the bar keeps the logo, the quote list (as its icon) and Request a quote (from 480px), and
-   the menu button; the sheet's foot holds the search, the account, the quote list and Request a quote */
 @media (max-width: 1023px) {
   .nav:not(.is-open) .nav__actions > .ck-cart { display: inline-flex; }
   .nav:not(.is-open) .ck-cart { width: 44px; height: 44px; }
@@ -200,13 +168,10 @@ img { max-width: 100%; }
   .nav.is-open .ck-cart .ck-cart__label { display: inline; }
   .nav.is-open .ck-cart .cart-count { position: static; box-shadow: none; }
 }
-/* under 480px the bar holds the logo, the quote list and the menu button; Request a quote is in the hero and the sheet */
 @media (max-width: 479px) {
   .nav:not(.is-open) .nav__actions > .btn--primary { display: none; }
 }
 
-/* ---------------------------------------------------------------- 3. product cards and chips (home, category, product) */
-/* one card recipe on every page: the product's cut-out on the warm surface, its name, the price per piece */
 .ck-card { padding: var(--s-3); gap: 0; text-decoration: none; color: var(--ink); background: var(--bg); }
 .ck-card .ck-card__img { --p-h: 148px; position: relative; flex: none; height: var(--p-h); border-radius: calc(var(--r-lg) - var(--s-3)); background: var(--p-surface); overflow: hidden; }
 .ck-card .ck-card__img img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; padding: var(--s-4); }
@@ -222,18 +187,14 @@ img { max-width: 100%; }
 .ck-chip:hover { background: var(--p-surface); border-color: var(--ink); }
 .ck-chip[aria-current="page"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
-/* breadcrumb (category and product pages) */
 .ck-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin-bottom: var(--s-5); font-size: var(--t-small); color: var(--muted); }
 .ck-crumbs a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
 .ck-crumbs a:hover { text-decoration-color: currentColor; }
 .ck-crumbs .sep { color: var(--muted); }
 
-/* ---------------------------------------------------------------- 4. the close and the footer */
 footer.closing .closing__cta { gap: var(--s-7); }
 @media (max-width: 1279px) { footer.closing .closing__cta { gap: var(--s-5); } footer.closing .closing__links { gap: var(--s-5); } }
-/* a laptop and wider: the close sits in the middle of the space above the links, not at its top */
 @media (min-width: 1024px) { footer.closing .closing__cta { justify-content: center; } }
-/* About and Contact only: Archivo (semibold headings); the rest of the site keeps Mona Sans */
 #about, footer#contact { --font-display: "Archivo", system-ui, sans-serif; --font-text: "Archivo", system-ui, sans-serif; --display-tracking: -0.025em; --display-tracking-xl: -0.035em; --display-stretch: 110%; font-family: var(--font-text); }
 #about h2, footer.closing .closing__cta h2 { font-weight: 600; }
 @media (max-width: 639px) { #about, footer#contact { --display-stretch: 96%; } }
@@ -241,25 +202,22 @@ footer.closing .closing__cta .section-head--row { display: grid; grid-template-c
 footer.closing .closing__cta .section-head--row > div { grid-column: 1 / span 6; }
 footer.closing .closing__cta .section-head--row > .btn { grid-column: 7 / -1; width: 100%; }
 @media (max-width: 1023px) { footer.closing .closing__cta .section-head--row > div, footer.closing .closing__cta .section-head--row > .btn { grid-column: 1 / -1; } }
-/* the links row: Company over the left half, Visit on the email card's line (column 7); a phone stacks them */
 @media (min-width: 640px) and (max-width: 1023px) { .closing__links .grid > .footer__col { grid-column: auto / span 6; } }
 @media (max-width: 639px) { .closing__links .grid > .footer__col { grid-column: 1 / -1; } }
-/* a phone: the bar holds the wordmark, the button and the menu; under 360px the gift-box mark alone */
 @media (max-width: 479px) { .nav__bar .ck-logo img { display: none; } .nav__bar .ck-logo__name { font-size: 17px; } }
 @media (max-width: 359px) { .nav__bar .ck-logo img { display: block; } .nav__bar .ck-logo__name { display: none; } }
 .footer ul.ck-direct.grid { column-gap: var(--gutter); row-gap: var(--s-4); }
 @media (max-width: 1023px) { .ck-direct.grid > li { grid-column: span 6; } .ck-direct.grid > li:last-child { grid-column: 1 / -1; } }
 @media (max-width: 639px) { .ck-direct.grid > li { grid-column: 1 / -1; } }
 .ck-direct { list-style: none; padding: 0; margin: 0; }
-/* the three contacts as white cards on the navy: an orange disc, the label, the number or address in navy */
 .footer .ck-direct .ck-direct__card { --card: #fff; background: #fff; color: #1f2b4d; border: 0; height: 100%; display: grid; grid-template-columns: auto 1fr; column-gap: var(--s-4); row-gap: 2px; align-items: center; padding: var(--s-5); }
 .ck-direct__card { position: relative; }
-.ck-direct__card a.ck-direct__value::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }   /* the whole card answers a tap */
+.ck-direct__card a.ck-direct__value::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .ck-direct__card:has(a:hover) { box-shadow: 0 14px 28px -14px rgba(0, 0, 0, .6); }
 .ck-direct__icon { grid-row: 1 / span 2; width: 48px; height: 48px; border-radius: 999px; display: grid; place-items: center; background: #ff6b00; color: #111; font-size: 20px; }
 .ck-direct__card .t-label { color: #5f6984; }
 .ck-direct__value { font: 600 20px/1.2 var(--font-display); letter-spacing: -0.01em; color: #1f2b4d; overflow-wrap: break-word; display: inline-block; padding-block: 10px 6px; text-decoration: underline; text-decoration-color: rgba(31, 43, 77, .3); text-underline-offset: 5px; text-decoration-thickness: 1px; }
-footer.closing .ck-direct .ck-direct__card a.ck-direct__value:hover { color: #111; text-decoration-color: #ff6b00; }   /* black on the white card (the kit's footer hover would turn it white) */
+footer.closing .ck-direct .ck-direct__card a.ck-direct__value:hover { color: #111; text-decoration-color: #ff6b00; }
 @media (min-width: 1024px) and (max-width: 1279px) { .ck-direct.grid > li { grid-column: auto / span 4; } .ck-direct__value { font-size: 18px; } }
 @media (max-width: 639px) { .footer .ck-direct .ck-direct__card { padding: var(--s-4); } .ck-direct__icon { width: 40px; height: 40px; font-size: 17px; } .ck-direct__value { font-size: 18px; } }
 .footer ul.ck-two-col { grid-template-columns: 1fr 1fr; column-gap: var(--gutter); }
@@ -268,7 +226,6 @@ footer.closing .ck-direct .ck-direct__card a.ck-direct__value:hover { color: #11
 .footer-payments img { height: 24px; width: auto; object-fit: contain; }
 
 
-/* ---------------------------------------------------------------- 5. modals, quote cart, toast */
 .btn.btn-primary { background: var(--action); color: var(--action-ink); border-color: transparent; }
 .btn.btn-primary:hover { background: color-mix(in oklab, var(--action) 86%, var(--ink)); }
 .btn.btn-outline { background: var(--bg); color: var(--ink); border-color: var(--line-strong); }
@@ -282,14 +239,6 @@ footer.closing .ck-direct .ck-direct__card a.ck-direct__value:hover { color: #11
 }
 .toast.show, .toast.visible, .toast.open { opacity: 1; transform: translate(-50%, 0); }
 
-/* the former style.css modal, quote-cart drawer and auth-badge rules follow, on the bridge tokens above */
-/* ============================================================
-   ADDED: LOGIN / REGISTER MODAL  (.lm-* prefix)
-   Covers overlay, card, tabs, form fields, strength bar,
-   messages, submit button — all scoped to avoid conflicts.
-   ============================================================ */
- 
-/* ── Overlay ─────────────────────────────────────────────── */
 .lm-overlay {
   display: none;
   position: fixed;
@@ -308,7 +257,6 @@ footer.closing .ck-direct .ck-direct__card a.ck-direct__value:hover { color: #11
   to   { opacity: 1; }
 }
  
-/* ── Modal card ──────────────────────────────────────────── */
 .lm-modal {
   display: none;
   position: fixed;
@@ -341,7 +289,6 @@ footer.closing .ck-direct .ck-direct__card a.ck-direct__value:hover { color: #11
   position: relative;
 }
  
-/* ── Close button ────────────────────────────────────────── */
 .lm-close {
   position: absolute;
   top: 12px;
@@ -365,7 +312,6 @@ footer.closing .ck-direct .ck-direct__card a.ck-direct__value:hover { color: #11
   background: rgba(255, 255, 255, 0.40);
 }
  
-/* ── Header / brand ──────────────────────────────────────── */
 .lm-header {
   background: var(--gradient-hero);
   padding: 28px 28px 20px;
@@ -391,7 +337,6 @@ footer.closing .ck-direct .ck-direct__card a.ck-direct__value:hover { color: #11
   margin: 0;
 }
  
-/* ── Tab switcher ────────────────────────────────────────── */
 .lm-tabs {
   display: flex;
   border-bottom: 2px solid var(--orange-pale);
@@ -424,7 +369,6 @@ footer.closing .ck-direct .ck-direct__card a.ck-direct__value:hover { color: #11
   background: var(--white);
 }
  
-/* ── Form panel ──────────────────────────────────────────── */
 .lm-panel {
   padding: 22px 26px 26px;
   display: flex;
@@ -432,14 +376,12 @@ footer.closing .ck-direct .ck-direct__card a.ck-direct__value:hover { color: #11
   gap: 13px;
 }
  
-/* Two-column row for first + last name */
 .lm-field-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
  
-/* ── Form field ──────────────────────────────────────────── */
 .lm-field {
   display: flex;
   flex-direction: column;
@@ -489,7 +431,6 @@ footer.closing .ck-direct .ck-direct__card a.ck-direct__value:hover { color: #11
   border-color: #e53935;
 }
  
-/* ── Password show/hide ──────────────────────────────────── */
 .lm-pw-wrap {
   position: relative;
 }
@@ -516,7 +457,6 @@ footer.closing .ck-direct .ck-direct__card a.ck-direct__value:hover { color: #11
   color: var(--orange-primary);
 }
  
-/* ── Password strength bar ───────────────────────────────── */
 .lm-strength-bar {
   height: 4px;
   background: var(--grey-light);
@@ -539,7 +479,6 @@ footer.closing .ck-direct .ck-direct__card a.ck-direct__value:hover { color: #11
   display: block;
 }
  
-/* ── Remember me + forgot password ──────────────────────── */
 .lm-extras {
   display: flex;
   align-items: center;
@@ -575,7 +514,6 @@ footer.closing .ck-direct .ck-direct__card a.ck-direct__value:hover { color: #11
  
 .lm-forgot:hover { text-decoration: underline; }
  
-/* ── Terms checkbox ──────────────────────────────────────── */
 .lm-terms {
   font-size: 0.8rem;
 }
@@ -602,7 +540,6 @@ footer.closing .ck-direct .ck-direct__card a.ck-direct__value:hover { color: #11
   font-weight: 700;
 }
  
-/* ── Error / success message boxes ──────────────────────── */
 .lm-msg {
   padding: 9px 13px;
   border-radius: var(--radius-sm);
@@ -622,7 +559,6 @@ footer.closing .ck-direct .ck-direct__card a.ck-direct__value:hover { color: #11
   border: 1px solid #c5e1a5;
 }
  
-/* ── Submit button (full-width inside modal) ─────────────── */
 .lm-submit {
   width: 100%;
   justify-content: center;
@@ -640,7 +576,6 @@ footer.closing .ck-direct .ck-direct__card a.ck-direct__value:hover { color: #11
   transform: none !important;
 }
  
-/* Spinner shown while submitting */
 .lm-spinner {
   width: 15px;
   height: 15px;
@@ -655,7 +590,6 @@ footer.closing .ck-direct .ck-direct__card a.ck-direct__value:hover { color: #11
   to { transform: rotate(360deg); }
 }
  
-/* ── Switch link ─────────────────────────────────────────── */
 .lm-switch {
   text-align: center;
   font-size: 0.82rem;
@@ -671,18 +605,11 @@ footer.closing .ck-direct .ck-direct__card a.ck-direct__value:hover { color: #11
  
 .lm-switch a:hover { text-decoration: underline; }
  
-/* ── Responsive: stack name fields on tiny screens ───────── */
 @media (max-width: 400px) {
   .lm-field-row { grid-template-columns: 1fr; }
   .lm-panel { padding: 18px 16px 22px; }
 }
-/* ============================================================
-   END ADDED: LOGIN / REGISTER MODAL
-   ============================================================ */
 
-/* ============================================================
-   INTERACTIVE CART / QUOTE INQUIRY DRAWER
-   ============================================================ */
 .cart-drawer-overlay {
   position: fixed;
   inset: 0;
@@ -964,11 +891,9 @@ footer.closing .ck-direct .ck-direct__card a.ck-direct__value:hover { color: #11
 
    
 
-/* restyle of the block above for this design: flat cards, the page's radius, readable text colours */
 .lm-overlay { background: color-mix(in oklab, var(--p-ink) 55%, transparent); backdrop-filter: none; }
 .lm-card { border-radius: var(--r-lg); box-shadow: 0 24px 64px color-mix(in oklab, var(--p-ink) 25%, transparent); background: var(--p-bg); }
 .lm-brand { font: 900 22px/1 "Poppins", var(--font-display); background: linear-gradient(135deg, #FF6B00 0%, #FF8C42 50%, #FFB347 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-/* on the windows' orange header the orange wordmark vanished: there it is white on a light pill */
 .lm-header .lm-brand { padding: 5px 14px; border-radius: 999px; background: rgb(255 255 255 / .22); -webkit-background-clip: border-box; background-clip: border-box; -webkit-text-fill-color: #fff; color: #fff; font-size: 18px; }
 .lm-tagline, .lm-optional, .lm-switch { color: var(--p-muted); }
 .lm-field label { color: var(--p-ink); font: 500 14px/1.4 var(--font-text); }
@@ -977,8 +902,6 @@ footer.closing .ck-direct .ck-direct__card a.ck-direct__value:hover { color: #11
 .lm-tab.active { color: var(--p-ink); border-color: var(--p-action); }
 .lm-submit { width: 100%; height: 48px; font-size: var(--t-body); }
 
-/* phone fixes that must follow the base rules above: the email wraps instead of widening the page at 320,
-   the payment marks sit on the footer's two columns */
 .ck-direct a { overflow-wrap: anywhere; }
 @media (max-width: 639px) {
   .ck-direct a { font-size: 18px; }
@@ -986,35 +909,24 @@ footer.closing .ck-direct .ck-direct__card a.ck-direct__value:hover { color: #11
   .footer-payments img { height: 20px; }
 }
 
-/* the old quote cart drawer (no longer built by any script) waits off-screen to the right: keep it out of the
-   layout and the tab order until it opens */
 .cart-drawer:not(.open) { display: none; }
 
-/* a page whose first block is not a design-system section (the staff login, admin/login.php) starts under the fixed header */
 main#top > :first-child:not(section) { margin-top: calc(var(--nav) + var(--s-7)); }
 
-/* ================================================================ 6. orange, white and navy (the restyle)
-   The client's orange and white with navy, the orange's complement, as the third colour:
-   navy for ink, the category bar and the dark band; orange for fills; two tints for picture grounds.
-   ================================================================ */
 :root {
-  --ck-navy: #1f2b4d;          /* = --p-ink */
+  --ck-navy: #1f2b4d;
   --ck-navy-2: #2c3859;
-  --ck-peach: #ffe3cc;         /* the orange's tint: picture grounds, the price pill */
-  --ck-sky: #e6ecf7;           /* the navy's tint: the second picture ground */
-  --ck-orange-ink: #b34700;    /* the orange for text on white (5.3:1) */
+  --ck-peach: #ffe3cc;
+  --ck-sky: #e6ecf7;
+  --ck-orange-ink: #b34700;
 }
 
-/* the header: the bar, then the category bar on navy (the old home menu) */
 @media (min-width: 1024px) {
   :root { --nav: 120px; }
-  /* the category bar's navy is the header's own ground: its lower 48px */
   .nav { height: var(--nav); background: linear-gradient(var(--p-bg) 0 72px, var(--ck-navy) 72px 100%); border-bottom: 0; }
   .nav__bar { height: 72px; }
   .ck-catalogue > .nav__menu { display: none !important; }
 }
-/* the navy row: each category, and on hover its subcategories in columns with their products under them; a click
-   opens the category's page (global.js keeps a narrower panel inside the screen) */
 .mega-menu-bar { display: none; }
 @media (min-width: 1024px) { .mega-menu-bar { display: block; height: 48px; color: #fff; } .mega-menu-bar :focus-visible { outline-color: #fff; } }
 @media (min-width: 1024px) {
@@ -1027,7 +939,6 @@ main#top > :first-child:not(section) { margin-top: calc(var(--nav) + var(--s-7))
   .mega-menu-item:first-child .mega-menu-link { padding-left: 0; }
   .mega-menu-item:last-child .mega-menu-link { padding-right: 0; }
   .mega-menu-link .chev { width: 11px; height: 11px; opacity: .75; transition: transform var(--dur) var(--ease); }
-  /* a 3px orange line draws under the category on hover, and stays under the page's own category */
   .mega-menu-link::after {
     content: ""; position: absolute; left: var(--s-2); right: var(--s-2); bottom: 0; height: 3px; border-radius: 3px 3px 0 0;
     background: var(--ck-orange, #ff6b00); transform: scaleX(0); transform-origin: left; transition: transform var(--dur) var(--ease);
@@ -1038,7 +949,6 @@ main#top > :first-child:not(section) { margin-top: calc(var(--nav) + var(--s-7))
   .mega-menu-item.active-cat > .mega-menu-link::after { transform: scaleX(1); }
   .mega-menu-item:hover > .mega-menu-link .chev, .mega-menu-item:focus-within > .mega-menu-link .chev { transform: rotate(180deg); }
 
-  /* the dropdown: the category's subcategories as columns, its products under each, "See all" on orange */
   .mega-dropdown {
     position: absolute; left: 0; right: 0; top: 100%; background: var(--p-bg); color: var(--p-ink);
     border-bottom: 1px solid var(--line); box-shadow: 0 24px 48px -24px rgb(31 43 77 / .28);
@@ -1073,7 +983,6 @@ main#top > :first-child:not(section) { margin-top: calc(var(--nav) + var(--s-7))
   .mega-dropdown__in { grid-template-columns: minmax(0, 1fr) 200px; gap: var(--s-6); }
 }
 
-/* the phone sheet: Catalogue folds out to the categories, each folding out to its subcategories */
 .ck-fold { border-bottom: 1px solid var(--line); }
 .ck-fold:last-child { border-bottom: 0; }
 .ck-fold summary {
@@ -1087,13 +996,10 @@ main#top > :first-child:not(section) { margin-top: calc(var(--nav) + var(--s-7))
 .ck-fold a:first-of-type { font-weight: 600; }
 .ck-fold[open] { padding-bottom: var(--s-3); }
 
-/* the bar's words: an orange underline; the search on the light grey */
 .nav__bar .nav__link::before, .nav__bar .nav__link[aria-current="page"]::after { background: #ff6b00; height: 3px; }
 
-/* chips: navy outline, orange on hover, navy when current */
 .ck-chip:hover { background: #ff6b00; border-color: #ff6b00; color: #111; }
 
-/* product cards: the picture on a peach or sky ground in turn, the price in an orange pill */
 .ck-card { border-color: color-mix(in oklab, var(--ck-navy) 12%, transparent); transition: border-color var(--dur) var(--ease); }
 .ck-card .ck-card__img { background: var(--ck-peach); }
 .ck-card:nth-child(even) .ck-card__img { background: var(--ck-sky); }
@@ -1103,16 +1009,10 @@ a.ck-card:hover { border-color: #ff6b00; }
   background: var(--ck-peach); color: var(--p-ink); font-size: 14px; font-weight: 500;
 }
 
-/* the close and the footer on navy (footer-dark): the one orange button, the contacts in white */
 footer.closing.ground-inverse .footer__col a:hover { color: #ffb27a; }
 
-/* the legal row's line in orange's tint */
-/* a laptop and wider: the navy category bar is the catalogue, so the bar's "Catalogue" word stays in the phone sheet only */
 @media (min-width: 1024px) { .nav__links > .ck-catalogue { display: none; } }
 
-/* ---------------------------------------------------------------- 7. the quote list (assets/js/quote-list.js)
-   The add button on every product and variant card, the panel that slides in from the right, and the notice
-   under the header after an add. White panel, navy words, orange for the count and the one main button. */
 .ck-add {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 2 * var(--s-2));
   min-height: 44px; margin: var(--s-3) var(--s-2) var(--s-2); padding: 0 14px; border-radius: var(--r-btn);
@@ -1126,7 +1026,6 @@ footer.closing.ground-inverse .footer__col a:hover { color: #ffb27a; }
 .ck-add.is-added { background: #fff1e6; border-color: #ff6b00; }
 .ck-add.is-added::before { content: "✓"; font-size: 15px; margin-top: 0; color: #c25000; }
 
-/* a card with its own add button: the card is a <div>, its picture, name and price one link */
 div.ck-card { display: flex; flex-direction: column; }
 .ck-card__link { display: flex; flex-direction: column; flex: 1; color: inherit; text-decoration: none; }
 .ck-card__link:focus-visible { outline-offset: 4px; }
@@ -1135,7 +1034,7 @@ div.ck-card { transition: border-color var(--dur) var(--ease), transform var(--d
 @media (prefers-reduced-motion: reduce) { div.ck-card:has(> .ck-card__link:hover) { transform: none; } }
 button.ck-card__link { background: none; border: 0; padding: 0; text-align: left; font: inherit; cursor: pointer; }
 
-.ck-ql { position: fixed; inset: 0; z-index: 2400; }   /* above the quote form (2200): "Edit the list" opens over it */
+.ck-ql { position: fixed; inset: 0; z-index: 2400; }
 .ck-ql[hidden] { display: none; }
 .ck-ql__shade { position: absolute; inset: 0; background: rgb(17 24 39 / .45); opacity: 0; transition: opacity 200ms var(--ease); }
 .ck-ql__panel {
@@ -1202,14 +1101,11 @@ button.ck-card__link { background: none; border: 0; padding: 0; text-align: left
 .ck-ql-notice button:hover { background: #ffe3cc; }
 @media (max-width: 639px) { .ck-ql-notice { left: 16px; right: 16px; max-width: none; } }
 
-/* a product card's preview: two lines of its description under the name, the rest in the product's page */
 .ck-card .product-card-desc { display: block; margin: 6px var(--s-2) 0; font: 400 14px/1.45 var(--font-text); color: #5f6984; }
 .ck-card .product-card-desc + .product-card-price { margin-top: 10px; }
-/* the homepage cards carry a long and a short preview (index.php): the short one on a phone */
 .ck-desc-short { display: none; }
 @media (max-width: 639px) { .ck-desc-long { display: none; } .ck-desc-short { display: inline; } .ck-card .product-card-desc { font-size: 13px; } }
 
-/* the list's checklist: a box per item (ticked items go into the quote), "Select all" over the list */
 .ck-ql__tick { grid-area: tick; align-self: start; display: grid; place-items: center; width: 28px; height: 44px; margin-top: 14px; cursor: pointer; }
 .ck-ql__tick input, .ck-ql__allrow input, .qm-cart__use input { width: 20px; height: 20px; margin: 0; accent-color: #ff6b00; cursor: pointer; }
 .ck-ql__item.is-off .ck-ql__img, .ck-ql__item.is-off .ck-ql__what { opacity: .5; }
@@ -1219,7 +1115,6 @@ button.ck-card__link { background: none; border: 0; padding: 0; text-align: left
 .ck-ql__allrow span { margin-left: auto; font-weight: 400; font-size: 14px; color: #5f6984; }
 .ck-ql__go:disabled { background: #eef0f5; color: #5f6984; cursor: default; }
 
-/* the quote form: the ticked items at the top of its Product step */
 .qm-cart { margin: 0 0 var(--s-4); padding: var(--s-3) var(--s-4); border: 1.5px solid #ffd2b0; border-radius: 14px; background: #fff7f0; }
 .qm-cart[hidden] { display: none; }
 .qm-cart__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; }
@@ -1231,7 +1126,6 @@ button.ck-card__link { background: none; border: 0; padding: 0; text-align: left
 .qm-cart__items em { font-style: normal; color: #5f6984; }
 .qm-cart__items strong { flex: none; font-weight: 600; }
 
-/* the logo upload: a dashed drop area (the file input covers it, so a dropped file lands in it) */
 .lm-field label.qm-drop {
   position: relative; display: flex; align-items: center; gap: 14px; font: 400 15px/1.35 var(--font-text); padding: 16px 18px; border: 2px dashed #ffb27a; border-radius: 14px;
   background: #fffaf6; color: #1f2b4d; cursor: pointer; transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
@@ -1248,8 +1142,6 @@ button.ck-card__link { background: none; border: 0; padding: 0; text-align: left
 .qm-file i { color: #c25000; }
 .qm-file__remove { margin-left: auto; min-height: 44px; padding: 0 4px; border: 0; background: none; color: #a33a00; font: 500 14px/1 var(--font-text); text-decoration: underline; cursor: pointer; }
 
-/* "Sign in as: User | Admin" (includes/login-role.php) on the Sign In window and admin/login.php:
-   a two-option switch; the chosen side is white (User) or ink (Admin), its icon orange */
 .lm-role { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 8px; }
 .lm-role__legend { padding: 0; margin: 0 0 8px; font: 500 14px/1.4 var(--font-text); color: var(--p-ink); }
 .lm-role__opts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--p-surface); border: 1px solid color-mix(in oklab, var(--p-ink) 10%, transparent); }

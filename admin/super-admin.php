@@ -1,14 +1,4 @@
 <?php
-/**
- * admin/super-admin.php — Super admin console (admins only)
- *   - User accounts: promote to admin, demote to staff or customer, move organization,
- *     deactivate / reactivate, add, delete
- *   - Organizations: CreativeKit3A and every client company; add, edit, suspend, delete
- *   - System-wide settings (config/settings.php): registration, maintenance, quote minimum, session length
- *   - The log of every change made here
- * Every form posts to actions/super-admin-actions.php with the console's CSRF token.
- * Dedicated assets: /assets/css/super-admin.css, /assets/js/super-admin.js
- */
 require_once __DIR__ . '/../config/db.php';
 $required_role = 'admin';
 require_once __DIR__ . '/../auth/guard.php';
@@ -19,7 +9,7 @@ $meta_desc     = 'Admin console for CreativeKit3A: user roles, client organizati
 $extra_css     = ['/assets/css/admin.css', '/assets/css/super-admin.css', '/assets/css/bulk-actions.css'];
 $extra_js      = ['/assets/js/super-admin.js', '/assets/js/bulk-actions.js'];
 $admin_heading = 'Super admin';
-$console_head  = true;   // includes/head.php: the console's fonts, page metas and entrance line
+$console_head  = true;
 $flash = get_flash();
 
 if (empty($_SESSION['sa_csrf'])) {
@@ -51,7 +41,6 @@ if ($pdo) {
                                            'org_create','org_update','org_suspend','org_reactivate','org_delete','settings_update',
                                            'create_variant','update_variant','delete_variant')
                         ORDER BY a.created_at DESC, a.id DESC LIMIT 10")->fetchAll();
-    // Catalogue: products, variants and which variants still use their product's general picture
     $catalog = $pdo->query("SELECT
             (SELECT COUNT(*) FROM products WHERE status = 'active') AS live,
             (SELECT COUNT(*) FROM products) AS products,
@@ -93,8 +82,6 @@ include __DIR__ . '/../includes/head.php';
 ?>
 <body class="admin-body">
 <?php include __DIR__ . '/../includes/admin-layout.php'; ?>
-<!-- Super admin console. Kind: service (corporate giveaways, staff-only, noindex).
-     Look: the storefront's navy #1f2b4d and orange #ff6b00 on white, Mona Sans; flat grounds, one radius scale. -->
 <main class="sa" id="sa-main">
 
   <?php if ($flash): ?>
@@ -104,7 +91,6 @@ include __DIR__ . '/../includes/head.php';
     </div>
   <?php endif; ?>
 
-  <!-- 1. Overview: what this console controls, the live counts and the store's state -->
   <section class="sa-hero" data-enter aria-labelledby="sa-title">
     <div class="wrap">
     <div class="sa-hero__text">
@@ -159,7 +145,6 @@ include __DIR__ . '/../includes/head.php';
     <a href="#audit"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i> Change log</a>
   </nav>
 
-  <!-- 2. Users: every account, its role, organization and status -->
   <section class="sa-section" id="users" aria-labelledby="users-h">
     <div class="wrap">
     <div class="sa-section__head">
@@ -241,7 +226,6 @@ include __DIR__ . '/../includes/head.php';
       </div>
   </section>
 
-  <!-- 3. Organizations: CreativeKit3A and the client companies that request quotes -->
   <section class="sa-section" id="organizations" aria-labelledby="orgs-h">
     <div class="wrap">
     <div class="sa-section__head">
@@ -300,8 +284,6 @@ include __DIR__ . '/../includes/head.php';
       </div>
   </section>
 
-  <!-- 4. System-wide settings: each switch takes effect on the next page load -->
-  <!-- Catalogue: products and variants, and which variants still need their own photo -->
   <section class="sa-section" id="catalogue" aria-labelledby="catalogue-h">
     <div class="wrap">
     <div class="sa-section__head">
@@ -324,7 +306,7 @@ include __DIR__ . '/../includes/head.php';
     </ul>
     <?php if ($catalog_gaps): ?>
       <div class="sa-card sa-cat-gaps">
-        <?php // the checklist: tick products, then change their status, the homepage showcase, or delete them
+        <?php
         ck_bulk_bar(['id' => 'bulk-catalogue', 'action' => BASE_URL . '/actions/product-actions.php', 'noun' => 'product', 'delete' => true,
                      'options' => ['Catalogue status' => ['active' => 'Set to Active (in the shop)', 'draft' => 'Set to Draft (hidden)', 'archived' => 'Archive'],
                                    'Homepage' => ['feature' => 'Feature on the homepage', 'unfeature' => 'Take off the homepage']]]); ?>
@@ -412,7 +394,6 @@ include __DIR__ . '/../includes/head.php';
       </div>
   </section>
 
-  <!-- 5. The log of changes made in this console -->
   <section class="sa-section" id="audit" aria-labelledby="audit-h">
     <div class="wrap">
     <div class="sa-section__head">
@@ -437,7 +418,6 @@ include __DIR__ . '/../includes/head.php';
   </section>
 </main>
 
-<!-- Manage a user: role, organization, sign-in, delete (filled by super-admin.js) -->
 <dialog class="sa-dialog" id="sa-manage" aria-labelledby="sa-manage-title">
   <div class="sa-dialog__head">
     <div><h2 id="sa-manage-title">Manage user</h2><p class="sa-sub" id="sa-manage-email"></p></div>
@@ -488,7 +468,6 @@ include __DIR__ . '/../includes/head.php';
   </div>
 </dialog>
 
-<!-- Add a user -->
 <dialog class="sa-dialog" id="sa-add-user" aria-labelledby="sa-add-title">
   <div class="sa-dialog__head">
     <div><h2 id="sa-add-title">Add a user</h2><p class="sa-sub">They sign in with this email and starting password.</p></div>
@@ -511,7 +490,6 @@ include __DIR__ . '/../includes/head.php';
   </form>
 </dialog>
 
-<!-- Add or edit an organization -->
 <dialog class="sa-dialog" id="sa-org" aria-labelledby="sa-org-title">
   <div class="sa-dialog__head">
     <div><h2 id="sa-org-title">Add an organization</h2><p class="sa-sub">A client company that orders giveaways.</p></div>
@@ -528,7 +506,6 @@ include __DIR__ . '/../includes/head.php';
   </form>
 </dialog>
 
-<!-- Confirm a change that removes access -->
 <dialog class="sa-dialog sa-dialog--confirm" id="sa-confirm" aria-labelledby="sa-confirm-text">
   <p id="sa-confirm-text"></p>
   <div class="sa-dialog__row">

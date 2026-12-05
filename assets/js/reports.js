@@ -1,13 +1,3 @@
-/**
- * ============================================================
- * assets/js/reports.js — Dedicated JavaScript for Reports Module
- * Paired with: /admin/reports.php
- * Demonstrates:
- *   - 'click' events: Print report & CSV Export
- *   - 'mouseover' / 'mouseout': Interactive bar animations and tooltips
- * ============================================================
- */
-
 'use strict';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -15,28 +5,19 @@ document.addEventListener('DOMContentLoaded', () => {
   const printBtn  = document.getElementById('btn-print-report');
   const exportBtn = document.getElementById('btn-export-csv');
 
-  // ============================================================
-  // 1. Print Report Handler (Event 1: 'click')
-  // ============================================================
   if (printBtn) {
     printBtn.addEventListener('click', () => {
       window.print();
     });
   }
 
-  // ============================================================
-  // 2. CSV Export Handler (Event 1: 'click')
-  //    Converts HTML report tables into a downloadable CSV file.
-  // ============================================================
   if (exportBtn) {
     exportBtn.addEventListener('click', () => {
-      // one quoted CSV field: quotes doubled; a value starting with = + - @ gets a leading ' so a spreadsheet never runs it
       const field = (v) => {
         let t = String(v).replace(/\s+/g, ' ').trim();
         if (/^[=+\-@]/.test(t)) t = "'" + t;
         return `"${t.replace(/"/g, '""')}"`;
       };
-      // a cell's text without decorations (the staff avatar's initial, icons)
       const cellText = (cell) => {
         const c = cell.cloneNode(true);
         c.querySelectorAll('.staff-avatar, i, svg, .sr-only').forEach((x) => x.remove());
@@ -55,7 +36,6 @@ document.addEventListener('DOMContentLoaded', () => {
         csv += '\n';
       });
 
-      // a Blob, not a data: URL (a # in any cell cut a data: URL short); the BOM lets Excel read ₱ and accents
       const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
       const href = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -68,9 +48,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ============================================================
-  // 3. Interactive Progress Bar Hover (mouseover & mouseout)
-  // ============================================================
   const progressBars = document.querySelectorAll('.progress-bar-wrap');
   progressBars.forEach((bar) => {
     bar.addEventListener('mouseover', () => {

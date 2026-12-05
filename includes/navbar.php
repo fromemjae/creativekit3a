@@ -1,20 +1,4 @@
 <?php
-/**
- * includes/navbar.php — The storefront header (CreativeKit3A design system, nav-mega).
- *
- * Two fixed rows. The bar: the logo, the product search (the widest thing in it), the account (Sign in,
- * or the person's initials and first name opening Dashboard / My quote list / Log out), the quote list and
- * Request a quote, with How it works, About and Contact us after the logo; under 1440px the search folds to its
- * round button and opens over the words when pressed. The quote list is a cart icon with its count. The navy row
- * under it: every main category with its hover menu; a click opens the category's page. On a phone
- * /assets/kit/system.js turns the bar into a sheet: Categories (one fold per category), How it works, About and
- * Contact us, with the search, account, quote list and Request a quote at its foot. The category panel is built from the categories, products and product_variants
- * tables through config/db.php, nothing is hardcoded. (includes/topbar.php prints nothing.)
- *
- * Optional variable:
- *   $active_nav (string) — main-category slug of the page (marks the Categories word)
- */
-
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -26,10 +10,6 @@ $user_role    = $_SESSION['user_role'] ?? '';
 $is_staff     = in_array($user_role, ['admin', 'staff'], true);
 $search_value = trim($_GET['q'] ?? $_GET['s'] ?? '');
 
-// -------------------------------------------------------------
-// Menu data: main category → subcategory columns → product links (the old home menu's
-// shape), plus each category's product list and count for the footer and the home chips
-// -------------------------------------------------------------
 $mega_menu = [];
 $nav_pdo = function_exists('get_db') ? get_db() : null;
 if ($nav_pdo) {
@@ -73,7 +53,6 @@ $chev = '<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.
 $cat_href = fn(string $c, string $sub = '') => BASE_URL . '/category-page.php?cat=' . urlencode($c) . ($sub !== '' ? '&subcat=' . urlencode($sub) : '');
 ?>
 <?php
-// the signed-in person as the header shows them: initials, first name, role
 $acct_first    = $user_name !== '' ? explode(' ', trim($user_name))[0] : '';
 $acct_initials = '';
 foreach (array_slice(preg_split('/\s+/', trim($user_name)), 0, 2) as $part) { $acct_initials .= mb_strtoupper(mb_substr($part, 0, 1)); }
@@ -87,7 +66,6 @@ $acct_role     = ['admin' => 'Administrator', 'staff' => 'Staff'][$user_role] ??
       <span class="ck-logo__name">CreativeKit3A</span>
     </a>
 
-    <!-- the words: How it works, About, Contact us in the bar; on a phone the sheet adds Categories (one fold per category) -->
     <nav class="nav__links" aria-label="Main">
       <div class="nav__item ck-catalogue">
         <a class="nav__link" href="<?= BASE_URL ?>/category-page.php"<?= $active_nav ? ' aria-current="page"' : '' ?>>Categories</a>
@@ -112,7 +90,6 @@ $acct_role     = ['admin' => 'Administrator', 'staff' => 'Staff'][$user_role] ??
 
 
     <div class="nav__actions">
-      <!-- Search (submits to the catalog: SQL LIKE across products) -->
       <form class="navbar-search ck-search" role="search" action="<?= BASE_URL ?>/category-page.php" method="get">
         <label class="ck-search__label" for="navbar-search-input">Search</label>
         <input type="search" name="q" placeholder="Mugs, bags, pens…" id="navbar-search-input" value="<?= htmlspecialchars($search_value) ?>" autocomplete="off">
@@ -164,8 +141,6 @@ $acct_role     = ['admin' => 'Administrator', 'staff' => 'Staff'][$user_role] ??
     </button>
   </div>
 
-  <!-- The navy row: every main category; on hover its subcategories in columns with their products under them,
-       a click opens the category's page (from the database) -->
   <div class="wrap mega-menu-bar">
     <ul class="mega-menu-nav" aria-label="Categories">
       <?php foreach ($mega_menu as $cat_slug => $cat):

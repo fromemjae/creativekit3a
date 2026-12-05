@@ -1,9 +1,3 @@
-/* ============================================================
-   car-charger-adapters.css — the product page (product/car-charger-adapters.php, car-charger-adapters.html),
-   on top of storefront.css and category-page.css (the toolbar, the filter, the groups and the grid)
-   ============================================================ */
-
-/* the product: its words on five columns, the photograph big on seven, on the warm surface */
 .ck-item__top { align-items: start; margin-bottom: var(--s-9); }
 .ck-item__text > * + * { margin-top: var(--s-5); }
 .ck-item__text h1 { font-size: clamp(40px, 3.4vw + 8px, 56px); line-height: 1.04; margin-top: var(--s-3); }
@@ -28,7 +22,6 @@
 .ck-item .ck-group__head { font-size: var(--t-h3); }
 .ck-related .ck-card .product-card-title { margin: var(--s-4) var(--s-2) 0; font: 500 var(--t-card)/1.3 var(--font-text); }
 
-/* a variant card: the same recipe as a product card; at its foot, Add to quote list and "Quote just this one" */
 .item-card { display: flex; flex-direction: column; font: inherit; text-align: left; }
 .item-card .ck-card__img { display: block; }
 .item-card .item-card-img-placeholder { position: absolute; inset: 0; place-items: center; color: var(--muted); font-size: var(--t-small); }
@@ -38,7 +31,6 @@
 }
 .ck-card__title { margin: var(--s-4) var(--s-2) 0; font: 500 var(--t-card)/1.3 var(--font-text); letter-spacing: -0.01em; }
 .ck-card__specs { margin: var(--s-1) var(--s-2) 0; font-size: var(--t-small); line-height: 1.5; color: var(--muted); }
-/* the variant's short description (70 words at most); the action stays pinned to the card's foot */
 .ck-card__desc { margin: var(--s-2) var(--s-2) 0; font-size: var(--t-small); line-height: 1.5; color: var(--muted); }
 .ck-card__price { margin: var(--s-2) var(--s-2) 0; font-size: var(--t-body); color: var(--ink); }
 .ck-card__actions { display: grid; margin-top: auto; padding-top: var(--s-2); }
@@ -65,8 +57,6 @@
   .ck-card__title { font-size: 16px; }
 }
 
-/* a phone: the variants as a one-column list, each card its photo left and its words and actions right
-   (two half-width columns left a blank half under a one-variant group and wrapped the buttons) */
 @media (max-width: 479px) {
   #items-grid .ck-grid { grid-template-columns: 1fr; }
   #items-grid .item-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 14px; align-items: start; }

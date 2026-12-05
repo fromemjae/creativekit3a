@@ -1,14 +1,4 @@
-/* ============================================================
-   admin-system.css — CreativeKit 3A Management Portal
-   Styles for Purchasing, Inventory, and Information Systems (MIS)
-
-   Restyle 2026-11: the storefront's own colours and face. White work area, navy #1f2b4d side menu (the
-   orange's complement), orange #ff6b00 for the one main action and the active system, Mona Sans throughout.
-   Layout: a fixed side menu at 1024 and up; under it a drawer opened from the top bar.
-   ============================================================ */
-
 :root {
-  /* the storefront's palette (includes/head.php) */
   --adm-navy: #1f2b4d;
   --adm-navy-2: #2c3859;
   --adm-navy-3: #3a4770;
@@ -24,7 +14,6 @@
   --adm-line: #e4e7ef;
   --adm-ground: #f6f7fb;
 
-  /* the old names, kept for anything that still reads them */
   --admin-bg: var(--adm-ground);
   --admin-surface: #ffffff;
   --admin-primary: var(--adm-orange);
@@ -71,10 +60,8 @@ a { color: var(--adm-orange-ink); }
 }
 .adm-skip:focus { top: 12px; }
 
-/* ============================================================ THE SHELL */
 .adm-shell { display: flex; min-height: 100vh; }
 
-/* Side menu */
 .adm-side {
   position: fixed; inset: 0 auto 0 0; z-index: 1100;
   width: var(--adm-side-w);
@@ -140,7 +127,6 @@ a { color: var(--adm-orange-ink); }
 
 .adm-side__foot { margin-top: auto; padding-top: 20px; display: flex; flex-direction: column; gap: 12px; }
 
-/* the signed-in admin (written by admin-system.js) */
 .adm-user {
   display: flex; align-items: center; gap: 10px;
   padding: 10px; border-radius: 14px; background: var(--adm-navy-2);
@@ -166,7 +152,6 @@ a { color: var(--adm-orange-ink); }
 
 .adm-scrim { display: none; }
 
-/* Work area */
 .adm-main { flex: 1; min-width: 0; margin-left: var(--adm-side-w); display: flex; flex-direction: column; }
 
 .admin-navbar.adm-top {
@@ -191,7 +176,6 @@ a { color: var(--adm-orange-ink); }
 
 .tab-content-panel > * + * { margin-top: 24px; }
 
-/* ============================================================ KPI CARDS */
 .kpi-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px; }
 
 .kpi-card {
@@ -226,7 +210,6 @@ a { color: var(--adm-orange-ink); }
 .kpi-card--navy .kpi-value { color: #fff; }
 .kpi-card--alert .kpi-value { color: #b3261e; }
 
-/* ============================================================ CARDS */
 .admin-card {
   border: 1px solid var(--adm-line); border-radius: var(--admin-radius);
   background: #fff; box-shadow: var(--admin-card-shadow); overflow: hidden;
@@ -265,7 +248,6 @@ a { color: var(--adm-orange-ink); }
   border-color: var(--adm-orange); box-shadow: 0 0 0 3px rgba(255, 107, 0, .18);
 }
 
-/* Category bars */
 .adm-bars { list-style: none; margin: 0; padding: 24px; display: flex; flex-direction: column; gap: 20px; }
 .adm-bars li { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: baseline; }
 .adm-bars__name { font-weight: 500; color: var(--adm-ink); }
@@ -274,7 +256,6 @@ a { color: var(--adm-orange-ink); }
 .adm-bars__track { grid-column: 1 / -1; height: 12px; border-radius: 999px; background: #eef0f5; overflow: hidden; }
 .adm-bars__track i { display: block; width: var(--v); height: 100%; border-radius: inherit; background: var(--c); transform-origin: left; animation: adm-grow .9s var(--adm-ease) both; }
 
-/* Warehouses */
 .adm-wh { list-style: none; margin: 0; padding: 16px 24px 24px; display: flex; flex-direction: column; }
 .adm-wh li { display: grid; grid-template-columns: 1fr auto; gap: 10px 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--adm-line); }
 .adm-wh li:last-child { border-bottom: 0; padding-bottom: 0; }
@@ -286,7 +267,6 @@ a { color: var(--adm-orange-ink); }
 
 @keyframes adm-grow { from { transform: scaleX(0); } }
 
-/* ============================================================ TABLES */
 .admin-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
 .admin-table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
@@ -303,7 +283,6 @@ a { color: var(--adm-orange-ink); }
 .admin-table a { color: var(--adm-orange-ink); text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .25s var(--adm-ease); }
 .admin-table a:hover { background-size: 100% 1px; }
 
-/* the table cells admin-system.js writes */
 .adm-sub { font-size: 12px; color: var(--adm-muted); }
 .adm-qty { font-size: 15px; }
 .adm-muted { color: var(--adm-muted); }
@@ -316,7 +295,6 @@ a { color: var(--adm-orange-ink); }
 .adm-empty i { display: block; margin-bottom: 8px; font-size: 28px; color: #c4c9d6; }
 .adm-done { font-size: 13px; font-weight: 600; color: #1d7a4b; }
 
-/* Badges */
 .badge-status {
   display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
   font-size: 12px; font-weight: 600; white-space: nowrap;
@@ -327,7 +305,6 @@ a { color: var(--adm-orange-ink); }
 .badge-sent { background: var(--adm-sky); color: var(--adm-navy); }
 .badge-draft { background: #eef0f5; color: #46506d; }
 
-/* ============================================================ BUTTONS: one orange main action, one outline */
 .btn-admin {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 44px; padding: 10px 18px; border: 1px solid transparent; border-radius: 10px;
@@ -348,7 +325,6 @@ a { color: var(--adm-orange-ink); }
 
 .btn-admin-sm { min-height: 40px; padding: 8px 14px; font-size: 13px; }
 
-/* ============================================================ MODALS */
 .admin-modal-overlay {
   position: fixed; inset: 0; z-index: 2000;
   display: flex; align-items: center; justify-content: center; padding: 16px;
@@ -390,7 +366,6 @@ a { color: var(--adm-orange-ink); }
 .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .grid-2col--tight { gap: 16px; }
 
-/* Sign-in gate: shown by admin-system.js (style.display); the overlay's hidden default no longer hides it */
 #admin-auth-gate { z-index: 9999; opacity: 1; visibility: visible; background: var(--adm-navy); backdrop-filter: none; }
 .adm-gate__card { max-width: 440px; padding: 36px 32px; text-align: center; transform: none; }
 .adm-logo--lg { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 18px; background: var(--adm-peach); }
@@ -404,7 +379,6 @@ a { color: var(--adm-orange-ink); }
 .adm-gate__foot a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--adm-orange-ink); font-weight: 600; text-decoration: none; }
 .adm-gate__foot a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-/* ============================================================ WIDTHS */
 @media (max-width: 1279px) {
   .admin-container { padding: 28px 28px 40px; }
   .admin-navbar.adm-top { padding: 14px 28px; }
@@ -412,7 +386,6 @@ a { color: var(--adm-orange-ink); }
   .kpi-value { font-size: 28px; }
 }
 
-/* under 1024: the side menu becomes a drawer opened from the top bar */
 @media (max-width: 1023px) {
   .adm-side {
     width: min(320px, 86vw);
@@ -471,21 +444,17 @@ a { color: var(--adm-orange-ink); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* ============================================================ FIXES AFTER THE FIRST LOOK */
 :root { --adm-side-w: 288px; }
 .adm-status { flex-wrap: wrap; row-gap: 6px; }
 .adm-status > * { white-space: nowrap; }
 
-/* the three counts: icon beside the figure, so the row stays short */
 .kpi-card:not(.kpi-card--money) { flex-direction: row; align-items: center; gap: 16px; }
 
-/* tables: figures and codes on one line; only the long text columns wrap */
 .admin-table th, .admin-table td { padding-left: 16px; padding-right: 16px; }
 .admin-table td { white-space: nowrap; }
 #inventory-table-body td:nth-child(2) { white-space: normal; min-width: 140px; }
 #audit-logs-table-body td:nth-child(4) { white-space: normal; min-width: 280px; }
 
-/* under 1280 (phone, tablet, small laptop): every table row becomes a stacked card, each value under its column's name (data-label, set by admin-system.js) */
 @media (max-width: 1279px) {
   .admin-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .admin-table, .admin-table tbody, .admin-table tr, .admin-table td { display: block; width: 100%; }
@@ -507,14 +476,12 @@ a { color: var(--adm-orange-ink); }
   .admin-table td.adm-empty::before { content: none; }
 }
 
-/* long names wrap so every column, the Receive goods button included, fits the card at 1280 and up */
 #purchasing-table-body td:nth-child(2),
 #suppliers-table-body td:nth-child(2),
 #suppliers-table-body td:nth-child(3),
 #movements-table-body td:nth-child(4) { white-space: normal; min-width: 150px; }
 #purchasing-table-body td:nth-child(3), #purchasing-table-body td:nth-child(4) { white-space: normal; }
 
-/* under 1280: the stacked row in two columns, each label above its value; the first cells and the action run full width */
 @media (max-width: 1279px) {
   .admin-table tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; padding: 16px; }
   .admin-table td, .admin-table td.num { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 2px; padding: 0; text-align: left; }
@@ -528,7 +495,6 @@ a { color: var(--adm-orange-ink); }
   .admin-table td.adm-empty { grid-column: 1 / -1; }
 }
 
-/* desktop: headers may take two lines and cells sit a little closer, so no table needs to scroll at 1440 */
 @media (min-width: 1280px) {
   .admin-table th { white-space: normal; vertical-align: bottom; line-height: 1.3; }
   .admin-table th, .admin-table td { padding-left: 12px; padding-right: 12px; }
@@ -537,13 +503,11 @@ a { color: var(--adm-orange-ink); }
 }
 @media (min-width: 1024px) { .admin-container { padding: 32px 32px 48px; } .admin-navbar.adm-top { padding: 16px 32px; } }
 
-/* a tablet or small laptop: the stacked row in four columns */
 @media (min-width: 768px) and (max-width: 1279px) {
   .admin-table tbody tr { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 16px 24px; }
   .admin-table td:last-child:has(.btn-admin) { grid-column: auto; }
 }
 
-/* 1280-1439: a narrower side menu and a denser table, so the ten inventory columns fit a laptop screen */
 @media (min-width: 1280px) and (max-width: 1439px) {
   :root { --adm-side-w: 256px; }
   .admin-container { padding: 28px 24px 40px; }
@@ -557,11 +521,9 @@ a { color: var(--adm-orange-ink); }
   .adm-nav__text small { display: none; }
 }
 
-/* focus: a navy ring on the orange controls (an orange ring would vanish on them); fields show the ring too */
 .adm-skip:focus-visible, .btn-admin-primary:focus-visible { outline-color: var(--adm-navy); }
 .admin-search-input:focus-visible, .admin-select:focus-visible, .form-group input:focus-visible, .form-group select:focus-visible, .form-group textarea:focus-visible { outline: 3px solid var(--adm-orange); outline-offset: 1px; }
 
-/* a phone: the three counts as full-width rows, so no card stands alone on the last row */
 @media (max-width: 767px) {
   .kpi-card:not(.kpi-card--money), .kpi-card:last-child { grid-column: span 2; flex-direction: row; align-items: center; padding: 14px 16px; }
   .kpi-card:not(.kpi-card--money) .kpi-info { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: baseline; flex: 1; }
@@ -570,20 +532,16 @@ a { color: var(--adm-orange-ink); }
   .kpi-card:not(.kpi-card--money) .kpi-subtext { margin: 0; }
 }
 
-/* rings: navy on the white work area and the gate (orange on white is under 3:1), orange in the navy side menu */
 :focus-visible { outline-color: var(--adm-navy); }
 .admin-search-input:focus-visible, .admin-select:focus-visible, .form-group input:focus-visible, .form-group select:focus-visible, .form-group textarea:focus-visible { outline-color: var(--adm-navy); }
 .adm-side :focus-visible { outline-color: var(--adm-orange); }
 .adm-side .admin-tab.active:focus-visible { outline-color: #fff; }
 
-/* ============================================================ ROUND 4: one type scale, pictures, the overview's actions */
-/* one scale: h1 36, card h2 26, every figure at the h2 size or under (a stat reads as data, the heading leads) */
 .adm-top h1 { font-size: 36px; }
 .admin-card-header h2 { font-size: 26px; font-weight: 650; }
 .kpi-value, .kpi-card--money .kpi-value { font-size: 26px; font-stretch: 100%; }
 .kpi-card--money .kpi-label { font-size: 15px; }
 
-/* the two money cards: the figure, its action, and one of the range beside them */
 .kpi-card--money { position: relative; align-items: stretch; padding: 24px 28px; min-height: 200px; overflow: hidden; }
 .kpi-card--money .kpi-info { display: flex; flex-direction: column; align-items: flex-start; flex: 1; z-index: 1; }
 .kpi-action { margin-top: auto; }
@@ -594,12 +552,10 @@ a { color: var(--adm-orange-ink); }
 .kpi-card--brand .btn-admin-secondary:hover { border-color: #111; }
 .kpi-card--navy .btn-admin-primary { box-shadow: none; }
 
-/* category rows: the product beside its bar */
 .adm-bars li { grid-template-columns: 56px 1fr auto; column-gap: 16px; }
 .adm-bars__pic { grid-row: 1 / span 2; width: 56px; height: 56px; object-fit: contain; padding: 6px; border-radius: 12px; background: var(--adm-peach); align-self: center; }
 .adm-bars__track { grid-column: 2 / -1; }
 
-/* closed forms are out of the page (not just invisible); they fade in when opened */
 .admin-modal-overlay:not(.open):not(#admin-auth-gate) { display: none; }
 .admin-modal-overlay.open { animation: adm-fade .2s ease both; }
 .admin-modal-overlay.open .admin-modal { animation: adm-rise .25s var(--adm-ease) both; }
@@ -618,11 +574,8 @@ a { color: var(--adm-orange-ink); }
 
 .kpi-card--navy :focus-visible { outline-color: #fff; }
 
-/* signed out: the portal is not drawn at all, only the sign-in card (body.adm-locked, removed by admin-system.js after sign-in) */
-.adm-js .adm-locked .adm-shell { visibility: hidden; }   /* only where the script runs that draws the sign-in card */
+.adm-js .adm-locked .adm-shell { visibility: hidden; }
 
-/* ============================================================ THE SIGN-IN PAGE (signed out)
-   A fixed nav over one navy screen: the words and the form on the left, four of the range on the right. */
 [hidden] { display: none !important; }
 :root { --adm-pub-nav: 76px; --adm-gut: 80px; }
 
@@ -665,7 +618,6 @@ a { color: var(--adm-orange-ink); }
 .adm-signin__range img:nth-child(4) { background: var(--adm-peach-2); }
 .adm-signin__range img:hover { transform: scale(1.03); }
 
-/* the hero enters once on load */
 [data-enter] .adm-signin__text, [data-enter] .adm-signin__range { animation: adm-enter .7s var(--adm-ease) both; }
 [data-enter] .adm-signin__range { animation-delay: .12s; }
 @keyframes adm-enter { from { opacity: 0; transform: translateY(14px); } }
@@ -702,7 +654,6 @@ a { color: var(--adm-orange-ink); }
 .adm-signin__range img:nth-child(2) { background: #fff; }
 @media (max-width: 767px) { .adm-pub-nav__long { display: none; } }
 
-/* round 5: the kit's split-hero shape and container */
 .wrap { width: calc(100% - 2 * var(--adm-gut)); max-width: 1280px; margin-left: auto; margin-right: auto; padding-left: 0; padding-right: 0; }
 .adm-pub-nav .wrap { height: 100%; }
 .adm-signin > .wrap { height: 100%; }
@@ -726,12 +677,8 @@ html.m-enter [data-enter] .adm-signin__text, html.m-enter [data-enter] .adm-sign
   .adm-signin__range img { height: 100%; aspect-ratio: auto; }
   .adm-signin__range img:nth-child(n+3) { display: none; }
 }
-/* the sign-in page's skip link shows on the page's own left line */
 .adm-pub-nav .adm-skip { left: max(var(--adm-gut), calc((100vw - 1280px) / 2)); }
 
-/* ============================================================ COLLAPSIBLE SIDE MENU
-   1024px and up: the top bar's menu button folds the side menu to an icon rail
-   (.adm-shell.is-collapsed, remembered in localStorage). Under 1024px the same button opens the drawer. */
 .adm-burger { display: grid; place-items: center; transition: background-color .2s var(--adm-ease), border-color .2s var(--adm-ease); }
 .adm-burger:hover { background: var(--adm-peach, #fff1e6); border-color: var(--adm-orange); }
 .adm-user__out { display: inline-flex; align-items: center; gap: 8px; }
@@ -749,14 +696,12 @@ html.m-enter [data-enter] .adm-signin__text, html.m-enter [data-enter] .adm-sign
   .adm-shell.is-collapsed .adm-user__out > span,
   .adm-shell.is-collapsed .adm-db > span,
   .adm-shell.is-collapsed .admin-clock { display: none; }
-  /* section names become a thin rule */
   .adm-shell.is-collapsed .adm-nav__label { height: 1px; margin: 14px 8px; overflow: hidden; color: transparent; background: var(--adm-navy-3); }
   .adm-shell.is-collapsed .adm-nav__label:first-child { margin-top: 0; }
   .adm-shell.is-collapsed .admin-tab,
   .adm-shell.is-collapsed .adm-nav__link { justify-content: center; gap: 0; padding: 10px 0; }
   .adm-shell.is-collapsed .admin-tab > i,
   .adm-shell.is-collapsed .adm-nav__link > i { width: auto; font-size: 18px; }
-  /* a count becomes a small pill on the icon's corner */
   .adm-shell.is-collapsed .admin-tab .badge {
     position: absolute; top: 4px; right: 6px; min-width: 20px; padding: 1px 5px; font-size: 11px; line-height: 16px;
   }
@@ -769,6 +714,5 @@ html.m-enter [data-enter] .adm-signin__text, html.m-enter [data-enter] .adm-sign
 }
 @media (min-width: 1024px) { .adm-shell.is-collapsed .badge__word { display: none; } }
 
-/* an inline message inside a management-portal window (admin-system.js formError) */
 .adm-form-error { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; background: #fef2f2; border-left: 3px solid #b42318; color: #912018; font-size: 0.875rem; }
 .adm-form-error[hidden] { display: none; }

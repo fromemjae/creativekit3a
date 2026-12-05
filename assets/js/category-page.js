@@ -1,12 +1,6 @@
   (function () {
     'use strict';
 
-    /* ============================================================
-       CATEGORY DATA
-       — Add / edit / remove products here.
-       Each product: { id, name, price, img, url, subcat }
-       subcat must match a key in subcats[].
-       ============================================================ */
     const STATIC_CATEGORY_DATA = {
 
       'accessories-gadgets': {
@@ -211,15 +205,12 @@
       ? window.CATEGORY_DATA
       : STATIC_CATEGORY_DATA;
 
-    /** Escape catalogue text before inserting it into innerHTML */
     function esc(str) {
       return String(str ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;", "'":"&#39;" }[ch]));
     }
 
     const IS_PHP = !window.location.pathname.endsWith('.html');
 
-    /** The item page for a card: the database gives a ready URL; the static
-        fallback catalogue gives /product/<slug>/, turned into the item page link */
     function itemUrl(product, catSlug) {
       const url = product.url || '';
       if (!url.startsWith('/product/') || url.startsWith('/product/car-charger-adapters.php')) return url;
@@ -228,34 +219,22 @@
       return `${page}?cat=${encodeURIComponent(catSlug)}&subcat=${encodeURIComponent(product.subcat || '')}&item=${encodeURIComponent(itemSlug)}`;
     }
 
-    /* ============================================================
-       DETECT WHICH CATEGORY WE'RE ON
-       Reads URL query param (?cat=drinkware) or path (/product-category/drinkware)
-       ============================================================ */
     function getCategorySlug() {
-      // 1. From database / PHP injected
       if (window.ACTIVE_CATEGORY && CATEGORY_DATA[window.ACTIVE_CATEGORY]) return window.ACTIVE_CATEGORY;
 
-      // 2. Check query parameter (?cat=drinkware)
       const params = new URLSearchParams(window.location.search);
       const catParam = params.get('cat');
       if (catParam && CATEGORY_DATA[catParam]) return catParam;
 
-      // 3. Try /product-category/SLUG pattern in pathname
       const path = window.location.pathname;
       const m = path.match(/\/product-category\/([^/]+)/);
       if (m && CATEGORY_DATA[m[1]]) return m[1];
 
-      // 4. Special case for PU leather URL
       if (path.includes('pu-leather')) return 'pu-leather';
 
-      // 5. Fallback: show first category
       return Object.keys(CATEGORY_DATA)[0] || 'accessories-gadgets';
     }
 
-    /* ============================================================
-       RENDER HERO BANNER
-       ============================================================ */
     function renderHero(cat) {
       document.title = cat.name + ' | CreativeKit3A';
       const titleEl = document.getElementById('hero-title');
@@ -271,15 +250,11 @@
       if (iconEl) iconEl.innerHTML = '<i class="' + cat.icon + '"></i>';
     }
 
-    /* ============================================================
-       RENDER SUBCATEGORY TABS
-       ============================================================ */
     function renderTabs(cat, activeSubcat) {
       const container = document.getElementById('subcat-tabs-container');
       if (!container) return;
       container.innerHTML = '';
 
-      // "All" tab
       const allBtn = document.createElement('button'); allBtn.type = 'button';
       allBtn.className   = 'subcat-tab' + (!activeSubcat ? ' active' : '');
       allBtn.dataset.key = '';
@@ -287,7 +262,6 @@
       allBtn.addEventListener('click', () => { renderPage(slugKey, ''); });
       container.appendChild(allBtn);
 
-      // One tab per subcategory
       cat.subcats.forEach(sc => {
         const count = cat.products.filter(p => p.subcat === sc.key).length;
         const btn = document.createElement('button'); btn.type = 'button';
@@ -299,10 +273,6 @@
       });
     }
 
-    /* ============================================================
-       BUILD A PRODUCT CARD (matches the style in index.html)
-       ============================================================ */
-    /** A short preview of a description: cut at a word boundary, with "…" (the full text in the card's title) */
     function preview(text, max) {
       const t = String(text || '').replace(/\s+/g, ' ').trim();
       if (t.length <= max) return t;
@@ -313,10 +283,6 @@
     }
 
     function buildCard(product) {
-      // product.url is built by category-page.php: it points to the item
-      // (variants) page when the product has rows in product_variants,
-      // and is empty otherwise (card then opens the quote modal).
-      // A product with a page is a real link; one without opens the quote form for it.
       const price = String(product.price || '').replace(/^As low as /, 'From ');
       const url   = itemUrl(product, product.catSlug || slugKey);
       const priceLabel = price === 'Ask for Quote' ? 'Price on request' : price;
@@ -327,15 +293,12 @@
           <h3 class="product-card-title">${esc(product.name)}</h3>
           ${product.desc ? `<span class="product-card-desc" title="${esc(product.desc)}">${esc(preview(product.desc, 80))}</span>` : ''}
           <span class="product-card-price">${esc(priceLabel)}</span>`;
-      // the card: its picture, name and price one link (or one button opening the quote form), and under them
-      // the quote list's add button (assets/js/quote-list.js)
       const add = `<button class="ck-add" type="button" data-quote-add data-product-id="${esc(product.id)}" data-name="${esc(product.name)}" data-img="${esc(product.img)}" data-price="${esc(priceLabel)}"><span class="ck-add__label">Add to quote list</span></button>`;
       return url
         ? `<div class="card ck-card product-card" data-product-id="${esc(product.id)}" data-url="${esc(url)}"><a class="ck-card__link" href="${esc(url)}">${inner}</a>${add}</div>`
         : `<div class="card ck-card product-card" data-product-id="${esc(product.id)}" data-url=""><button type="button" class="ck-card__link ck-card__quote">${inner.replace(/<h3 ([^>]*)>(.*?)<\/h3>/, '<span $1>$2</span>')}</button>${add}</div>`;
     }
 
-    /** Cards without a page open the quote modal for that product (linked cards navigate by themselves) */
     function bindCardClicks(grid) {
       grid.querySelectorAll('.product-card .ck-card__quote').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -344,7 +307,6 @@
       });
     }
 
-    /** One group: its heading and its own grid, so every row starts full from the left */
     function groupHtml(label, items) {
       return `<div class="ck-group">
           <h2 class="ck-group__head subcat-section-heading">${esc(label)}</h2>
@@ -352,9 +314,6 @@
         </div>`;
     }
 
-    /* ============================================================
-       RENDER PRODUCT GRID
-       ============================================================ */
     function renderGrid(cat, activeSubcat, sortVal) {
       const grid = document.getElementById('cat-product-grid');
       grid.innerHTML = '';
@@ -363,11 +322,9 @@
         ? cat.products.filter(p => p.subcat === activeSubcat)
         : cat.products;
 
-      // Sort
       if (sortVal === 'name-asc')   products = [...products].sort((a,b) => a.name.localeCompare(b.name));
       if (sortVal === 'name-desc')  products = [...products].sort((a,b) => b.name.localeCompare(a.name));
 
-      // Update count label
       const subLabel = activeSubcat
         ? cat.subcats.find(s => s.key === activeSubcat)?.label || cat.name
         : cat.name;
@@ -379,7 +336,6 @@
         return;
       }
 
-      // If showing all, group by subcategory
       if (!activeSubcat) {
         cat.subcats.forEach(sc => {
           const group = products.filter(p => p.subcat === sc.key);
@@ -392,9 +348,6 @@
       bindCardClicks(grid);
     }
 
-    /* ============================================================
-       FULL PAGE RENDER  (hero + tabs + grid)
-       ============================================================ */
     let currentSubcat = '';
     let currentSearchQuery = '';
 
@@ -405,7 +358,6 @@
       currentSubcat = subcatKey;
       const sortVal = document.getElementById('sort-select')?.value || 'default';
 
-      // Restore subcat tabs wrapper if previously hidden by search
       const tabsWrapper = document.getElementById('subcat-tabs-wrapper');
       if (tabsWrapper) tabsWrapper.style.display = '';
 
@@ -414,11 +366,6 @@
       renderGrid(cat, subcatKey, sortVal);
     }
 
-    /* ============================================================
-       UNIVERSAL SEARCH ENGINE
-       Searches across ALL products in all categories.
-       Excludes any products that do NOT match the keyword query.
-       ============================================================ */
     function searchCatalog(query) {
       const q = (query || '').trim().toLowerCase();
       currentSearchQuery = q;
@@ -436,7 +383,6 @@
       });
       const matches = [];
 
-      // Filter all real categories (skip the server-built 'search' pseudo-category)
       Object.keys(CATEGORY_DATA).forEach(catSlug => {
         if (catSlug === 'search') return;
         const cat = CATEGORY_DATA[catSlug];
@@ -453,8 +399,6 @@
           const pName   = p.name || '';
           const pSubcat = subcatLabels[p.subcat] || p.subcat || '';
 
-          // Product MUST match all query tokens in item name or subcategory label
-          // (never parent category name, e.g. "Pen & Paper", or long descriptions).
           const nameMatched = wordRegexes.every(re => re.test(pName));
           const isMatch = nameMatched || wordRegexes.every(re =>
             re.test(pName) || re.test(pSubcat)
@@ -473,7 +417,6 @@
 
       matches.sort((a, b) => b._nameMatch - a._nameMatch);
 
-      // Update Hero banner with search statistics
       const titleEl       = document.getElementById('hero-title');
       const breadcrumbEl  = document.getElementById('hero-breadcrumb-current');
       const descEl        = document.getElementById('hero-desc');
@@ -490,13 +433,11 @@
 
       document.title = `Search: "${query.trim()}" | CreativeKit3A`;
 
-      // Update sort bar indicators
       const showingCountEl  = document.getElementById('showing-count');
       const showingSubcatEl = document.getElementById('showing-subcat');
       if (showingCountEl)  showingCountEl.textContent  = matches.length;
       if (showingSubcatEl) showingSubcatEl.textContent = `matching "${query.trim()}"`;
 
-      // Render results grid
       const grid = document.getElementById('cat-product-grid');
       if (!grid) return;
       grid.innerHTML = '';
@@ -506,7 +447,6 @@
         return;
       }
 
-      // Apply sorting
       const sortVal = document.getElementById('sort-select')?.value || 'default';
       let sortedMatches = [...matches];
       if (sortVal === 'name-asc')  sortedMatches.sort((a,b) => a.name.localeCompare(b.name));
@@ -516,12 +456,8 @@
       bindCardClicks(grid);
     }
 
-    /* ============================================================
-       INIT & EVENT LISTENERS
-       ============================================================ */
     const slugKey = getCategorySlug();
 
-    // Sort dropdown change listener
     document.getElementById('sort-select')?.addEventListener('change', function () {
       if (currentSearchQuery) {
         searchCatalog(currentSearchQuery);
@@ -530,7 +466,6 @@
       }
     });
 
-    // Search input (live filter across whole catalog)
     const searchInput = document.getElementById('navbar-search-input') || document.getElementById('cat-search-input');
     if (searchInput) {
       searchInput.addEventListener('input', function () {
@@ -546,7 +481,6 @@
       });
     }
 
-    // Check URL parameters for ?s=... or ?q=... on initial page load
     const urlParams   = new URLSearchParams(window.location.search);
     const searchParam = urlParams.get('s') || urlParams.get('q');
 
@@ -554,7 +488,6 @@
       if (searchInput) searchInput.value = searchParam;
       searchCatalog(searchParam);
     } else {
-      // ?subcat=<key> (the category menu's subcategory links) opens on that subcategory's tab
       const urlSub  = urlParams.get('subcat') || '';
       const initSub = (CATEGORY_DATA[slugKey]?.subcats || []).some(sc => sc.key === urlSub) ? urlSub : '';
       renderPage(slugKey, initSub);

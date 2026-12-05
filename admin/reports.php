@@ -1,20 +1,4 @@
 <?php
-/**
- * admin/reports.php — Executive Records Summary & System Reports
- * Demonstrates:
- *   - INNER JOIN: Active products joined with categories
- *   - LEFT JOIN: Categories with product counts (including empty categories)
- *   - RIGHT JOIN: Staff users joined with quote assignments (including staff with 0 quotes)
- *   - Column and table aliases using AS
- *   - String formatting using CONCAT()
- *   - WHERE, LIKE, and ORDER BY clauses
- *   - Arithmetic operators for pipeline valuation and metrics
- *   - switch statement for report mode handling
- * Dedicated Assets:
- *   - CSS: /assets/css/reports.css
- *   - JS:  /assets/js/reports.js
- */
-
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../auth/guard.php';
 
@@ -25,9 +9,6 @@ $extra_js   = ['/assets/js/reports.js'];
 
 $report_mode = $_GET['tab'] ?? 'summary';
 
-// -------------------------------------------------------------
-// Report Data Queries (SQL Joins & Formatting Requirements)
-// -------------------------------------------------------------
 $category_summary = [];
 $staff_performance= [];
 $active_catalog   = [];
@@ -37,11 +18,6 @@ $total_estimated_pipeline = 0;
 
 if ($pdo) {
 
-    // =========================================================
-    // 1. LEFT JOIN: All categories with product aggregates
-    //    Demonstrates: LEFT JOIN, GROUP BY, ORDER BY, AS aliases
-    //    Includes categories that currently have 0 products!
-    // =========================================================
     $left_join_sql = "SELECT 
                           c.id AS category_id,
                           c.name AS category_name,
@@ -58,11 +34,6 @@ if ($pdo) {
                       ORDER BY product_count DESC, c.name ASC";
     $category_summary = $pdo->query($left_join_sql)->fetchAll();
 
-    // =========================================================
-    // 2. RIGHT JOIN: All staff members with quote assignments
-    //    Demonstrates: RIGHT JOIN, CONCAT(), AS aliases, GROUP BY
-    //    Includes staff members who currently have 0 assigned quotes!
-    // =========================================================
     $right_join_sql = "SELECT 
                            u.id AS user_id,
                            CONCAT(u.first_name, ' ', u.last_name) AS staff_name,
@@ -78,10 +49,6 @@ if ($pdo) {
                        ORDER BY assigned_quotes DESC, staff_name ASC";
     $staff_performance = $pdo->query($right_join_sql)->fetchAll();
 
-    // =========================================================
-    // 3. INNER JOIN: Active products joined with category names
-    //    Demonstrates: INNER JOIN, CONCAT(), WHERE, ORDER BY, AS
-    // =========================================================
     $inner_join_sql = "SELECT 
                            p.id AS product_id,
                            p.name AS product_name,
@@ -97,9 +64,6 @@ if ($pdo) {
     $active_catalog = $pdo->query($inner_join_sql)->fetchAll();
     $total_catalog_items = count($active_catalog);
 
-    // =========================================================
-    // 4. Quote Pipeline Breakdown
-    // =========================================================
     $pipeline_sql = "SELECT 
                          status, 
                          COUNT(*) AS quote_count,
@@ -108,10 +72,9 @@ if ($pdo) {
                      GROUP BY status";
     $status_pipeline = $pdo->query($pipeline_sql)->fetchAll();
 
-    // Calculate pipeline metric arithmetic
     foreach ($status_pipeline as $pipe) {
         if ($pipe['status'] === 'accepted' || $pipe['status'] === 'quoted') {
-            $total_estimated_pipeline += (int)$pipe['total_units'] * 125.0; // average merchandise price estimate
+            $total_estimated_pipeline += (int)$pipe['total_units'] * 125.0;
         }
     }
 }
@@ -124,7 +87,6 @@ include __DIR__ . '/../includes/head.php';
 <main class="reports-wrapper">
   <div class="container">
 
-    <!-- Page Header & Print/Export Actions -->
     <header class="reports-header">
       <div>
         <nav class="breadcrumb-nav" aria-label="Breadcrumb">
@@ -146,7 +108,6 @@ include __DIR__ . '/../includes/head.php';
       </div>
     </header>
 
-    <!-- Report Mode Navigation Tabs -->
     <div class="report-tabs no-print">
       <a href="<?= BASE_URL ?>/admin/reports.php?tab=summary" class="report-tab <?= ($report_mode === 'summary') ? 'active' : '' ?>">
         <i class="fas fa-chart-pie"></i> Complete Summary
@@ -162,7 +123,6 @@ include __DIR__ . '/../includes/head.php';
       </a>
     </div>
 
-    <!-- Summary KPI Highlights (Arithmetic Operators Demonstration) -->
     <section class="report-kpi-grid">
       <div class="report-kpi-card">
         <div class="kpi-tag"><i class="fas fa-check-circle" style="color:var(--success);"></i> Active Merchandise</div>
@@ -183,9 +143,6 @@ include __DIR__ . '/../includes/head.php';
       </div>
     </section>
 
-    <!-- =========================================================
-         SECTION 1: CATEGORY BREAKDOWN (Demonstrates LEFT JOIN)
-         ========================================================= -->
     <?php if ($report_mode === 'summary' || $report_mode === 'categories'): ?>
       <section class="report-section" id="section-categories">
         <div class="section-title-wrap">
@@ -212,7 +169,6 @@ include __DIR__ . '/../includes/head.php';
             <tbody>
               <?php foreach ($category_summary as $cat): ?>
                 <?php 
-                  // Calculate percentage share arithmetic
                   $pct = ($total_catalog_items > 0) ? round(($cat['product_count'] / $total_catalog_items) * 100, 1) : 0;
                 ?>
                 <tr class="report-row">
@@ -251,9 +207,6 @@ include __DIR__ . '/../includes/head.php';
       </section>
     <?php endif; ?>
 
-    <!-- =========================================================
-         SECTION 2: STAFF ASSIGNMENTS (Demonstrates RIGHT JOIN)
-         ========================================================= -->
     <?php if ($report_mode === 'summary' || $report_mode === 'staff'): ?>
       <section class="report-section" id="section-staff">
         <div class="section-title-wrap">
@@ -317,9 +270,6 @@ include __DIR__ . '/../includes/head.php';
       </section>
     <?php endif; ?>
 
-    <!-- =========================================================
-         SECTION 3: ACTIVE CATALOG (Demonstrates INNER JOIN)
-         ========================================================= -->
     <?php if ($report_mode === 'summary' || $report_mode === 'catalog'): ?>
       <section class="report-section" id="section-catalog">
         <div class="section-title-wrap">

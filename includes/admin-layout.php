@@ -1,21 +1,10 @@
 <?php
-/**
- * includes/admin-layout.php — Opens the staff-portal shell:
- * fixed dark sidebar (collapsible: an icon rail on a desktop, a drawer under 1024px) + slim top header. Used by every page in admin/
- * (dashboard, products, product-form, quotes, reports) instead of the
- * storefront top bar / navbar. Close it with includes/admin-footer.php.
- *
- * Expects auth/guard.php to have run ($current_user_name, $current_user_role).
- * Optional: $admin_heading (string) — title shown in the top header.
- */
-
 $admin_current = basename($_SERVER['PHP_SELF']);
 $admin_heading = $admin_heading ?? 'Dashboard';
 $admin_user    = $current_user_name ?? ($_SESSION['user_name'] ?? 'User');
 $admin_role    = $current_user_role ?? ($_SESSION['user_role'] ?? 'staff');
 $admin_initials = strtoupper(implode('', array_map(fn($w) => mb_substr($w, 0, 1), array_slice(preg_split('/\s+/', trim($admin_user)), 0, 2))));
 
-// Live badge: quote requests still waiting for review
 $admin_new_quotes = 0;
 $admin_pdo = function_exists('get_db') ? get_db() : null;
 if ($admin_pdo) {
@@ -36,9 +25,6 @@ $admin_nav = [
 <div class="admin-shell" id="admin-shell">
   <script>try{if(localStorage.getItem('ck_staff_side_collapsed')==='1')document.getElementById('admin-shell').classList.add('sidebar-collapsed')}catch(e){}</script>
 
-  <!-- ============================================================
-       SIDEBAR
-       ============================================================ -->
   <aside class="admin-sidebar" id="admin-sidebar" aria-label="Staff portal navigation">
     <a href="<?= BASE_URL ?>/admin/dashboard.php" class="admin-brand">
       <img src="<?= BASE_URL ?>/assets/images/logo.png" alt="" class="admin-brand-logo">
@@ -94,9 +80,6 @@ $admin_nav = [
   </aside>
   <div class="admin-sidebar-overlay" id="admin-sidebar-overlay" aria-hidden="true"></div>
 
-  <!-- ============================================================
-       MAIN AREA
-       ============================================================ -->
   <div class="admin-main">
     <header class="admin-topbar">
       <button type="button" class="admin-menu-btn" id="admin-menu-btn" aria-label="Open navigation" title="Open navigation" aria-controls="admin-sidebar" aria-expanded="false">

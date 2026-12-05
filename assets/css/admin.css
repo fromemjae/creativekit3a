@@ -1,12 +1,3 @@
-/**
- * ============================================================
- * assets/css/admin.css — Staff Portal layout (all pages in admin/)
- * Sidebar + top header shell, distinct from the storefront Main UI.
- * Brand accents (orange #FF6B00) and the CreativeKit3A tokens from
- * style.css are kept; page-specific styles stay in each page's CSS.
- * ============================================================
- */
-
 :root {
   --admin-sidebar-w: 260px;
   --admin-topbar-h:  68px;
@@ -19,7 +10,7 @@
   --admin-side-bg:   linear-gradient(180deg, #1A1A1A 0%, #241509 100%);
   --admin-side-ink:  #C9CBD1;
   --admin-accent:    #FF6B00;
-  --admin-bar:       #E66000;   /* chart bars: 3:1 against white */
+  --admin-bar:       #E66000;
 }
 
 body.admin-body {
@@ -28,14 +19,12 @@ body.admin-body {
   min-height: 100vh;
 }
 
-/* ---- Shell ---- */
 .admin-shell {
   display: grid;
   grid-template-columns: var(--admin-sidebar-w) minmax(0, 1fr);
   min-height: 100vh;
 }
 
-/* ---- Sidebar ---- */
 .admin-sidebar {
   position: sticky;
   top: 0;
@@ -138,7 +127,6 @@ body.admin-body {
 .admin-nav-logout:hover { background: rgba(239, 68, 68, 0.12); color: #FCA5A5; }
 .admin-nav-logout:hover i { color: #FCA5A5; }
 
-/* ---- Main area ---- */
 .admin-main {
   display: flex;
   flex-direction: column;
@@ -227,12 +215,10 @@ body.admin-body {
 
 .admin-content { flex: 1; padding: 28px; }
 
-/* Page wrappers from the per-page CSS fill the content area */
 .admin-content > main { padding: 0; margin: 0; background: transparent; }
 .admin-content > main > .container,
 .admin-content .form-container { max-width: none; width: 100%; padding: 0; margin: 0; }
 
-/* Cards & tables on the cool admin background */
 .admin-body .kpi-card,
 .admin-body .dash-panel,
 .admin-body .filter-card,
@@ -254,7 +240,6 @@ body.admin-body {
   color: var(--admin-ink-3);
 }
 
-/* ---- Dashboard: quote pipeline chart (single series, horizontal bars) ---- */
 .pipeline-chart { display: flex; flex-direction: column; gap: 14px; padding: 6px 0 4px; }
 .pipeline-row {
   display: grid;
@@ -290,7 +275,6 @@ body.admin-body {
 .pipeline-summary strong { font-family: var(--font-display); font-size: 1.25rem; color: var(--admin-ink); }
 .pipeline-summary span { font-size: 0.75rem; color: var(--admin-ink-3); }
 
-/* ---- Responsive: off-canvas sidebar ---- */
 .admin-sidebar-overlay { display: none; }
 
 @media (max-width: 1024px) {
@@ -323,10 +307,6 @@ body.admin-body {
   .admin-footer { flex-direction: column; padding: 14px 16px; }
 }
 
-/* ---- Collapsible sidebar (desktop, 1025px and up) ----
-   The top bar's menu button folds the sidebar to an icon rail
-   (.admin-shell.sidebar-collapsed, remembered in localStorage).
-   Under 1025px the same button opens the off-canvas drawer above. */
 .admin-menu-btn { display: inline-flex; align-items: center; justify-content: center; flex: none; transition: border-color 0.2s ease, color 0.2s ease; }
 .admin-menu-btn:hover { border-color: var(--admin-accent); color: var(--admin-accent); }
 
@@ -338,7 +318,7 @@ body.admin-body {
   .admin-shell.sidebar-collapsed .admin-brand-text,
   .admin-shell.sidebar-collapsed .admin-nav-link > span:not(.admin-nav-badge) { display: none; }
   .admin-shell.sidebar-collapsed .admin-nav-title { height: 1px; padding: 0; margin: 12px 8px; overflow: hidden; color: transparent; background: rgba(255, 255, 255, 0.1); }
-  .admin-shell.sidebar-collapsed .admin-nav-title:first-child { display: none; }   /* the brand's rule already sits there */
+  .admin-shell.sidebar-collapsed .admin-nav-title:first-child { display: none; }
   .admin-shell.sidebar-collapsed .admin-nav-link { position: relative; justify-content: center; gap: 0; padding: 12px 0; }
   .admin-shell.sidebar-collapsed .admin-nav-link i { font-size: 1.05rem; }
   .admin-shell.sidebar-collapsed .admin-nav-badge { position: absolute; top: 3px; right: 4px; min-width: 18px; padding: 0 5px; font-size: 0.65rem; line-height: 16px; }
@@ -347,21 +327,17 @@ body.admin-body {
   .admin-shell { transition: none; }
 }
 
-/* ---- Readability (all staff pages) ---- */
-.admin-topbar-eyebrow { color: #B84A00; }                 /* orange text on white: 4.6:1 */
+.admin-topbar-eyebrow { color: #B84A00; }
 .admin-user-text small, .admin-footer, .admin-footer span { color: #5B5F6B; }
 .admin-avatar { color: #111; }
 .admin-search input:focus-visible { outline: 3px solid #1F2B4D; outline-offset: 2px; }
 .admin-visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Product list: variant count and photo status (admin/products.php) */
 .col-variants { white-space: nowrap; }
 .col-variants .variant-count { display: block; font-weight: 600; color: #1f2b4d; text-decoration: none; }
 .col-variants .variant-count:hover { text-decoration: underline; }
 .col-variants .variant-photos { display: block; font-size: 0.8125rem; color: #5B5F6B; }
 .col-variants .variant-photos.is-missing { color: #B84A00; }
 
-/* every wide admin table scrolls inside its own box on a narrow screen (quotes, reports, products);
-   the page itself never scrolls sideways (body overflow-x is hidden), so without this the last columns were cut off */
 .table-responsive { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .table-responsive > table { min-width: 640px; }

@@ -1,28 +1,17 @@
 <?php
-/**
- * admin/dashboard.php — Role-Based Administrative Dashboard
- * Protected route: requires authentication.
- * Look: the super admin console's components (assets/css/super-admin.css): a navy overview with live
- * counts, jump links, then sections for the quote pipeline, recent requests, the catalogue and activity.
- *   - JS: /assets/js/dashboard.js (the activity filter)
- */
-
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../auth/guard.php';
 require_once __DIR__ . '/../includes/bulk-bar.php';
-require_once __DIR__ . '/../config/quotes.php';   // quote_quantity_label(): "50–99", "1,000+"
+require_once __DIR__ . '/../config/quotes.php';
 
 $page_title    = 'Dashboard | CreativeKit3A';
-$extra_css     = ['/assets/css/admin.css', '/assets/css/super-admin.css', '/assets/css/bulk-actions.css'];   // the super admin console's components
+$extra_css     = ['/assets/css/admin.css', '/assets/css/super-admin.css', '/assets/css/bulk-actions.css'];
 $admin_heading = 'Dashboard';
 $extra_js      = ['/assets/js/dashboard.js', '/assets/js/bulk-actions.js'];
-$console_head  = true;   // includes/head.php: Mona Sans, page metas and the entrance line, as on the console
+$console_head  = true;
 
 $flash = get_flash();
 
-// -------------------------------------------------------------
-// Live Database Queries for Dashboard Metrics
-// -------------------------------------------------------------
 $total_products    = 0;
 $active_products   = 0;
 $total_quotes      = 0;
@@ -32,42 +21,34 @@ $total_staff       = 0;
 $assigned_to_me    = 0;
 $recent_quotes     = [];
 $recent_activities = [];
-$pipeline          = [];   // status => ['count' => n, 'units' => n]
+$pipeline          = [];
 $pipeline_units    = 0;
 
 if ($pdo) {
-    // 1. Total products count
     $stmt = $pdo->query('SELECT COUNT(*) FROM products');
     $total_products = (int)$stmt->fetchColumn();
 
-    // 2. Active products count
     $stmt = $pdo->query("SELECT COUNT(*) FROM products WHERE status = 'active'");
     $active_products = (int)$stmt->fetchColumn();
 
-    // 3. Total quotes count
     $stmt = $pdo->query('SELECT COUNT(*) FROM quote_requests');
     $total_quotes = (int)$stmt->fetchColumn();
 
-    // 4. New / unreviewed quotes count
     $stmt = $pdo->query("SELECT COUNT(*) FROM quote_requests WHERE status = 'new'");
     $new_quotes = (int)$stmt->fetchColumn();
 
-    // 5. Total top-level categories
     $stmt = $pdo->query('SELECT COUNT(*) FROM categories WHERE parent_id IS NULL');
     $total_categories = (int)$stmt->fetchColumn();
 
-    // 6. Total active staff members
     $stmt = $pdo->query("SELECT COUNT(*) FROM users WHERE role = 'staff' AND is_active = 1");
     $total_staff = (int)$stmt->fetchColumn();
 
-    // 7. Quotes assigned specifically to current staff member
     if (!$is_admin) {
         $stmt = $pdo->prepare('SELECT COUNT(*) FROM quote_requests WHERE assigned_to = :uid');
         $stmt->execute([':uid' => $current_user_id]);
         $assigned_to_me = (int)$stmt->fetchColumn();
     }
 
-    // 8. Recent Quote Requests (with product name join)
     $stmt = $pdo->query('SELECT q.*, p.name AS product_name 
                          FROM quote_requests AS q 
                          LEFT JOIN products AS p ON q.product_id = p.id 
@@ -75,7 +56,6 @@ if ($pdo) {
                          LIMIT 5');
     $recent_quotes = $stmt->fetchAll();
 
-    // 9. Recent Activity Log (demonstrating CONCAT and LEFT JOIN)
     $stmt = $pdo->query("SELECT a.*, 
                                 CONCAT(u.first_name, ' ', u.last_name) AS user_full_name,
                                 u.role AS user_role
@@ -85,7 +65,6 @@ if ($pdo) {
                          LIMIT 8");
     $recent_activities = $stmt->fetchAll();
 
-    // 10. Quote pipeline: requests and units per workflow status (GROUP BY)
     foreach (['new', 'reviewing', 'quoted', 'accepted', 'declined'] as $st) {
         $pipeline[$st] = ['count' => 0, 'units' => 0];
     }
@@ -97,7 +76,6 @@ if ($pdo) {
         $pipeline_units += (int)$row['units'];
     }
 
-    // 11. Catalogue: variants and how many have their own photo
     $catalog = $pdo->query("SELECT COUNT(*) AS variants,
                                    SUM(image LIKE '/assets/images/products/%') AS photos
                             FROM product_variants")->fetch();
@@ -115,7 +93,6 @@ include __DIR__ . '/../includes/head.php';
 <body class="admin-body">
 <?php include __DIR__ . '/../includes/admin-layout.php'; ?>
 
-<!-- Staff dashboard, in the super admin console's look: navy overview, jump links, sections of cards -->
 <main class="sa" id="sa-main">
 
   <?php if ($flash): ?>
@@ -125,7 +102,6 @@ include __DIR__ . '/../includes/head.php';
     </div>
   <?php endif; ?>
 
-  <!-- 1. Overview -->
   <section class="sa-hero" data-enter aria-labelledby="dash-title">
     <div class="wrap">
     <div class="sa-hero__text">
@@ -179,7 +155,6 @@ include __DIR__ . '/../includes/head.php';
     <?php if ($is_admin): ?><a href="<?= BASE_URL ?>/admin/super-admin.php"><i class="fas fa-user-shield" aria-hidden="true"></i> Super admin</a><?php endif; ?>
   </nav>
 
-  <!-- 2. Quote pipeline -->
   <section class="sa-section" id="pipeline" aria-labelledby="pipeline-h">
     <div class="wrap">
     <div class="sa-section__head">
@@ -203,7 +178,6 @@ include __DIR__ . '/../includes/head.php';
     </div>
   </section>
 
-  <!-- 3. Recent quote requests -->
   <section class="sa-section" id="recent" aria-labelledby="recent-h">
     <div class="wrap">
     <div class="sa-section__head">
@@ -215,7 +189,7 @@ include __DIR__ . '/../includes/head.php';
     </div>
     <?php if ($recent_quotes): ?>
       <div class="sa-card sa-cat-gaps">
-        <?php // the checklist: tick requests, then set their status, assign them or delete them (the last two for admins)
+        <?php
         $bulk_opts = ['Set the status' => ['status:new' => 'New', 'status:reviewing' => 'Reviewing', 'status:quoted' => 'Quoted', 'status:accepted' => 'Accepted', 'status:declined' => 'Declined']];
         if ($is_admin && $pdo) {
             $assign = ['assign:none' => 'Unassigned'];
@@ -249,7 +223,6 @@ include __DIR__ . '/../includes/head.php';
     </div>
   </section>
 
-  <!-- 4. Activity -->
   <section class="sa-section" id="activity" aria-labelledby="activity-h">
     <div class="wrap">
     <div class="sa-section__head">

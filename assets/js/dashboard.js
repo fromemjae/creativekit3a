@@ -1,14 +1,3 @@
-/**
- * ============================================================
- * assets/js/dashboard.js — Dedicated JavaScript for Dashboard
- * Paired with: /admin/dashboard.php
- * Demonstrates:
- *   - 'input' event: Real-time search/filtering of activity items
- *   - 'click' event: Clear filter button
- *   - 'mouseover' / 'mouseout' events: KPI card elevation micro-interactions
- * ============================================================
- */
-
 'use strict';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -18,15 +7,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const activityItems  = document.querySelectorAll('.activity-item');
   const noMatchMsg     = document.getElementById('activity-no-match');
 
-  // ============================================================
-  // 1. Real-Time Filter for Activity Log (input event)
-  //    Filters items instantaneously as user types.
-  // ============================================================
   if (activityFilter) {
     activityFilter.addEventListener('input', function () {
       const term = this.value.trim().toLowerCase();
 
-      // Show/hide clear 'x' icon
       if (clearFilterBtn) {
         clearFilterBtn.style.display = term ? 'block' : 'none';
       }
@@ -49,7 +33,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    // Clear filter on button click
     if (clearFilterBtn) {
       clearFilterBtn.addEventListener('click', () => {
         activityFilter.value = '';
@@ -59,9 +42,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // ============================================================
-  // 2. Micro-interactions on KPI Cards (mouseover & mouseout)
-  // ============================================================
   const kpiCards = document.querySelectorAll('.kpi-card');
   kpiCards.forEach((card) => {
     card.addEventListener('mouseover', () => {

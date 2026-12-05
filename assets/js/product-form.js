@@ -1,16 +1,3 @@
-/**
- * ============================================================
- * assets/js/product-form.js — Dedicated JavaScript for Product Form
- * Paired with: /admin/product-form.php
- * Demonstrates:
- *   - 'submit' event: Client-side validation blocking invalid submissions
- *   - 'change' event: Dependent category selection auto-suggesting SKU & specs
- *   - 'change' event: Real-time image preview switcher
- *   - 'click' event: SKU auto-generator
- *   - 'input' event: Real-time error clearing
- * ============================================================
- */
-
 'use strict';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -30,9 +17,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const clientErrorBox  = document.getElementById('client-form-error');
   const clientErrorList = document.getElementById('client-error-list');
 
-  // SKU prefix & spec suggestions come from the categories table
-  // (sku_prefix / default_specs, inherited from the parent category),
-  // printed by admin/product-form.php as data-prefix / data-spec.
   function categoryHelper(option) {
     if (!option) return null;
     const prefix = option.getAttribute('data-prefix') || '';
@@ -41,10 +25,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
 
-  // ============================================================
-  // 1. Dependent Category Handler (Event 3: 'change')
-  //    Suggests SKU prefix and spec details dynamically.
-  // ============================================================
   if (catSelect) {
     catSelect.addEventListener('change', function () {
       const selectedOption = this.options[this.selectedIndex];
@@ -52,14 +32,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (helper) {
 
-        // Suggest SKU if empty or default
         if (helper.prefix && skuInput && (!skuInput.value || skuInput.value.startsWith('PRD-'))) {
           const rand = Math.floor(100 + Math.random() * 900);
           skuInput.value = `${helper.prefix}-${rand}`;
           skuInput.classList.remove('is-invalid');
         }
 
-        // Suggest specs if empty
         if (helper.spec && specsInput && !specsInput.value.trim()) {
           specsInput.value = helper.spec;
         }
@@ -67,9 +45,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ============================================================
-  // 2. Real-Time Image Preview Switcher (Event 3: 'change')
-  // ============================================================
   const updateProductPreviewFromSelect = () => {
     if (!imageSelect || !livePreviewImg) return;
     const selectedPath = imageSelect.value;
@@ -129,9 +104,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ============================================================
-  // 3. Random SKU Generator (Event 1: 'click')
-  // ============================================================
   if (genSkuBtn && skuInput) {
     genSkuBtn.addEventListener('click', () => {
       const selectedOption = catSelect ? catSelect.options[catSelect.selectedIndex] : null;
@@ -142,15 +114,11 @@ document.addEventListener('DOMContentLoaded', () => {
       skuInput.value = `${prefix}-${rand}`;
       skuInput.classList.remove('is-invalid');
 
-      // Visual flash
       skuInput.style.borderColor = 'var(--orange-primary)';
       setTimeout(() => skuInput.style.borderColor = '', 400);
     });
   }
 
-  // ============================================================
-  // 4. Input Error Clearing (Event 4: 'input')
-  // ============================================================
   [nameInput, catSelect, skuInput, priceInput].forEach((input) => {
     if (input) {
       input.addEventListener('input', () => {
@@ -161,21 +129,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // ============================================================
-  // 5. Client-Side Form Validation (Event 2: 'submit')
-  //    REQUIRED: Blocks submission, validates inputs, shows feedback.
-  // ============================================================
   if (productForm) {
     productForm.addEventListener('submit', (e) => {
       let isValid = true;
       const errorList = [];
 
-      // Reset error styles
       document.querySelectorAll('.field-error').forEach(span => span.textContent = '');
       document.querySelectorAll('.form-control').forEach(ctrl => ctrl.classList.remove('is-invalid'));
       if (clientErrorBox) clientErrorBox.style.display = 'none';
 
-      // 1. Name validation (>= 3 chars)
       const nameVal = nameInput ? nameInput.value.trim() : '';
       if (!nameVal || nameVal.length < 3) {
         isValid = false;
@@ -185,7 +147,6 @@ document.addEventListener('DOMContentLoaded', () => {
         errorList.push('Product name is required (minimum 3 characters).');
       }
 
-      // 2. Category validation
       const catVal = catSelect ? catSelect.value : '';
       if (!catVal || catVal === '0') {
         isValid = false;
@@ -195,7 +156,6 @@ document.addEventListener('DOMContentLoaded', () => {
         errorList.push('Pick a section, then a category inside it.');
       }
 
-      // 3. SKU validation
       const skuVal = skuInput ? skuInput.value.trim() : '';
       const skuRegex = /^[A-Za-z0-9-_]{3,30}$/;
       if (!skuVal) {
@@ -212,7 +172,6 @@ document.addEventListener('DOMContentLoaded', () => {
         errorList.push('SKU format is invalid (letters, numbers, dashes only).');
       }
 
-      // 4. Price validation (numeric, > 0)
       const priceVal = priceInput ? parseFloat(priceInput.value) : 0;
       if (isNaN(priceVal) || priceVal <= 0) {
         isValid = false;
@@ -228,7 +187,6 @@ document.addEventListener('DOMContentLoaded', () => {
         errorList.push('Base unit price must be ₱1,000,000 or less.');
       }
 
-      // If invalid, block form submission and show feedback
       if (!isValid) {
         e.preventDefault();
 
@@ -246,7 +204,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return false;
       }
 
-      // If valid, show loading on submit button
       if (saveBtn) {
         saveBtn.disabled = true;
         saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving to Database...';
@@ -256,7 +213,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
 });
 
-/* ---------- Variants: photo previews and the 70-word description limit (delegated: rows can be added later) */
 document.addEventListener('DOMContentLoaded', () => {
   const base = window.BASE_URL || '';
   document.addEventListener('change', (e) => {
@@ -270,7 +226,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (el.value) {
       img.src = (/^https?:/.test(el.value) ? '' : base) + el.value;
     } else {
-      img.src = document.getElementById('img-live-preview')?.src || img.src;   // "Use the product's photo"
+      img.src = document.getElementById('img-live-preview')?.src || img.src;
     }
   });
 
@@ -291,7 +247,6 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   document.querySelectorAll('textarea[data-max-words]').forEach(bindWords);
 
-  /* ---------- Step 1 → 2: the category list shows only the chosen section's categories */
   const section = document.getElementById('prod-section');
   const cat = document.getElementById('prod-category');
   if (section && cat) {
@@ -309,7 +264,6 @@ document.addEventListener('DOMContentLoaded', () => {
     filter(true);
   }
 
-  /* ---------- Step 4 (adding a product): add and remove variant rows */
   const rows = document.getElementById('pf-variant-rows');
   const tpl = document.getElementById('pf-variant-row-tpl');
   const addBtn = document.getElementById('btn-add-variant-row');
@@ -331,7 +285,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!rm) return;
       const row = rm.closest('.pf-variant-row');
       if (rows.querySelectorAll('.pf-variant-row').length === 1) {
-        // the last row empties instead of going
         row.querySelectorAll('input:not([type=file]), textarea').forEach((f) => { f.value = ''; });
         row.querySelectorAll('input[type=file]').forEach((f) => { f.value = ''; });
         row.querySelectorAll('select').forEach((f) => { f.selectedIndex = 0; f.dispatchEvent(new Event('change', { bubbles: true })); });

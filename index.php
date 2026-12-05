@@ -1,13 +1,4 @@
 <?php
-/**
- * index.php — Storefront homepage (CreativeKit3A design system)
- * Hero (the range on the stage, from hero_banners), best sellers (featured products),
- * how an order works (pinned chapters), about, then the shared close and footer.
- *
- * Dedicated Assets:
- *   - CSS: /assets/css/home.css
- */
-
 require_once __DIR__ . '/config/db.php';
 
 function homepage_image_url(string $path): string
@@ -26,14 +17,12 @@ $title      = 'CreativeKit3A: corporate giveaways with your logo, Manila';
 $meta_desc  = 'Jackets, tumblers, bags, gadgets and gift sets printed, engraved or embroidered with your company logo. A quote within 24 hours, from Tondo, Manila.';
 $extra_css  = ['/assets/css/home.css'];
 $use_moment = 'pinned-chapters';
-$footer_hide_payments = true;   // the About section shows the payment marks on this page
+$footer_hide_payments = true;
 
 $featured_products = [];
 $hero_banners      = [];
 if ($pdo) {
     try {
-        // OUR PRODUCTS: featured active products
-        // (INNER JOIN subcategory, LEFT JOIN parent category + variants, AS aliases)
         $featured_products = $pdo->query(
             "SELECT p.id, p.name, p.slug, p.price_min, p.image, p.description,
                     c.slug AS subcat_slug,
@@ -49,7 +38,6 @@ if ($pdo) {
              LIMIT 8"
         )->fetchAll();
 
-        // Hero carousel slides (hero_banners LEFT JOIN the promoted product for the link)
         $hero_banners = $pdo->query(
             "SELECT b.id, b.eyebrow, b.title, b.subtitle, b.body, b.image,
                     p.slug AS product_slug, sc.slug AS subcat_slug,
@@ -73,24 +61,12 @@ if ($pdo) {
 include __DIR__ . '/includes/head.php';
 ?>
 <body>
-<!-- type: product (corporate giveaways, sold by quote)
-     deal: hero product (the range: the three hero_banners cut-outs on the stage), nav nav-mega, close close-photo
-     dealt, built as the close-word head row (no photograph without baked-in text), footer footer-columns,
-     rhythm dark-band (#about), buttons solid, mark: the client's own logo; palette: the client's orange on its
-     warm white (start.mjs brand), type bricolage (Fraunces dealt first clashes with the heavy geometric wordmark)
-     moments: pinned-chapters in #how (the three steps of an order)
-     restyle (2026-11-23): palette white-navy-tab dealt for a shop, built from the client's own orange through
-     start.mjs brand (bg #ffffff, ink navy #1f2b4d, accent #ff6b00, surface #fff1e6): navy is the orange's complement,
-     so the page runs orange, white and navy; type mona (Mona Sans; Instrument Serif dealt first: its calm editorial
-     voice works against the lively brief and the heavy wordmark); rhythm brand-band: white, white, white (#how, its frame peach), orange (#about),
-     then the navy footer (footer-dark, dealt from the product list); the header carries the old home menu again (categories, subcategories, products on hover) -->
 <?php
 include __DIR__ . '/includes/topbar.php';
 include __DIR__ . '/includes/navbar.php';
 
 ?>
 
-  <!-- HERO: the range on the stage (hero_banners), the head row above it -->
   <section class="hero hero--product" data-enter aria-labelledby="hero-h">
     <div class="wrap"><div class="hero-text hero__in">
       <div class="hero__head">
@@ -116,7 +92,6 @@ include __DIR__ . '/includes/navbar.php';
     </div></div>
   </section>
 
-  <!-- BEST SELLERS: featured products (products.is_featured); the categories are in the navy bar above -->
   <section class="section" id="products" aria-labelledby="products-heading">
     <div class="wrap">
       <div class="section-head section-head--row">
@@ -128,7 +103,7 @@ include __DIR__ . '/includes/navbar.php';
       <div class="grid ck-cards">
         <?php foreach ($featured_products as $prod):
           $prod_url = product_url($prod['cat_slug'], $prod['subcat_slug'], $prod['slug'], (int)$prod['variant_count']); ?>
-          <?php $prod_img = homepage_image_url($prod['image'] ?: '/assets/images/placeholder.png');   // the smaller WebP copy when there is one
+          <?php $prod_img = homepage_image_url($prod['image'] ?: '/assets/images/placeholder.png');
                 $prod_price = ((float)$prod['price_min'] > 0) ? 'From ₱' . number_format((float)$prod['price_min'], 2) . ' each' : 'Price on request'; ?>
           <div class="card ck-card product-card span-3" data-product-id="<?= (int)$prod['id'] ?>">
             <a class="ck-card__link" href="<?= e(url($prod_url)) ?>">
@@ -144,7 +119,6 @@ include __DIR__ . '/includes/navbar.php';
     </div>
   </section>
 
-  <!-- HOW AN ORDER WORKS: pinned-chapters, three steps, one picture each -->
   <section class="section" id="how" style="--h: 2" data-moment="pinned-chapters" aria-labelledby="how-h">
     <div class="wrap mo-pc__grid">
       <div class="mo-pc__text">
@@ -171,8 +145,6 @@ include __DIR__ . '/includes/navbar.php';
     </div>
   </section>
 
-  <!-- ABOUT: the page's one brand band (flat orange). A split on the page's shared line: the story and two
-       white cards left (columns 1-5), the range photograph right (7-12); the pair centred in the screen. -->
   <section class="section ground-brand ck-about" id="about" aria-labelledby="corporate-heading">
     <div class="wrap grid">
       <div class="span-5 split-col ck-about__text">

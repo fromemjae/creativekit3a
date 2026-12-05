@@ -1,12 +1,3 @@
-/**
- * assets/js/bulk-actions.js — the checklist on the product and quote tables (includes/bulk-bar.php)
- *
- * Every form[data-bulk] owns the row boxes that name it (input.bulk-check[form=id]). "Select all" ticks the rows
- * that are shown (a search or filter may hide some); the bar counts the ticked rows and highlights them.
- *   - Apply runs the chosen action (status, homepage, assign) on the ticked rows.
- *   - "Delete selected" (admins) deletes the ticked rows in one go, after a dialog that lists them.
- * Rows hidden by a filter are unticked before sending, so only what is on screen is changed.
- */
 (function () {
   'use strict';
 
@@ -17,7 +8,6 @@
   const nameOf = (box) => (box.getAttribute('aria-label') || '').replace(/^Select /, '');
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  /* one dialog for every table: "Delete 3 products?", the names, Cancel / Delete */
   let dialog;
   function askDelete(names, noun) {
     if (!dialog) {
@@ -90,14 +80,12 @@
     });
     clear?.addEventListener('click', () => { boxes().forEach((b) => { b.checked = false; }); update(); });
 
-    // a filter or search that hides rows changes what "all" means: recount when the table changes
     const table = boxes()[0]?.closest('table, ul, .bulk-list');
     if (table) new MutationObserver(update).observe(table, { attributes: true, subtree: true, attributeFilter: ['style', 'hidden'] });
     document.addEventListener('input', () => setTimeout(update, 0));
 
     const onlyShown = () => boxes().forEach((b) => { if (!shown(b)) b.checked = false; });
 
-    // Apply: the chosen action on the ticked rows
     form.addEventListener('submit', (e) => {
       onlyShown();
       if (!ticked().length || !action.value) { e.preventDefault(); update(); return; }
@@ -105,14 +93,13 @@
       apply.textContent = 'Applying…';
     });
 
-    // Delete selected: ask in the dialog, then send bulk_action=delete for the ticked rows
     del?.addEventListener('click', async () => {
       onlyShown();
       const rows = ticked();
       if (!rows.length) return update();
       const ok = await askDelete(rows.map(nameOf), noun);
       if (!ok) { del.focus(); return; }
-      action.disabled = true;                       // the dropdown's choice is not sent
+      action.disabled = true;
       const hidden = document.createElement('input');
       hidden.type = 'hidden'; hidden.name = 'bulk_action'; hidden.value = 'delete';
       form.appendChild(hidden);

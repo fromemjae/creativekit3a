@@ -1,15 +1,3 @@
-/**
- * ============================================================
- * assets/js/products.js — Dedicated JavaScript for Product Catalog
- * Paired with: /admin/products.php
- * Demonstrates:
- *   - 'click' event: Delete confirmation modal with cancel prevention
- *   - 'input' event: Real-time instant client-side table filter
- *   - 'change' event: Category and status dropdown filtering
- *   - 'mouseover' / 'mouseout': Interactive row & spec preview
- * ============================================================
- */
-
 'use strict';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -24,11 +12,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const noMatchesBox   = document.getElementById('dynamic-no-matches');
   const productsTable  = document.getElementById('products-table');
 
-  // ============================================================
-  // 1. DELETE CONFIRMATION MODAL (Event 1: 'click')
-  //    Intercepts click, opens custom confirmation dialog.
-  //    Canceling prevents deletion. Confirming proceeds.
-  // ============================================================
   const deleteModal    = document.getElementById('delete-confirm-modal');
   const modalProdName  = document.getElementById('modal-del-prod-name');
   const modalProdSku   = document.getElementById('modal-del-prod-sku');
@@ -36,7 +19,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const cancelDelBtn   = document.getElementById('btn-cancel-del');
   const closeDelBtn    = document.getElementById('btn-close-del-modal');
 
-  // Open modal on delete button click
   document.querySelectorAll('.btn-open-delete-modal').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
@@ -52,13 +34,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (deleteModal) {
         deleteModal.classList.add('active');
-        document.getElementById('btn-cancel-del')?.focus();   // keyboard users start in the window, on the safe choice
+        document.getElementById('btn-cancel-del')?.focus();
         document.body.style.overflow = 'hidden';
       }
     });
   });
 
-  // Cancel deletion (Prevents deletion)
   function closeDeleteModal() {
     if (deleteModal) {
       deleteModal.classList.remove('active');
@@ -79,17 +60,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Close modal with Escape key
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && deleteModal && deleteModal.classList.contains('active')) {
       closeDeleteModal();
     }
   });
 
-  // ============================================================
-  // 2. Real-Time Table Search (Event 4: 'input')
-  //    Filters table rows dynamically as the user types.
-  // ============================================================
   function performClientFilter() {
     const term = searchInput ? searchInput.value.trim().toLowerCase() : '';
     const selectedCat = catSelect ? catSelect.value : '0';
@@ -151,9 +127,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ============================================================
-  // 3. Category & Status Dynamic Filter (Event 3: 'change')
-  // ============================================================
   if (catSelect) {
     catSelect.addEventListener('change', performClientFilter);
   }
@@ -161,9 +134,6 @@ document.addEventListener('DOMContentLoaded', () => {
     statusSelect.addEventListener('change', performClientFilter);
   }
 
-  // ============================================================
-  // 4. Interactive Row Micro-interactions (mouseover / mouseout)
-  // ============================================================
   productRows.forEach((row) => {
     row.addEventListener('mouseover', () => {
       row.style.boxShadow = 'inset 3px 0 0 var(--orange-primary)';

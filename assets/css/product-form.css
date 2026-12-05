@@ -1,10 +1,3 @@
-/**
- * ============================================================
- * assets/css/product-form.css — Dedicated Styles for Product Form
- * Paired with: /admin/product-form.php
- * ============================================================
- */
-
 .form-page-wrapper {
   padding: 35px 0 70px;
 }
@@ -35,7 +28,6 @@
   font-size: 0.9375rem;
 }
 
-/* ---- Card Form Layout ---- */
 .product-form-card {
   background: var(--white);
   border-radius: var(--radius-lg);
@@ -91,7 +83,6 @@
   cursor: help;
 }
 
-/* SKU & Price Input Groups */
 .sku-input-wrap {
   display: flex;
   gap: 6px;
@@ -115,7 +106,6 @@
   padding-left: 32px;
 }
 
-/* Side Panels */
 .side-panel-card {
   background: #FAFAFA;
   border-radius: var(--radius-md);
@@ -135,7 +125,6 @@
   gap: 8px;
 }
 
-/* Checkbox Custom */
 .custom-checkbox {
   display: inline-flex;
   align-items: center;
@@ -153,7 +142,6 @@
   cursor: pointer;
 }
 
-/* Image Live Preview */
 .image-preview-wrap {
   width: 100%;
   height: 180px;
@@ -179,7 +167,6 @@
   transform: scale(1.05);
 }
 
-/* Footer Actions */
 .form-footer-actions {
   display: flex;
   align-items: center;
@@ -190,7 +177,6 @@
   border-top: 1px solid var(--grey-border);
 }
 
-/* ---- Responsive Breakpoints ---- */
 @media (max-width: 900px) {
   .form-sections-grid {
     grid-template-columns: 1fr;
@@ -213,7 +199,6 @@
   }
 }
 
-/* ---- Variants section (edit mode) ---- */
 .variants-card { margin-top: 24px; }
 .variants-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
 .variants-head h2 { margin: 0 0 4px; font-size: 1.375rem; color: #1f2b4d; }
@@ -250,7 +235,6 @@
 }
 .variant-name .prod-inline-badge { display: inline-block; margin-left: 6px; vertical-align: 2px; background: #FEF3C7; color: #92400E; font-size: 0.6875rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
 
-/* ---------- The four steps: 1 Section, 2 Category, 3 Product, 4 Variants */
 .pf-step { margin-bottom: 24px; padding: 20px 22px; border: 1px solid var(--grey-border, #e5e7eb); border-radius: 14px; background: #fffaf6; }
 .pf-step__title { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; font-size: 1.05rem; font-weight: 700; color: #1f2b4d; }
 .pf-step__title--bare { margin: 4px 0 14px; }

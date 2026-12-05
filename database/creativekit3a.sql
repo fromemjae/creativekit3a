@@ -1,38 +1,3 @@
--- ============================================================
---  CreativeKit3A — Unified Database (Schema + Seed + SQL Demos)
---  ONE database for the whole system: creativekit3a_db
---  Engine: InnoDB | Charset: utf8mb4 | Collation: utf8mb4_unicode_ci
---
---  Every PHP page connects to this database through ONE file:
---      config/db.php   (PDO, prepared statements)
---
---  9 related tables (Primary Keys + Foreign Keys):
---
---      organizations ─────┬──< users            (organization_id)
---                         └──< quote_requests   (organization_id)
---      users ─────────────┬──< products         (created_by)
---                         ├──< quote_requests   (assigned_to)
---                         ├──< activity_log     (user_id)
---                         └──< system_settings  (updated_by)
---      categories ────────┬──< categories       (parent_id, self-reference)
---                         └──< products         (category_id)
---      products ──────────┬──< product_variants (product_id)
---                         ├──< quote_requests   (product_id)
---                         └──< hero_banners     (product_id)
---
---  No product, variant, category or banner data is hardcoded in
---  PHP/JS — it all lives in these tables.
---
---  Images: assets/images/hero/       (carousel slides)
---          assets/images/products/   (transparent PNG per variant: <category>/<product>/<variant>.png)
---          assets/images/items/      (older placeholders, still used where no photo exists)
---          assets/images/categories/ (one file per main category)
---  Replace any file with a real photo of the same name — no code change.
---
---  Import:  phpMyAdmin → Import → this file
---      or:  mysql -u root < database/creativekit3a.sql
--- ============================================================
-
 DROP DATABASE IF EXISTS creativekit3a_db;
 CREATE DATABASE creativekit3a_db
   CHARACTER SET utf8mb4
@@ -41,10 +6,6 @@ CREATE DATABASE creativekit3a_db
 USE creativekit3a_db;
 SET NAMES utf8mb4;
 
--- ============================================================
---  TABLE 0: organizations (CreativeKit3A itself + client companies;
---           managed on pages/super-admin.php, a suspended one cannot sign in)
--- ============================================================
 CREATE TABLE organizations (
   id             INT UNSIGNED  NOT NULL AUTO_INCREMENT,
   name           VARCHAR(150)  NOT NULL,
@@ -58,17 +19,14 @@ CREATE TABLE organizations (
   UNIQUE KEY uq_org_name (name)
 ) ENGINE=InnoDB;
 
--- ============================================================
---  TABLE 1: users (Role-Based Access Control)
--- ============================================================
 CREATE TABLE users (
   id            INT UNSIGNED    NOT NULL AUTO_INCREMENT,
   first_name    VARCHAR(100)    NOT NULL,
   last_name     VARCHAR(100)    NOT NULL,
   email         VARCHAR(255)    NOT NULL,
   phone         VARCHAR(30)     DEFAULT NULL,
-  password_hash VARCHAR(255)    NOT NULL COMMENT 'Bcrypt hash',
-  role          ENUM('admin','staff','customer') NOT NULL DEFAULT 'customer' COMMENT 'customer = registered via the storefront Register modal',
+  password_hash VARCHAR(255)    NOT NULL,
+  role          ENUM('admin','staff','customer') NOT NULL DEFAULT 'customer',
   organization_id INT UNSIGNED  DEFAULT NULL,
   is_active     TINYINT(1)      NOT NULL DEFAULT 1,
   created_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -83,11 +41,6 @@ CREATE TABLE users (
     ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
--- ============================================================
---  TABLE 2: categories (main categories + subcategories)
---  parent_id = NULL  → main category (e.g. Drinkware)
---  parent_id = <id>  → subcategory   (e.g. Tumblers & Flasks)
--- ============================================================
 CREATE TABLE categories (
   id          INT UNSIGNED    NOT NULL AUTO_INCREMENT,
   parent_id   INT UNSIGNED    DEFAULT NULL,
@@ -95,9 +48,9 @@ CREATE TABLE categories (
   slug        VARCHAR(160)    NOT NULL,
   description TEXT            DEFAULT NULL,
   icon        VARCHAR(50)     DEFAULT 'fa-box',
-  sku_prefix    VARCHAR(20)   DEFAULT NULL COMMENT 'Suggested SKU prefix in the product form',
-  default_specs VARCHAR(255)  DEFAULT NULL COMMENT 'Suggested specs in the product form',
-  image         VARCHAR(255)  DEFAULT NULL COMMENT 'Category banner (assets/images/categories/)',
+  sku_prefix    VARCHAR(20)   DEFAULT NULL,
+  default_specs VARCHAR(255)  DEFAULT NULL,
+  image         VARCHAR(255)  DEFAULT NULL,
   sort_order  SMALLINT        NOT NULL DEFAULT 0,
   is_active   TINYINT(1)      NOT NULL DEFAULT 1,
   created_at  DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -109,9 +62,6 @@ CREATE TABLE categories (
     ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- ============================================================
---  TABLE 3: products (catalog cards — full CRUD target)
--- ============================================================
 CREATE TABLE products (
   id            INT UNSIGNED    NOT NULL AUTO_INCREMENT,
   category_id   INT UNSIGNED    NOT NULL,
@@ -120,7 +70,7 @@ CREATE TABLE products (
   sku           VARCHAR(50)     DEFAULT NULL,
   description   TEXT            DEFAULT NULL,
   specs         VARCHAR(255)    DEFAULT NULL,
-  price_min     DECIMAL(10,2)   NOT NULL DEFAULT 0.00 COMMENT '0.00 = Ask for Quote',
+  price_min     DECIMAL(10,2)   NOT NULL DEFAULT 0.00,
   image         VARCHAR(255)    DEFAULT '/assets/images/placeholder.png',
   badge         VARCHAR(50)     DEFAULT NULL,
   status        ENUM('active','draft','archived') NOT NULL DEFAULT 'active',
@@ -142,19 +92,15 @@ CREATE TABLE products (
     ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- ============================================================
---  TABLE 4: product_variants (individual items of a product)
---  e.g. product "Car Charger Adapters" → "Single USB-A", "Dual Port"…
--- ============================================================
 CREATE TABLE product_variants (
   id            INT UNSIGNED    NOT NULL AUTO_INCREMENT,
   product_id    INT UNSIGNED    NOT NULL,
-  variant_type  VARCHAR(50)     DEFAULT NULL COMMENT 'Filter tab key, e.g. single | dual',
-  variant_label VARCHAR(100)    DEFAULT NULL COMMENT 'Filter tab label, e.g. Single Port',
+  variant_type  VARCHAR(50)     DEFAULT NULL,
+  variant_label VARCHAR(100)    DEFAULT NULL,
   type_order    SMALLINT        NOT NULL DEFAULT 0,
   name          VARCHAR(200)    NOT NULL,
   specs         VARCHAR(255)    DEFAULT NULL,
-  description   VARCHAR(500)    DEFAULT NULL COMMENT 'Short description shown on the variant card (70 words max)',
+  description   VARCHAR(500)    DEFAULT NULL,
   price         DECIMAL(10,2)   NOT NULL DEFAULT 0.00,
   image         VARCHAR(512)    DEFAULT NULL,
   badge         VARCHAR(50)     DEFAULT NULL,
@@ -167,9 +113,6 @@ CREATE TABLE product_variants (
     ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- ============================================================
---  TABLE 5: quote_requests (Lead Management)
--- ============================================================
 CREATE TABLE quote_requests (
   id             INT UNSIGNED    NOT NULL AUTO_INCREMENT,
   product_id     INT UNSIGNED    DEFAULT NULL,
@@ -186,7 +129,7 @@ CREATE TABLE quote_requests (
   details        TEXT            DEFAULT NULL,
   customization  VARCHAR(180)    DEFAULT NULL,
   referral_source VARCHAR(40)    DEFAULT NULL,
-  logo_file      VARCHAR(255)    DEFAULT NULL COMMENT 'customer logo uploaded with the request (uploads/quote-logos/)',
+  logo_file      VARCHAR(255)    DEFAULT NULL,
   status         ENUM('new','reviewing','quoted','accepted','declined') NOT NULL DEFAULT 'new',
   assigned_to    INT UNSIGNED    DEFAULT NULL,
   created_at     DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -207,9 +150,6 @@ CREATE TABLE quote_requests (
     ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
--- ============================================================
---  TABLE 6: activity_log (Audit Trail)
--- ============================================================
 CREATE TABLE activity_log (
   id          INT UNSIGNED    NOT NULL AUTO_INCREMENT,
   user_id     INT UNSIGNED    DEFAULT NULL,
@@ -228,9 +168,6 @@ CREATE TABLE activity_log (
     ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- ============================================================
---  TABLE 7: hero_banners (homepage carousel — each slide promotes a product)
--- ============================================================
 CREATE TABLE hero_banners (
   id          INT UNSIGNED    NOT NULL AUTO_INCREMENT,
   product_id  INT UNSIGNED    DEFAULT NULL,
@@ -249,10 +186,6 @@ CREATE TABLE hero_banners (
     ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- ============================================================
---  TABLE 8: system_settings (site-wide switches, edited on
---           pages/super-admin.php and read through config/settings.php)
--- ============================================================
 CREATE TABLE system_settings (
   setting_key    VARCHAR(64)   NOT NULL,
   setting_value  VARCHAR(255)  NOT NULL DEFAULT '',
@@ -265,11 +198,6 @@ CREATE TABLE system_settings (
 ) ENGINE=InnoDB;
 
 
--- ============================================================
---  SEED DATA
--- ============================================================
-
--- ---- Organizations (1 = CreativeKit3A itself, 2-8 = client companies from the quote requests) ----
 INSERT INTO organizations (id, name, type, contact_email, status, notes, created_at, updated_at) VALUES (1,'CreativeKit3A','internal','admin@creativekit3a.com','active','Staff and admin accounts','2026-11-26 13:50:39','2026-11-26 13:50:39');
 INSERT INTO organizations (id, name, type, contact_email, status, notes, created_at, updated_at) VALUES (2,'Apex BPO Solutions','client','roberto@apexbpo.com','active',NULL,'2026-11-26 13:50:39','2026-11-26 14:01:55');
 INSERT INTO organizations (id, name, type, contact_email, status, notes, created_at, updated_at) VALUES (3,'EventsPro Manila','client','mark@eventspro.ph','active',NULL,'2026-11-26 13:50:39','2026-11-26 13:50:39');
@@ -279,16 +207,12 @@ INSERT INTO organizations (id, name, type, contact_email, status, notes, created
 INSERT INTO organizations (id, name, type, contact_email, status, notes, created_at, updated_at) VALUES (7,'Pixel Studio Design','client','david@pixelstudio.ph','active',NULL,'2026-11-26 13:50:39','2026-11-26 13:50:39');
 INSERT INTO organizations (id, name, type, contact_email, status, notes, created_at, updated_at) VALUES (8,'TechCorp Philippines','client','carlo@techcorp.ph','active',NULL,'2026-11-26 13:50:39','2026-11-26 13:50:39');
 
--- ---- Users ----
--- Default password for admin: admin123
--- Default password for staff: staff123
 INSERT INTO users (id, first_name, last_name, email, phone, password_hash, role, organization_id, is_active, created_at, updated_at, last_login_at) VALUES (1,'Admin','Manager','admin@creativekit3a.com','+63 917 123 4567','$2y$12$/JvSmT2QiFAI7g2GqAKFIei.LodOsSf.NCR8p6YRcCaoy.RBEIo5O','admin',1,1,'2026-11-24 17:19:38','2026-11-26 15:27:45','2026-11-26 15:27:45');
 INSERT INTO users (id, first_name, last_name, email, phone, password_hash, role, organization_id, is_active, created_at, updated_at, last_login_at) VALUES (2,'Maria','Santos','maria@creativekit3a.com','+63 933 992 7410','$2y$12$ADGGe7Q/OVwQaN5yvItdY.zlzlFD/lUUO64ozQwwapHYANYFZeIxe','staff',1,1,'2026-11-24 17:19:38','2026-11-26 15:33:10','2026-11-26 15:33:10');
 INSERT INTO users (id, first_name, last_name, email, phone, password_hash, role, organization_id, is_active, created_at, updated_at, last_login_at) VALUES (3,'Juan','Cruz','juan@creativekit3a.com','+63 917 714 2774','$2y$12$ADGGe7Q/OVwQaN5yvItdY.zlzlFD/lUUO64ozQwwapHYANYFZeIxe','staff',1,1,'2026-11-24 17:19:38','2026-11-26 13:50:39',NULL);
 INSERT INTO users (id, first_name, last_name, email, phone, password_hash, role, organization_id, is_active, created_at, updated_at, last_login_at) VALUES (4,'Regina','Reyes','regina@creativekit3a.com','+63 918 555 1234','$2y$12$ADGGe7Q/OVwQaN5yvItdY.zlzlFD/lUUO64ozQwwapHYANYFZeIxe','staff',1,1,'2026-11-24 17:19:38','2026-11-26 13:50:39',NULL);
 INSERT INTO users (id, first_name, last_name, email, phone, password_hash, role, organization_id, is_active, created_at, updated_at, last_login_at) VALUES (7,'Mj','Mello','mj@email.com',NULL,'$2y$10$P6J5cVoFwTBf0Fmre6kX7eJREr6j5hRd/VGItxyG6Utork6ea3QBq','customer',NULL,1,'2026-11-26 15:31:28','2026-11-26 15:31:28',NULL);
 
--- ---- Categories (8 main categories + 30 subcategories, self-referencing FK) ----
 INSERT INTO categories (id, parent_id, name, slug, description, icon, sku_prefix, default_specs, image, sort_order, is_active, created_at) VALUES (1,NULL,'Accessories & Gadgets','accessories-gadgets','Browse our full range of custom accessories, gadgets, tech items, and desk essentials — perfect for corporate giveaways and events.','fa-mobile-alt','ACC-GEN','Custom Logo Branding Included','/assets/images/categories/accessories-gadgets.png',1,1,'2026-11-24 17:19:38');
 INSERT INTO categories (id, parent_id, name, slug, description, icon, sku_prefix, default_specs, image, sort_order, is_active, created_at) VALUES (2,NULL,'Apparel','apparel','Custom-printed caps, jackets, shirts, and uniforms for your brand, team, or event.','fa-tshirt','APP-COR','Cotton/Polyester Blend • Custom Embroidery','/assets/images/categories/apparel.png',2,1,'2026-11-24 17:19:38');
 INSERT INTO categories (id, parent_id, name, slug, description, icon, sku_prefix, default_specs, image, sort_order, is_active, created_at) VALUES (3,NULL,'Bags & Pouches','bags-pouches','Custom bags for every purpose — from backpacks to eco bags, laptop bags, totes, and travel luggage.','fa-shopping-bag','BAG-TOT','Eco-Friendly Canvas • Reinforced Handles','/assets/images/categories/bags-pouches.png',3,1,'2026-11-24 17:19:38');
@@ -328,7 +252,6 @@ INSERT INTO categories (id, parent_id, name, slug, description, icon, sku_prefix
 INSERT INTO categories (id, parent_id, name, slug, description, icon, sku_prefix, default_specs, image, sort_order, is_active, created_at) VALUES (37,8,'Organizers & Bags','organizers-and-bags',NULL,'fa-tag',NULL,NULL,NULL,2,1,'2026-11-24 17:19:38');
 INSERT INTO categories (id, parent_id, name, slug, description, icon, sku_prefix, default_specs, image, sort_order, is_active, created_at) VALUES (38,8,'Keychains & Tags','keychains-and-tags',NULL,'fa-tag',NULL,NULL,NULL,3,1,'2026-11-24 17:19:38');
 
--- ---- Products (photos in assets/images/products/<category>/<product>/) ----
 INSERT INTO products (id, category_id, name, slug, sku, description, specs, price_min, image, badge, status, is_featured, created_by, created_at, updated_at) VALUES (1,9,'Car Charger Adapters','car-charger-adapter','ACC-001','Custom-branded car charger adapters — ideal for corporate giveaways, events, and everyday use. Choose from single-port, dual-port, and fast-charge variants.',NULL,85.00,'/assets/images/items/car-charger-adapter.png','Best Seller','active',1,1,'2026-11-24 17:19:38','2026-11-24 17:19:38');
 INSERT INTO products (id, category_id, name, slug, sku, description, specs, price_min, image, badge, status, is_featured, created_by, created_at, updated_at) VALUES (2,9,'Car Organizers & Holders','car-organizers','ACC-002','Keep your car tidy and your brand visible. Choose from seat-back organizers, console trays, cup holders, and more — all customizable with your company logo.',NULL,120.00,'/assets/images/products/accessories-gadgets/car-organizers/seat-back-organizer-5-pocket.png',NULL,'active',0,1,'2026-11-24 17:19:38','2026-12-01 11:35:26');
 INSERT INTO products (id, category_id, name, slug, sku, description, specs, price_min, image, badge, status, is_featured, created_by, created_at, updated_at) VALUES (3,9,'Dash Cams','car-dashcams','ACC-003','Brand your fleet or gift your clients a dash cam. Choose from single-lens, dual-lens, and 360° variants — all customizable with your company logo on the casing.',NULL,450.00,'/assets/images/products/accessories-gadgets/car-dashcams/1080p-full-hd-dash-cam.png',NULL,'active',0,1,'2026-11-24 17:19:38','2026-12-01 11:35:26');
@@ -415,7 +338,6 @@ INSERT INTO products (id, category_id, name, slug, sku, description, specs, pric
 INSERT INTO products (id, category_id, name, slug, sku, description, specs, price_min, image, badge, status, is_featured, created_by, created_at, updated_at) VALUES (84,35,'Office Stationery','paper-office-stationery','PEN-012','Sticky notes, rulers and stationery kits printed with your brand.',NULL,60.00,'/assets/images/products/pen-paper/paper-office-stationery/office-starter-kit.png',NULL,'active',0,1,'2026-11-24 17:19:38','2026-12-01 11:35:26');
 INSERT INTO products (id, category_id, name, slug, sku, description, specs, price_min, image, badge, status, is_featured, created_by, created_at, updated_at) VALUES (85,35,'Wired Notebooks','paper-wired-notebooks','PEN-013','Spiral-bound notebooks with full-color custom covers.',NULL,85.00,'/assets/images/products/pen-paper/paper-wired-notebooks/a5-wired-notebook.png',NULL,'active',0,1,'2026-11-24 17:19:38','2026-12-01 11:35:26');
 
--- ---- Product Variants (filter tabs on each product page; transparent PNG photos in assets/images/products/) ----
 INSERT INTO product_variants (id, product_id, variant_type, variant_label, type_order, name, specs, description, price, image, badge, sort_order, created_at) VALUES (1,1,'single','Single Port',1,'Single USB-A Car Charger','5V / 2.1A • USB-A • Compact','A compact single-port USB-A car charger that delivers a steady 2.1A to phones on the road. Small enough to hand out in bulk, with room for your logo on the body.',85.00,'/assets/images/items/car-charger-adapter--single-usb-a-car-charger.png',NULL,1,'2026-11-24 17:19:38');
 INSERT INTO product_variants (id, product_id, variant_type, variant_label, type_order, name, specs, description, price, image, badge, sort_order, created_at) VALUES (2,1,'single','Single Port',1,'Single USB-C Car Charger','5V / 3A • USB-C • Compact','A single-port USB-C car charger with 3A output for faster charging of newer phones. A slim, everyday giveaway that keeps your logo in every driver\'s car.',95.00,'/assets/images/items/car-charger-adapter--single-usb-c-car-charger.png','New',2,'2026-11-24 17:19:38');
 INSERT INTO product_variants (id, product_id, variant_type, variant_label, type_order, name, specs, description, price, image, badge, sort_order, created_at) VALUES (3,1,'dual','Dual Port',2,'Dual Port USB-A Charger','2x USB-A • 3.1A Total • Logo Printing','A dual-port USB-A car charger with 3.1A shared output, so driver and passenger can charge at once. Your logo is printed on the face of the charger.',110.00,'/assets/images/items/car-charger-adapter--dual-port-usb-a-charger.png','Best Seller',3,'2026-11-24 17:19:38');
@@ -769,12 +691,10 @@ INSERT INTO product_variants (id, product_id, variant_type, variant_label, type_
 INSERT INTO product_variants (id, product_id, variant_type, variant_label, type_order, name, specs, description, price, image, badge, sort_order, created_at) VALUES (544,58,'outdoor','Outdoor',2,'Camping Fan with Light','Fan + LED Light • Hook','A camping fan with a built-in LED light and hanging hook, made for tents, outings and power outages.',420.00,'/assets/images/items/home-living-portable-fans.png','New',3,'2026-12-01 11:49:55');
 INSERT INTO product_variants (id, product_id, variant_type, variant_label, type_order, name, specs, description, price, image, badge, sort_order, created_at) VALUES (545,58,'outdoor','Outdoor',2,'Clip-On Stroller Fan','Flexible Tripod • Clip','A clip-on fan with flexible legs that wraps around strollers, chairs and bike handles.',260.00,'/assets/images/items/home-living-portable-fans.png',NULL,4,'2026-12-01 11:49:55');
 
--- ---- Hero Banners (homepage carousel; images in assets/images/hero/) ----
 INSERT INTO hero_banners (id, product_id, eyebrow, title, subtitle, body, image, sort_order, is_active, created_at) VALUES (1,15,'Showcase Your Brand with','CUSTOM CORPORATE JACKETS',NULL,'Stylish and durable custom corporate jackets for events, recognition, and giveaways.','/assets/images/hero/slide-1-custom-corporate-jackets.png',1,1,'2026-11-24 17:19:38');
 INSERT INTO hero_banners (id, product_id, eyebrow, title, subtitle, body, image, sort_order, is_active, created_at) VALUES (2,34,'Get Your','BAMBOO TUMBLER','with your desired design','We specialize in rush orders and make custom item personalization quick and easy.','/assets/images/hero/slide-2-bamboo-tumbler.png',2,1,'2026-11-24 17:19:38');
 INSERT INTO hero_banners (id, product_id, eyebrow, title, subtitle, body, image, sort_order, is_active, created_at) VALUES (3,81,'Elevate Your Brand Identity','CUSTOM LOGO TOTE BAGS',NULL,'Premium custom corporate giveaways and high-quality printing services tailored for your business needs.','/assets/images/hero/slide-3-custom-logo-tote-bags.png',3,1,'2026-11-24 17:19:38');
 
--- ---- Quote Requests ----
 INSERT INTO quote_requests (id, product_id, customer_name, company, organization_id, email, phone, product_type, quantity, budget, deadline, details, status, assigned_to, created_at, updated_at) VALUES (1,1,'Carlo Reyes','TechCorp Philippines',8,'carlo@techcorp.ph','+63 917 111 1111','Car Charger',500,'₱50,000','2026-12-15','Need custom logo printing on single USB chargers for year-end team giveaway.','new',NULL,'2026-11-10 09:15:00','2026-11-26 13:50:39');
 INSERT INTO quote_requests (id, product_id, customer_name, company, organization_id, email, phone, product_type, quantity, budget, deadline, details, status, assigned_to, created_at, updated_at) VALUES (2,34,'Angela Lim','GreenLeaf Ventures',5,'angela@greenleaf.com','+63 917 222 2222','Bamboo Tumbler',1000,'₱250,000','2026-12-01','Laser-engraved company logo on bamboo tumblers for annual CSR summit.','reviewing',2,'2026-11-11 10:30:00','2026-11-26 13:50:39');
 INSERT INTO quote_requests (id, product_id, customer_name, company, organization_id, email, phone, product_type, quantity, budget, deadline, details, status, assigned_to, created_at, updated_at) VALUES (3,15,'Roberto Tan','Apex BPO Solutions',2,'roberto@apexbpo.com','+63 917 333 3333','Corporate Jacket',200,'₱130,000','2027-01-10','Embroidered jackets for new employee onboarding welcome kits.','quoted',2,'2026-11-12 14:20:00','2026-11-26 13:50:39');
@@ -783,7 +703,6 @@ INSERT INTO quote_requests (id, product_id, customer_name, company, organization
 INSERT INTO quote_requests (id, product_id, customer_name, company, organization_id, email, phone, product_type, quantity, budget, deadline, details, status, assigned_to, created_at, updated_at) VALUES (6,NULL,'Sarah Garcia','Manila Heritage Council',6,'sarah@heritage.gov.ph','+63 917 666 6666','Mixed Giveaways',2000,'₱500,000','2027-02-14','Assorted corporate giveaways for foundation anniversary: tumblers, pens, notebooks.','new',NULL,'2026-11-15 13:10:00','2026-11-26 13:50:39');
 INSERT INTO quote_requests (id, product_id, customer_name, company, organization_id, email, phone, product_type, quantity, budget, deadline, details, status, assigned_to, created_at, updated_at) VALUES (7,5,'David Sy','Pixel Studio Design',7,'david@pixelstudio.ph','+63 917 777 7777','Mouse Pad',1000,'₱80,000','2026-12-28','Full-color custom printed gaming-grade mouse pads for client appreciation gifts.','declined',3,'2026-11-16 15:30:00','2026-11-26 13:50:39');
 
--- ---- System Settings (defaults; config/settings.php falls back to the same values) ----
 INSERT INTO system_settings (setting_key, setting_value, updated_by, updated_at) VALUES ('maintenance_message','The quote desk is closed for maintenance. Please check back shortly.',NULL,'2026-11-26 13:50:39');
 INSERT INTO system_settings (setting_key, setting_value, updated_by, updated_at) VALUES ('maintenance_mode','0',1,'2026-11-26 14:01:25');
 INSERT INTO system_settings (setting_key, setting_value, updated_by, updated_at) VALUES ('quote_min_qty','50',1,'2026-11-26 14:01:25');
@@ -792,7 +711,6 @@ INSERT INTO system_settings (setting_key, setting_value, updated_by, updated_at)
 INSERT INTO system_settings (setting_key, setting_value, updated_by, updated_at) VALUES ('store_name','CreativeKit3A',NULL,'2026-11-26 13:50:39');
 INSERT INTO system_settings (setting_key, setting_value, updated_by, updated_at) VALUES ('support_email','salesandmarketing@creativekit3a.com',NULL,'2026-11-26 13:50:39');
 
--- ---- Activity Log ----
 INSERT INTO activity_log (id, user_id, action, entity_type, entity_id, details, ip_address, created_at) VALUES
   (1,  1, 'login',          NULL,      NULL, 'Admin User logged in successfully',                      '127.0.0.1',    '2026-11-10 09:00:00'),
   (2,  1, 'create_product', 'product', 1,    'Created product: Car Charger Adapters (ACC-001)',        '127.0.0.1',    '2026-11-10 09:10:00'),
@@ -807,42 +725,25 @@ INSERT INTO activity_log (id, user_id, action, entity_type, entity_id, details, 
 
 
 
--- ============================================================
---  SQL REQUIREMENT DEMONSTRATIONS
---  INSERT, SELECT, UPDATE, DELETE, WHERE, LIKE, ORDER BY,
---  INNER JOIN, LEFT JOIN, RIGHT JOIN, AS, CONCAT()
---
---  The same kinds of statements run live in the PHP app (see the
---  "Used in" note on each). The INSERT → UPDATE → DELETE demo
---  removes its own row, so the seed data is left unchanged.
--- ============================================================
-
--- ---- 1. INSERT  (Used in: actions/quote-actions.php → submit, actions/product-actions.php → create) ----
 INSERT INTO quote_requests (product_id, customer_name, company, email, product_type, quantity, details)
 VALUES (1, 'Demo Customer', 'Demo Corp', 'demo@example.com', 'Car Charger', 250, 'SQL demo row');
 
--- ---- 2. SELECT + WHERE  (Used in: pages/dashboard.php KPI cards) ----
 SELECT id, customer_name, status
 FROM quote_requests
 WHERE email = 'demo@example.com';
 
--- ---- 3. UPDATE + WHERE  (Used in: actions/quote-actions.php → update_status, actions/product-actions.php → update) ----
 UPDATE quote_requests
 SET status = 'reviewing', assigned_to = 2
 WHERE email = 'demo@example.com';
 
--- ---- 4. DELETE + WHERE  (Used in: actions/quote-actions.php → delete, actions/product-actions.php → delete) ----
 DELETE FROM quote_requests
 WHERE email = 'demo@example.com';
 
--- ---- 5. LIKE + ORDER BY + AS  (Used in: pages/products.php and pages/quotes.php search) ----
 SELECT p.name AS product_name, p.sku AS product_code, p.price_min AS starting_price
 FROM products AS p
 WHERE p.name LIKE '%Tumbler%' OR p.sku LIKE 'DRK-%'
 ORDER BY p.price_min DESC, p.name ASC;
 
--- ---- 6. INNER JOIN + CONCAT() + AS  (Used in: pages/reports.php → Active Catalog, index.php) ----
---      Only products that HAVE a matching category are returned.
 SELECT CONCAT(p.name, ' (SKU: ', p.sku, ')') AS product_label,
        sc.name AS subcategory,
        mc.name AS main_category
@@ -852,8 +753,6 @@ INNER JOIN categories AS mc ON sc.parent_id  = mc.id
 WHERE p.status = 'active'
 ORDER BY mc.sort_order, sc.sort_order, p.name;
 
--- ---- 7. LEFT JOIN  (Used in: pages/quotes.php, pages/dashboard.php, category-page.php) ----
---      ALL quotes are returned, even those with no product (product_name = NULL).
 SELECT q.id AS quote_id,
        q.customer_name,
        p.name AS product_name,
@@ -863,8 +762,6 @@ LEFT JOIN products AS p ON q.product_id  = p.id
 LEFT JOIN users    AS u ON q.assigned_to = u.id
 ORDER BY q.created_at DESC;
 
--- ---- 8. RIGHT JOIN  (Used in: pages/reports.php → Staff Assignments) ----
---      ALL users are returned, even staff with zero assigned quotes.
 SELECT CONCAT(u.first_name, ' ', u.last_name) AS staff_name,
        u.role,
        COUNT(q.id) AS assigned_quotes
@@ -873,7 +770,6 @@ RIGHT JOIN users AS u ON q.assigned_to = u.id
 GROUP BY u.id, staff_name, u.role
 ORDER BY assigned_quotes DESC, staff_name ASC;
 
--- ---- 9. 4-table JOIN  (Used in: product/car-charger-adapters.php) ----
 SELECT mc.name AS category,
        sc.name AS subcategory,
        p.name  AS product,

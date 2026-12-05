@@ -1,17 +1,4 @@
 <?php
-/**
- * actions/product-actions.php — Product CRUD Handler (POST)
- * Demonstrates:
- *   - $_POST handling
- *   - switch statement for action routing
- *   - if-else conditional validation
- *   - Arithmetic, comparison, and logical operators
- *   - Role-Based Access Control (Admin vs Staff)
- *   - Prepared PDO statements (INSERT, UPDATE, DELETE)
- *   - Server-side validation and sanitization
- *   - Activity logging
- */
-
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../auth/guard.php';
 require_once __DIR__ . '/../includes/variant-lib.php';
@@ -29,21 +16,14 @@ if (!$pdo) {
     exit;
 }
 
-// Every form that posts here must come from this site (CSRF token, config/db.php)
 if (!csrf_valid()) {
     set_flash('danger', 'That form had expired. Please try again.');
     header('Location: ' . BASE_URL . '/admin/products.php');
     exit;
 }
 
-// -------------------------------------------------------------
-// Action Routing using switch statement (Required PHP Construct)
-// -------------------------------------------------------------
 switch ($action) {
 
-    // =========================================================
-    // 1. CREATE PRODUCT
-    // =========================================================
     case 'create':
         $name        = trim($_POST['name'] ?? '');
         $category_id = (int)($_POST['category_id'] ?? 0);
@@ -59,10 +39,8 @@ switch ($action) {
             $image = '/assets/images/placeholder.png';
         }
 
-        // Generate URL slug using regex
         $slug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $name), '-'));
 
-        // Server-Side Validation (Dual Validation: Server Side)
         $errors = [];
         if (empty($name) || strlen($name) < 3) {
             $errors[] = 'Product name must be at least 3 characters.';
@@ -76,18 +54,15 @@ switch ($action) {
             $errors[] = 'Base price must be ₱1,000,000 or less.';
         }
         if (empty($sku)) {
-            // Auto-generate SKU if omitted
             $sku = 'PRD-' . strtoupper(substr(md5(uniqid()), 0, 6));
         }
 
-        // Check for duplicate SKU using prepared statement
         $check_sku = $pdo->prepare('SELECT id FROM products WHERE sku = :sku LIMIT 1');
         $check_sku->execute([':sku' => $sku]);
         if ($check_sku->fetch()) {
             $errors[] = "The SKU '{$sku}' is already in use by another product.";
         }
 
-        // The category must be a category (a subcategory) inside a section (a main category)
         $cat_row = null;
         if ($category_id > 0) {
             $cs = $pdo->prepare('SELECT c.id, mc.slug AS section_slug FROM categories AS c JOIN categories AS mc ON mc.id = c.parent_id WHERE c.id = :id');
@@ -96,12 +71,10 @@ switch ($action) {
             if (!$cat_row) $errors[] = 'Pick a section, then a category inside it.';
         }
 
-        // Product photo upload (optional; replaces the library selection when provided)
         $prod_upload = $_FILES['image_file'] ?? null;
         [$prod_ext, $prod_img_errors] = ck_variant_upload_check($prod_upload, 'Product image: ');
         $errors = array_merge($errors, $prod_img_errors);
 
-        // The variants typed in with the product (step 4): every filled row is checked now, empty rows are skipped
         $new_variants = [];
         $vfiles = $_FILES['variant_photo'] ?? null;
         foreach ((array)($_POST['variants'] ?? []) as $i => $vin) {
@@ -118,7 +91,6 @@ switch ($action) {
             $new_variants[] = ['data' => $vd, 'upload' => $vup, 'ext' => $vext];
         }
 
-        // If validation fails, redirect back with form data preserved in session
         if (!empty($errors)) {
             $_SESSION['form_errors'] = $errors;
             $_SESSION['form_data']   = $_POST;
@@ -134,7 +106,6 @@ switch ($action) {
             $image = $stored_prod;
         }
 
-        // Insert new product using prepared statement (INSERT requirement)
         $insert_sql = 'INSERT INTO products 
             (category_id, name, slug, sku, description, specs, price_min, image, badge, status, is_featured, created_by)
             VALUES 
@@ -158,7 +129,6 @@ switch ($action) {
 
         $new_id = (int)$pdo->lastInsertId();
 
-        // its variants, each photo saved in the product's folder
         foreach ($new_variants as $nv) {
             $vd = $nv['data'];
             if ($nv['ext'] !== '') {
@@ -166,11 +136,10 @@ switch ($action) {
                 if ($stored === null) throw new RuntimeException("Could not save the photo of the variant '{$vd['name']}'.");
                 $vd['image'] = $stored;
             }
-            if ($vd['image'] === '') $vd['image'] = $image;   // no photo of its own: the product's picture
+            if ($vd['image'] === '') $vd['image'] = $image;
             ck_variant_insert($pdo, $new_id, $vd);
         }
 
-        // Audit log entry
         $log = $pdo->prepare('INSERT INTO activity_log (user_id, action, entity_type, entity_id, details, ip_address) VALUES (:uid, :act, :type, :eid, :details, :ip)');
         $log->execute([
             ':uid'     => $current_user_id,
@@ -184,7 +153,6 @@ switch ($action) {
         $pdo->commit();
         } catch (Throwable $ex) {
             if ($pdo->inTransaction()) $pdo->rollBack();
-            // only this file's own messages are shown; a database error is logged, never printed
             if ($ex instanceof PDOException || !($ex instanceof RuntimeException)) error_log('product create failed: ' . $ex->getMessage());
             $_SESSION['form_errors'] = [($ex instanceof RuntimeException && !($ex instanceof PDOException)) ? $ex->getMessage() : 'The product could not be saved. Please check the fields and try again.'];
             $_SESSION['form_data']   = $_POST;
@@ -197,9 +165,6 @@ switch ($action) {
         header('Location: ' . BASE_URL . '/admin/products.php');
         exit;
 
-    // =========================================================
-    // 2. UPDATE PRODUCT
-    // =========================================================
     case 'update':
         $id          = (int)($_POST['id'] ?? 0);
         $name        = trim($_POST['name'] ?? '');
@@ -230,7 +195,6 @@ switch ($action) {
             exit;
         }
 
-        // Server-Side Validation
         $errors = [];
         if (empty($name) || strlen($name) < 3) {
             $errors[] = 'Product name must be at least 3 characters.';
@@ -244,14 +208,12 @@ switch ($action) {
             $errors[] = 'Base price must be ₱1,000,000 or less.';
         }
 
-        // Check for duplicate SKU on OTHER products
         $check_sku = $pdo->prepare('SELECT id FROM products WHERE sku = :sku AND id != :id LIMIT 1');
         $check_sku->execute([':sku' => $sku, ':id' => $id]);
         if ($check_sku->fetch()) {
             $errors[] = "The SKU '{$sku}' is already in use by another product.";
         }
 
-        // The category must be a subcategory inside a section (needed for upload path and validation)
         $cat_row = null;
         if ($category_id > 0) {
             $cs = $pdo->prepare('SELECT c.id, mc.slug AS section_slug FROM categories AS c JOIN categories AS mc ON mc.id = c.parent_id WHERE c.id = :id');
@@ -260,7 +222,6 @@ switch ($action) {
             if (!$cat_row) $errors[] = 'Pick a section, then a category inside it.';
         }
 
-        // Product photo upload (optional; replaces the library selection when provided)
         $prod_upload = $_FILES['image_file'] ?? null;
         [$prod_ext, $prod_img_errors] = ck_variant_upload_check($prod_upload, 'Product image: ');
         $errors = array_merge($errors, $prod_img_errors);
@@ -284,7 +245,6 @@ switch ($action) {
             $image = $stored_prod;
         }
 
-        // Update product using prepared statement (UPDATE requirement)
         $update_sql = 'UPDATE products SET 
             category_id = :category_id,
             name        = :name,
@@ -315,7 +275,6 @@ switch ($action) {
             ':id'          => $id,
         ]);
 
-        // Audit log
         $log = $pdo->prepare('INSERT INTO activity_log (user_id, action, entity_type, entity_id, details, ip_address) VALUES (:uid, :act, :type, :eid, :details, :ip)');
         $log->execute([
             ':uid'     => $current_user_id,
@@ -330,13 +289,9 @@ switch ($action) {
         header('Location: ' . BASE_URL . '/admin/products.php');
         exit;
 
-    // =========================================================
-    // 3. DELETE PRODUCT (Role-Restricted: Admin Only)
-    // =========================================================
     case 'delete':
         $id = (int)($_POST['id'] ?? 0);
 
-        // RBAC: Only Admin can delete products
         if ($current_user_role !== 'admin') {
             set_flash('danger', 'Unauthorized action. Only administrators can delete records.');
             header('Location: ' . BASE_URL . '/admin/products.php');
@@ -349,7 +304,6 @@ switch ($action) {
             exit;
         }
 
-        // Fetch name for user feedback and logging
         $fetch = $pdo->prepare('SELECT name, sku FROM products WHERE id = :id');
         $fetch->execute([':id' => $id]);
         $prod = $fetch->fetch();
@@ -360,11 +314,9 @@ switch ($action) {
             exit;
         }
 
-        // Delete using prepared statement (DELETE requirement)
         $del = $pdo->prepare('DELETE FROM products WHERE id = :id');
         $del->execute([':id' => $id]);
 
-        // Audit log
         $log = $pdo->prepare('INSERT INTO activity_log (user_id, action, entity_type, entity_id, details, ip_address) VALUES (:uid, :act, :type, :eid, :details, :ip)');
         $log->execute([
             ':uid'     => $current_user_id,
@@ -379,9 +331,6 @@ switch ($action) {
         header('Location: ' . BASE_URL . '/admin/products.php');
         exit;
 
-    // =========================================================
-    // 4. BULK ACTIONS (the checklist on the product tables): status, homepage, delete (admin only)
-    // =========================================================
     case 'bulk':
         $back = safe_return_to($_POST['return_to'] ?? '');
         if ($back === BASE_URL . '/') $back = BASE_URL . '/admin/products.php';
@@ -406,7 +355,7 @@ switch ($action) {
 
         $pdo->beginTransaction();
         if ($do === 'delete') {
-            $pdo->prepare("DELETE FROM products WHERE id IN ($in)")->execute($ids);   // variants go with them (ON DELETE CASCADE)
+            $pdo->prepare("DELETE FROM products WHERE id IN ($in)")->execute($ids);
         } elseif ($do === 'feature' || $do === 'unfeature') {
             $pdo->prepare("UPDATE products SET is_featured = ? WHERE id IN ($in)")->execute(array_merge([$do === 'feature' ? 1 : 0], $ids));
         } else {
@@ -424,9 +373,6 @@ switch ($action) {
         header('Location: ' . $back);
         exit;
 
-    // =========================================================
-    // DEFAULT: UNKNOWN ACTION
-    // =========================================================
     default:
         set_flash('danger', 'Invalid action requested.');
         header('Location: ' . BASE_URL . '/admin/products.php');

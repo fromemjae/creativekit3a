@@ -1,29 +1,12 @@
 <?php
-/**
- * category-page.php — Public Product Category Page (database-driven)
- *
- * All categories, subcategories and products are read from the single
- * creativekit3a_db database through config/db.php, then handed to
- * category-page.js (which only renders — it holds no hardcoded data).
- *
- * URL examples:
- *   /category-page.php                      → Accessories & Gadgets (default)
- *   /category-page.php?cat=drinkware        → Drinkware
- *   /category-page.php?cat=pu-leather       → PU Leather
- *   /category-page.php?q=tumbler            → header search (SQL LIKE)
- *
- * SQL used: SELECT, WHERE, LIKE, ORDER BY, AS, INNER JOIN, LEFT JOIN
- */
-
 require_once __DIR__ . '/config/db.php';
 
 $active_slug   = trim($_GET['cat'] ?? '');
 $search        = trim($_GET['q'] ?? $_GET['s'] ?? '');
-$category_data = [];   // slug => { name, icon, desc, count, subcats[], products[] }
+$category_data = [];
 
 if ($pdo) {
     try {
-        // 1. Main categories (parent_id IS NULL)
         $main = $pdo->query(
             "SELECT id, name, slug, description, icon
              FROM categories
@@ -31,7 +14,6 @@ if ($pdo) {
              ORDER BY sort_order ASC, name ASC"
         )->fetchAll();
 
-        // 2. Subcategories joined to their parent (INNER JOIN on self-reference)
         $subs = $pdo->query(
             "SELECT sc.id, sc.name AS label, sc.slug AS sub_slug, mc.slug AS parent_slug
              FROM categories AS sc
@@ -40,8 +22,6 @@ if ($pdo) {
              ORDER BY mc.sort_order ASC, sc.sort_order ASC"
         )->fetchAll();
 
-        // 3. Active products with their subcategory, parent and variant count
-        //    (LEFT JOIN keeps products that have no variants)
         $products = $pdo->query(
             "SELECT p.id, p.name, p.slug, p.price_min, p.image, p.description,
                     sc.slug AS sub_slug,
@@ -93,10 +73,6 @@ if ($pdo) {
         }
         unset($c);
 
-        // 4. Header search: word-boundary match across product name and subcategory
-        //    name (excluding parent category names like "Pen & Paper" and
-        //    descriptions so keywords like "paper", "pen", "cap", "hat", "mat",
-        //    and "car" don't pull in unrelated items).
         if ($search !== '') {
             $words = preg_split('/\s+/u', $search, -1, PREG_SPLIT_NO_EMPTY);
             $whereParts = [];
@@ -156,7 +132,6 @@ if ($pdo) {
     }
 }
 
-// a category address that does not exist: back to the catalogue with a short notice (not another category in silence)
 if ($active_slug !== '' && $active_slug !== 'search' && !isset($category_data[$active_slug]) && $category_data) {
     set_flash('warning', "That category doesn't exist. Here is the whole catalogue.");
     header('Location: ' . BASE_URL . '/category-page.php');
@@ -181,8 +156,6 @@ include __DIR__ . '/includes/navbar.php';
 ?>
 
 <?php $cat_links = $mega_menu ?? []; ?>
-  <!-- CATALOGUE: the category's title, the categories, the subcategory filter and sort, then the
-       products in one group per subcategory (category-page.js renders the groups from CATEGORY_DATA) -->
   <section class="section ck-catalog" id="catalogue" aria-labelledby="hero-title">
     <div class="wrap">
       <nav class="ck-crumbs cat-breadcrumb" aria-label="Breadcrumb">
@@ -207,7 +180,7 @@ include __DIR__ . '/includes/navbar.php';
 
       <div class="ck-toolbar">
         <div class="subcat-tabs-wrapper" id="subcat-tabs-wrapper">
-          <div class="ck-filter" id="subcat-tabs-container" role="group" aria-label="Filter by type"><!-- filter buttons from category-page.js --></div>
+          <div class="ck-filter" id="subcat-tabs-container" role="group" aria-label="Filter by type"></div>
         </div>
         <div class="sort-bar-right ck-sort">
           <label for="sort-select">Sort</label>
@@ -220,11 +193,10 @@ include __DIR__ . '/includes/navbar.php';
       </div>
       <p class="sort-bar-left ck-showing" aria-live="polite">Showing <strong id="showing-count">all</strong> products <span id="showing-in">in <strong id="showing-subcat"><?= e($active_cat['name'] ?? 'all categories') ?></strong></span></p>
 
-      <div class="cat-product-grid" id="cat-product-grid"><!-- product groups from category-page.js --></div>
+      <div class="cat-product-grid" id="cat-product-grid"></div>
     </div>
   </section>
 
-  <!-- Catalog data from MySQL (creativekit3a_db) for category-page.js -->
   <script>
     window.CATEGORY_DATA   = <?= json_encode($category_data, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
     window.ACTIVE_CATEGORY = <?= json_encode($active_slug, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;

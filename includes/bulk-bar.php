@@ -1,17 +1,4 @@
 <?php
-/**
- * includes/bulk-bar.php — the checklist for a table of products or quote requests (assets/js/bulk-actions.js)
- *
- *   ck_bulk_bar($cfg)        the bar over the table: "Select all", the count, the action list and Apply
- *   ck_bulk_all($form)       the box in the table's head that ticks every row shown
- *   ck_bulk_check($form, $id, $label)   a row's box
- *
- * The row boxes sit in the table but belong to the bar's form (the form="" attribute), so one POST carries
- * ids[] and bulk_action to the action handler's "bulk" case (actions/product-actions.php, actions/quote-actions.php).
- * $cfg: id, action (URL), noun ('product' / 'quote request'), options ([group label => [value => label]]),
- *       delete (true: a red "Delete selected" button of its own, for admins; it asks first, in a dialog listing the rows).
- */
-
 if (!function_exists('ck_bulk_bar')) {
     function ck_bulk_bar(array $cfg): void {
         $id = $cfg['id']; ?>

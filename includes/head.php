@@ -1,14 +1,5 @@
 <?php
-/**
- * includes/head.php — Shared <head> partial
- *
- * Two looks share this partial:
- *   - the storefront (index, category, product, staff login): the CreativeKit3A design system in
- *     /assets/kit (system.css, cards, motion, layout) + /assets/css/storefront.css + per-page CSS;
- *   - the staff portal (admin/*.php except login and the management portal, admin/index.php): the original global.css + style.css, unchanged.
- */
-
-require_once __DIR__ . '/../config/app.php';   // BASE_URL + url() helper
+require_once __DIR__ . '/../config/app.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -18,7 +9,6 @@ $title     = $title     ?? $page_title ?? 'CreativeKit3A | Corporate Giveaways P
 $meta_desc = $meta_desc ?? 'Corporate giveaways printed, engraved or embroidered with your logo, from 10 pieces. CreativeKit3A, Tondo, Manila.';
 $extra_css = $extra_css ?? [];
 
-// Staff portal pages keep the old stylesheet; everything else is the storefront.
 $script_path   = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
 $is_storefront = $is_storefront ?? !(str_contains($script_path, '/admin/') && basename($script_path) !== 'login.php');
 ?>
@@ -37,11 +27,9 @@ $is_storefront = $is_storefront ?? !(str_contains($script_path, '/admin/') && ba
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="<?= htmlspecialchars(url('/assets/images/logo.png')) ?>" type="image/png">
   <meta name="theme-color" content="#ffffff">
-  <!-- <link rel="canonical" href="https://creativekit3a.shop/"> once the live domain is confirmed -->
   <meta name="site-kind" content="other">
   <meta name="page-type" content="product">
 
-  <!-- Fonts and icons hosted in the project (assets/vendor): the site works without internet -->
   <link rel="stylesheet" href="<?= htmlspecialchars(asset('/assets/vendor/fonts/fonts.css')) ?>">
   <link rel="stylesheet" href="<?= htmlspecialchars(asset('/assets/vendor/fontawesome/css/all.min.css')) ?>">
 
@@ -77,7 +65,6 @@ $is_storefront = $is_storefront ?? !(str_contains($script_path, '/admin/') && ba
   <link rel="modulepreload" href="<?= htmlspecialchars(url('/assets/kit/moments/lib.js')) ?>">
   <link rel="modulepreload" href="<?= htmlspecialchars(url('/assets/kit/moments/' . $use_moment . '/moment.js')) ?>">
   <?php endif; ?>
-  <!-- Base path for JS-built URLs (site may live in a subfolder, e.g. /creativekit3a) -->
   <script>window.BASE_URL = <?= json_encode(BASE_URL) ?>;</script>
 </head>
 <?php else: ?>
@@ -88,7 +75,6 @@ $is_storefront = $is_storefront ?? !(str_contains($script_path, '/admin/') && ba
   <meta name="description" content="<?= htmlspecialchars($meta_desc) ?>">
   <title><?= htmlspecialchars($title) ?></title>
   <?php if (!empty($console_head)): ?>
-  <!-- the super admin console (admin/super-admin.php): staff-only, the storefront's Mona Sans -->
   <meta name="robots" content="noindex">
   <meta name="site-kind" content="other">
   <meta name="page-type" content="service">
@@ -100,21 +86,16 @@ $is_storefront = $is_storefront ?? !(str_contains($script_path, '/admin/') && ba
   <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
   <?php endif; ?>
 
-  <!-- Fonts and icons hosted in the project (assets/vendor): the site works without internet -->
   <link rel="stylesheet" href="<?= htmlspecialchars(asset('/assets/vendor/fonts/fonts.css')) ?>">
   <link rel="stylesheet" href="<?= htmlspecialchars(asset('/assets/vendor/fontawesome/css/all.min.css')) ?>">
 
-  <!-- Shared base: admin utilities (alerts, badges, modals, tooltips) -->
   <link rel="stylesheet" href="<?= htmlspecialchars(asset('/assets/css/global.css')) ?>">
-  <!-- CreativeKit3A Main UI: top bar, header, mega menu, hero, cards, footer, auth modals -->
   <link rel="stylesheet" href="<?= htmlspecialchars(asset('/assets/css/style.css')) ?>">
   <link rel="stylesheet" href="<?= htmlspecialchars(asset('/assets/css/quote-modal.css')) ?>">
 
-  <!-- Dedicated Per-Page Stylesheet(s) -->
   <?php foreach ($extra_css as $css): ?>
     <link rel="stylesheet" href="<?= htmlspecialchars(asset($css)) ?>">
   <?php endforeach; ?>
-  <!-- Base path for JS-built URLs (site may live in a subfolder, e.g. /creativekit3a) -->
   <script>window.BASE_URL = <?= json_encode(BASE_URL) ?>;</script>
 </head>
 <?php endif; ?>

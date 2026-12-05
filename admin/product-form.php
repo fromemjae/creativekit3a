@@ -1,12 +1,4 @@
 <?php
-/**
- * admin/product-form.php — Product Create & Edit Form
- * Dual Validation: Client-side JS + Server-side PHP with prepared statements.
- * Dedicated Assets:
- *   - CSS: /assets/css/product-form.css
- *   - JS:  /assets/js/product-form.js
- */
-
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../auth/guard.php';
 
@@ -23,7 +15,6 @@ $form_errors = $_SESSION['form_errors'] ?? [];
 $form_data   = $_SESSION['form_data'] ?? [];
 unset($_SESSION['form_errors'], $_SESSION['form_data']);
 
-// Product defaults
 $product = [
     'id'          => 0,
     'category_id' => 1,
@@ -38,7 +29,6 @@ $product = [
     'is_featured' => 0,
 ];
 
-// If edit mode, load existing product from database
 if ($is_edit && $pdo) {
     $stmt = $pdo->prepare('SELECT * FROM products WHERE id = :id LIMIT 1');
     $stmt->execute([':id' => $page_id]);
@@ -52,15 +42,12 @@ if ($is_edit && $pdo) {
     }
 }
 
-// Override with session flash data if validation failed
 if (!empty($form_data)) {
     $product = array_merge($product, $form_data);
 }
 
-// Fetch all categories
 $categories = [];
 if ($pdo) {
-    // Main categories with their subcategories grouped underneath (self LEFT JOIN)
     $stmt = $pdo->query('SELECT c.id, c.parent_id, c.name, c.slug, pc.slug AS parent_slug,
                                 COALESCE(c.sku_prefix, pc.sku_prefix)       AS sku_prefix,
                                 COALESCE(c.default_specs, pc.default_specs) AS default_specs
@@ -70,8 +57,6 @@ if ($pdo) {
     $categories = $stmt->fetchAll();
 }
 
-// Product photos already used by products / variants in the database
-// (UNION of both tables, labelled with the product name) — nothing hardcoded.
 $sample_images = [];
 $badge_options = [];
 if ($pdo) {
@@ -87,14 +72,12 @@ if ($pdo) {
          GROUP BY image
          ORDER BY label ASC"
     )->fetchAll();
-    // the placeholder first, under its own name (not the first product that happens to use it)
     $sample_images['/assets/images/placeholder.png'] = 'No photo yet (placeholder)';
     foreach ($img_rows as $r) {
         if ($r['image'] === '/assets/images/placeholder.png') continue;
         $sample_images[$r['image']] = $r['label'];
     }
 
-    // Promotional badges currently in use (products + variants)
     $badge_options = $pdo->query(
         "SELECT badge FROM products WHERE badge IS NOT NULL AND badge <> ''
          UNION
@@ -102,7 +85,6 @@ if ($pdo) {
          ORDER BY badge ASC"
     )->fetchAll(PDO::FETCH_COLUMN);
 }
-// This product's variants (edit mode), shown and managed in the Variants section below the form
 $variants = [];
 $variant_labels = [];
 if ($is_edit && $pdo) {
@@ -116,24 +98,21 @@ if ($is_edit && $pdo) {
 }
 $has_own_photo = fn(?string $img): bool => str_starts_with((string)$img, '/assets/images/products/');
 
-// Step 1 and 2: the sections (main categories) and the categories inside each (subcategories)
 $sections = array_values(array_filter($categories, fn($c) => !$c['parent_id']));
 $subcats  = array_values(array_filter($categories, fn($c) => (bool)$c['parent_id']));
 $current_section = 0;
 foreach ($subcats as $c) {
     if ((int)$c['id'] === (int)$product['category_id']) { $current_section = (int)$c['parent_id']; break; }
 }
-if (!$is_edit && empty($form_data)) $product['category_id'] = 0;   // a new product starts with nothing picked
+if (!$is_edit && empty($form_data)) $product['category_id'] = 0;
 if (!empty($form_data['section_id'])) $current_section = (int)$form_data['section_id'];
 
-// Step 4 when adding: the variant rows (kept after a failed save), and the types already used in the catalogue
 $new_variant_rows = (!$is_edit && !empty($form_data['variants']) && is_array($form_data['variants']))
     ? array_values(array_filter($form_data['variants'], 'is_array')) : [[]];
 if (!$is_edit && $pdo) {
     $variant_labels = $pdo->query("SELECT DISTINCT variant_label FROM product_variants WHERE variant_label <> '' ORDER BY variant_label")->fetchAll(PDO::FETCH_COLUMN);
 }
 
-// Keep the product's current values selectable even if no other row uses them
 if (!empty($product['image']) && !isset($sample_images[$product['image']])) {
     $sample_images = [$product['image'] => 'Current image'] + $sample_images;
 }
@@ -141,11 +120,9 @@ if (!empty($product['badge']) && !in_array($product['badge'], $badge_options, tr
     $badge_options[] = $product['badge'];
 }
 
-// one variant's fields (its own form on an existing product, a row of the create form)
 ?>
 <?php
 $variant_fields = function (array $v, string $idp, string $arr = '') use (&$variant_labels, $sample_images, $badge_options) {
-        // field names: plain ("name") in a variant's own form; variants[i][name] and variant_photo[i] in the create form's rows
         $n = fn(string $f): string => $arr === '' ? $f : $arr . '[' . $f . ']';
         $file = $arr === '' ? 'image_file' : 'variant_photo[' . preg_replace('/\D+/', '', substr($arr, 8)) . ']';
         if ($arr !== '' && str_contains($arr, '__I__')) $file = 'variant_photo[__I__]';
@@ -219,7 +196,6 @@ include __DIR__ . '/../includes/head.php';
 <main class="form-page-wrapper">
   <div class="container form-container">
 
-    <!-- Flash message -->
     <?php if ($flash): ?>
       <div class="alert alert-<?= htmlspecialchars($flash['type']) ?>" role="alert">
         <span><i class="fas fa-info-circle"></i> <?= htmlspecialchars($flash['message']) ?></span>
@@ -227,7 +203,6 @@ include __DIR__ . '/../includes/head.php';
       </div>
     <?php endif; ?>
 
-    <!-- Breadcrumbs -->
     <nav class="breadcrumb-nav" aria-label="Breadcrumb">
       <a href="<?= BASE_URL ?>/admin/dashboard.php">Dashboard</a>
       <span>/</span>
@@ -236,7 +211,6 @@ include __DIR__ . '/../includes/head.php';
       <span class="current"><?= $is_edit ? 'Edit Product' : 'Add New Product' ?></span>
     </nav>
 
-    <!-- Header -->
     <div class="form-header">
       <div>
         <h1><?= $is_edit ? 'Edit Promotional Product' : 'Create New Promotional Product' ?></h1>
@@ -247,7 +221,6 @@ include __DIR__ . '/../includes/head.php';
       </a>
     </div>
 
-    <!-- Server Validation Error Box -->
     <?php if (!empty($form_errors)): ?>
       <div class="alert alert-danger" role="alert">
         <div>
@@ -262,12 +235,10 @@ include __DIR__ . '/../includes/head.php';
       </div>
     <?php endif; ?>
 
-    <!-- Client-side Error Box (triggered via JS submit event) -->
     <div class="alert alert-danger" id="client-form-error" style="display:none;" role="alert">
       <div id="client-error-list"></div>
     </div>
 
-    <!-- The Product CRUD Form -->
     <form action="<?= BASE_URL ?>/actions/product-actions.php" method="POST" id="product-form" class="product-form-card" enctype="multipart/form-data" novalidate>
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="<?= $is_edit ? 'update' : 'create' ?>">
@@ -275,7 +246,6 @@ include __DIR__ . '/../includes/head.php';
         <input type="hidden" name="id" value="<?= (int)$product['id'] ?>">
       <?php endif; ?>
 
-      <!-- STEP 1 and 2: the section, then the category inside it (the category list follows the section) -->
       <div class="pf-step">
         <h2 class="pf-step__title"><span class="pf-step__num">1</span> Section <span class="pf-step__and">and</span> <span class="pf-step__num">2</span> Category</h2>
         <div class="form-row-2">
@@ -313,14 +283,11 @@ include __DIR__ . '/../includes/head.php';
         </div>
       </div>
 
-      <!-- STEP 3: the product -->
       <h2 class="pf-step__title pf-step__title--bare"><span class="pf-step__num">3</span> Product</h2>
       <div class="form-sections-grid">
 
-        <!-- Left Column: Core Fields -->
         <div class="form-section-main">
 
-          <!-- Product Name -->
           <div class="form-group">
             <label for="prod-name">
               Product Name <span class="required">*</span>
@@ -337,9 +304,7 @@ include __DIR__ . '/../includes/head.php';
             <span class="field-error" id="name-error"></span>
           </div>
 
-          <!-- SKU (the category above suggests its prefix) -->
           <div>
-            <!-- SKU Code -->
             <div class="form-group">
               <label for="prod-sku">
                 SKU / Product Code <span class="required">*</span>
@@ -362,7 +327,6 @@ include __DIR__ . '/../includes/head.php';
             </div>
           </div>
 
-          <!-- Base Price & Badge -->
           <div class="form-row-2">
             <div class="form-group">
               <label for="prod-price">
@@ -399,7 +363,6 @@ include __DIR__ . '/../includes/head.php';
             </div>
           </div>
 
-          <!-- Specifications Summary -->
           <div class="form-group">
             <label for="prod-specs">
               Key Specifications / Dimensions
@@ -415,7 +378,6 @@ include __DIR__ . '/../includes/head.php';
             >
           </div>
 
-          <!-- Detailed Description -->
           <div class="form-group">
             <label for="prod-desc">Detailed Description</label>
             <textarea 
@@ -429,10 +391,8 @@ include __DIR__ . '/../includes/head.php';
 
         </div>
 
-        <!-- Right Column: Settings & Image Selector -->
         <div class="form-section-side">
 
-          <!-- Status & Visibility Card -->
           <div class="side-panel-card">
             <h4><i class="fas fa-sliders-h"></i> Publishing Settings</h4>
 
@@ -454,7 +414,6 @@ include __DIR__ . '/../includes/head.php';
             </div>
           </div>
 
-          <!-- Product Image Selector Card -->
           <div class="side-panel-card">
             <h4><i class="fas fa-image"></i> Product Image</h4>
             
@@ -485,7 +444,6 @@ include __DIR__ . '/../includes/head.php';
       </div>
 
       <?php if (!$is_edit): ?>
-      <!-- STEP 4: the variants, saved with the product (actions/product-actions.php); empty rows are skipped -->
       <div class="pf-step pf-variants" id="variants">
         <div class="pf-variants__head">
           <h2 class="pf-step__title"><span class="pf-step__num">4</span> Variants <span class="helper-text">(optional: the sizes, models or colours a customer picks from)</span></h2>
@@ -519,7 +477,6 @@ include __DIR__ . '/../includes/head.php';
       </div>
       <?php endif; ?>
 
-      <!-- Form Action Buttons -->
       <div class="form-footer-actions">
         <a href="<?= BASE_URL ?>/admin/products.php" class="btn btn-secondary">
           Cancel
@@ -533,7 +490,6 @@ include __DIR__ . '/../includes/head.php';
 
     <?php if ($is_edit): ?>
 
-    <!-- VARIANTS: the filter tabs and cards on the product page -->
     <section class="product-form-card variants-card" id="variants" aria-labelledby="variants-title">
       <div class="variants-head">
         <div>

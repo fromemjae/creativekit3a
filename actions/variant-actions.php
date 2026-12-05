@@ -1,12 +1,4 @@
 <?php
-/**
- * actions/variant-actions.php — add, edit and remove a product's variants (POST, from admin/product-form.php)
- *   save_variant   : insert (id = 0) or update one variant; photo from the library or an upload
- *   delete_variant : remove one variant (admins only, like deleting a product)
- * Uploaded photos are saved as assets/images/products/<category>/<product>/<variant>.<ext>,
- * the same structure as the processed catalogue photos.
- */
-
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../auth/guard.php';
 require_once __DIR__ . '/../includes/variant-lib.php';
@@ -28,7 +20,6 @@ if (!hash_equals($_SESSION['variant_csrf'] ?? '', (string)($_POST['csrf'] ?? '')
     variant_fail('The form expired. Please try again.', $back);
 }
 
-// the product and its category, for the photo folder
 $pstmt = $pdo->prepare('SELECT p.id, p.name, p.slug, mc.slug AS cat_slug
                         FROM products AS p
                         JOIN categories AS sc ON sc.id = p.category_id
@@ -50,7 +41,6 @@ switch ($_POST['action'] ?? '') {
         $id = (int)($_POST['id'] ?? 0);
         [$d, $errors] = ck_variant_clean($_POST);
 
-        // an uploaded photo replaces the library choice
         $upload = $_FILES['image_file'] ?? null;
         [$ext, $upload_errors] = ck_variant_upload_check($upload);
         $errors = array_merge($errors, $upload_errors);

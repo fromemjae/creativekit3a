@@ -1,12 +1,4 @@
 <?php
-/**
- * admin/products.php — Product Catalog Management (Full CRUD)
- * Protected route: requires authentication (Admin has delete, Staff has edit/view).
- * Dedicated Assets:
- *   - CSS: /assets/css/products.css
- *   - JS:  /assets/js/products.js
- */
-
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../auth/guard.php';
 require_once __DIR__ . '/../includes/bulk-bar.php';
@@ -18,15 +10,11 @@ $extra_js   = ['/assets/js/products.js', '/assets/js/bulk-actions.js'];
 
 $flash = get_flash();
 
-// -------------------------------------------------------------
-// Request Parameters & Filtering ($_GET Handling)
-// -------------------------------------------------------------
 $search_query = trim($_GET['q'] ?? '');
 $filter_cat   = (int)($_GET['cat'] ?? 0);
 $filter_status= trim($_GET['status'] ?? '');
 $sort_by      = trim($_GET['sort'] ?? 'name_asc');
 
-// Map sorting parameter safely to SQL ORDER BY
 switch ($sort_by) {
     case 'name_desc':
         $order_clause = 'p.name DESC';
@@ -46,12 +34,8 @@ switch ($sort_by) {
         break;
 }
 
-// -------------------------------------------------------------
-// Fetch Categories for Dropdown Filter
-// -------------------------------------------------------------
 $categories = [];
 if ($pdo) {
-    // Main categories with their subcategories grouped underneath (self LEFT JOIN)
     $cat_stmt = $pdo->query("SELECT c.id,
                                     CONCAT(IF(c.parent_id IS NULL, '', '↳ '), c.name) AS name
                              FROM categories AS c
@@ -60,10 +44,6 @@ if ($pdo) {
     $categories = $cat_stmt->fetchAll();
 }
 
-// -------------------------------------------------------------
-// Fetch Products using INNER JOIN, WHERE, LIKE, and ORDER BY
-// Demonstrates: INNER JOIN, LIKE, WHERE, ORDER BY, AS aliases
-// -------------------------------------------------------------
 $products = [];
 $total_matching = 0;
 
@@ -93,22 +73,17 @@ if ($pdo) {
 
     $params = [];
 
-    // Filter by category
     if ($filter_cat > 0) {
-        // Matches the category itself or any of its subcategories.
-        // (Native prepares forbid reusing a named placeholder, hence :cat_id2.)
         $sql .= ' AND (p.category_id = :cat_id OR c.parent_id = :cat_id2)';
         $params[':cat_id']  = $filter_cat;
         $params[':cat_id2'] = $filter_cat;
     }
 
-    // Filter by status
     if (!empty($filter_status) && in_array($filter_status, ['active', 'draft', 'archived'])) {
         $sql .= ' AND p.status = :status';
         $params[':status'] = $filter_status;
     }
 
-    // Search query using LIKE
     if (!empty($search_query)) {
         $sql .= ' AND (p.name LIKE :s1 OR p.sku LIKE :s2 OR p.description LIKE :s3)';
         $like = '%' . $search_query . '%';
@@ -123,7 +98,6 @@ if ($pdo) {
     $total_matching = count($products);
 }
 
-// Pagination: 25 products a page; the search, filters and sort stay in every page link
 $per_page    = 25;
 $total_pages = max(1, (int)ceil($total_matching / $per_page));
 $page        = min($total_pages, max(1, (int)($_GET['page'] ?? 1)));
@@ -143,7 +117,6 @@ include __DIR__ . '/../includes/head.php';
 <main class="products-wrapper">
   <div class="container">
 
-    <!-- Flash message -->
     <?php if ($flash): ?>
       <div class="alert alert-<?= htmlspecialchars($flash['type']) ?>" role="alert">
         <span><i class="fas fa-info-circle"></i> <?= htmlspecialchars($flash['message']) ?></span>
@@ -151,7 +124,6 @@ include __DIR__ . '/../includes/head.php';
       </div>
     <?php endif; ?>
 
-    <!-- Page Header & Action Bar -->
     <header class="page-header">
       <div>
         <nav class="breadcrumb-nav" aria-label="Breadcrumb">
@@ -170,11 +142,9 @@ include __DIR__ . '/../includes/head.php';
       </div>
     </header>
 
-    <!-- Filter & Real-Time Search Control Bar -->
     <section class="filter-card" aria-label="Filter products">
       <form action="<?= BASE_URL ?>/admin/products.php" method="GET" id="filter-form" class="filter-form">
 
-        <!-- Real-Time Search Input (input event in products.js) -->
         <div class="filter-col filter-search">
           <label for="search-input"><i class="fas fa-search"></i> Search Product</label>
           <div class="input-with-icon">
@@ -191,7 +161,6 @@ include __DIR__ . '/../includes/head.php';
           </div>
         </div>
 
-        <!-- Category Dropdown Filter (change event in products.js) -->
         <div class="filter-col">
           <label for="category-select"><i class="fas fa-tags"></i> Category</label>
           <select name="cat" id="category-select" class="form-control">
@@ -204,7 +173,6 @@ include __DIR__ . '/../includes/head.php';
           </select>
         </div>
 
-        <!-- Status Filter -->
         <div class="filter-col">
           <label for="status-select"><i class="fas fa-toggle-on"></i> Status</label>
           <select name="status" id="status-select" class="form-control">
@@ -215,7 +183,6 @@ include __DIR__ . '/../includes/head.php';
           </select>
         </div>
 
-        <!-- Sorting Options -->
         <div class="filter-col">
           <label for="sort-select"><i class="fas fa-sort-amount-down"></i> Sort By</label>
           <select name="sort" id="sort-select" class="form-control">
@@ -227,7 +194,6 @@ include __DIR__ . '/../includes/head.php';
           </select>
         </div>
 
-        <!-- Filter Submit & Reset -->
         <div class="filter-col filter-actions">
           <label>&nbsp;</label>
           <div style="display:flex; gap:8px;">
@@ -243,7 +209,6 @@ include __DIR__ . '/../includes/head.php';
       </form>
     </section>
 
-    <!-- Results Count Bar -->
     <div class="results-bar">
       <span>Showing <strong id="product-count"><?= $total_matching > $per_page ? $first_shown . '–' . $last_shown : $total_matching ?></strong><?= $total_matching > $per_page ? ' of ' . $total_matching : '' ?> promotional products</span>
       <span class="live-filter-indicator" id="live-filter-tag" style="display:none;">
@@ -251,9 +216,8 @@ include __DIR__ . '/../includes/head.php';
       </span>
     </div>
 
-    <!-- Products Data Table (Desktop/Tablet) & Responsive Cards (Mobile) -->
     <div class="table-card">
-      <?php // the checklist: tick products, then change their status, the homepage showcase, or delete them (admins)
+      <?php
       $bulk_opts = ['Catalogue status' => ['active' => 'Set to Active (in the shop)', 'draft' => 'Set to Draft (hidden)', 'archived' => 'Archive'],
                     'Homepage' => ['feature' => 'Feature on the homepage', 'unfeature' => 'Take off the homepage']];
       ck_bulk_bar(['id' => 'bulk-products', 'action' => BASE_URL . '/actions/product-actions.php', 'noun' => 'product', 'options' => $bulk_opts, 'delete' => $is_admin]); ?>
@@ -291,7 +255,6 @@ include __DIR__ . '/../includes/head.php';
                     data-price="<?= $p['price_min'] ?>"
                 >
                   <td class="col-check"><?php ck_bulk_check('bulk-products', (int)$p['id'], $p['product_name']); ?></td>
-                  <!-- Product Image with Tooltip -->
                   <td class="col-img">
                     <div class="prod-thumb-wrap" data-tooltip="Preview: <?= htmlspecialchars($p['product_name']) ?>">
                       <img src="<?= htmlspecialchars(url($p['image'] ?: '/assets/images/placeholder.png')) ?>" 
@@ -301,7 +264,6 @@ include __DIR__ . '/../includes/head.php';
                     </div>
                   </td>
 
-                  <!-- Product Name, SKU & Specs -->
                   <td class="col-name">
                     <div class="prod-title-wrap">
                       <strong class="prod-name"><?= htmlspecialchars($p['product_name']) ?></strong>
@@ -321,19 +283,16 @@ include __DIR__ . '/../includes/head.php';
                     </div>
                   </td>
 
-                  <!-- Category -->
                   <td>
                     <span class="cat-pill">
                       <i class="fas fa-folder"></i> <?= htmlspecialchars($p['category_name']) ?>
                     </span>
                   </td>
 
-                  <!-- Base Price -->
                   <td>
                     <span class="prod-price">₱<?= number_format($p['price_min'], 2) ?></span>
                   </td>
 
-                  <!-- Variants: how many, and how many have their own photo -->
                   <td class="col-variants">
                     <?php $vc = (int)$p['variant_count']; $vp = (int)$p['variant_photos']; ?>
                     <a class="variant-count" href="<?= BASE_URL ?>/admin/product-form.php?id=<?= $p['id'] ?>#variants">
@@ -344,14 +303,12 @@ include __DIR__ . '/../includes/head.php';
                     </span>
                   </td>
 
-                  <!-- Status Badge -->
                   <td>
                     <span class="badge badge-<?= htmlspecialchars($p['status']) ?>">
                       <?= ucfirst(htmlspecialchars($p['status'])) ?>
                     </span>
                   </td>
 
-                  <!-- Featured Badge -->
                   <td>
                     <?php if ($p['is_featured']): ?>
                       <span class="featured-star" data-tooltip="Featured on Homepage Carousel/Grid">
@@ -362,15 +319,12 @@ include __DIR__ . '/../includes/head.php';
                     <?php endif; ?>
                   </td>
 
-                  <!-- Actions (Edit for all, Delete role-restricted to Admin) -->
                   <td style="text-align:right;" class="col-actions">
                     <div class="action-buttons">
-                      <!-- Edit Product -->
                       <a href="<?= BASE_URL ?>/admin/product-form.php?id=<?= $p['id'] ?>" class="btn-action btn-action-edit" data-tooltip="Edit product details" aria-label="Edit <?= htmlspecialchars($p['product_name']) ?>">
                         <i class="fas fa-edit"></i>
                       </a>
 
-                      <!-- Delete Product (Role-Restricted: Admin Only) -->
                       <?php if ($is_admin): ?>
                         <button 
                           type="button" 
@@ -396,7 +350,6 @@ include __DIR__ . '/../includes/head.php';
           </tbody>
         </table>
         <?php if ($total_pages > 1): ?>
-          <!-- page links (25 a page): the search, filters and sort stay in each link -->
           <nav class="pager" aria-label="Product list pages">
             <?php if ($page > 1): ?><a class="pager__step" href="<?= e($page_url($page - 1)) ?>" rel="prev"><i class="fas fa-chevron-left" aria-hidden="true"></i> Previous</a><?php else: ?><span class="pager__step is-off" aria-hidden="true"><i class="fas fa-chevron-left"></i> Previous</span><?php endif; ?>
             <?php for ($n = 1; $n <= $total_pages; $n++): ?>
@@ -408,7 +361,6 @@ include __DIR__ . '/../includes/head.php';
         <?php endif; ?>
       </div>
 
-      <!-- Real-Time No Matches Dynamic Notice -->
       <div id="dynamic-no-matches" style="display:none; text-align:center; padding:40px; color:var(--grey-dark);">
         <i class="fas fa-search" style="font-size:2rem; margin-bottom:12px; color:var(--orange-primary); display:block;"></i>
         <h4>No matching products found</h4>
@@ -419,10 +371,6 @@ include __DIR__ . '/../includes/head.php';
   </div>
 </main>
 
-<!-- ============================================================
-     DELETE CONFIRMATION MODAL (Event 1: 'click')
-     Canceling prevents deletion. Confirming sends POST to actions/product-actions.php
-     ============================================================ -->
 <div class="modal-overlay" id="delete-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="modal-del-title">
   <div class="modal-card">
     <div class="modal-header" style="border-bottom-color:#FEE2E2; background:#FEF2F2;">

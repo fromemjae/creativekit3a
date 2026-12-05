@@ -1,10 +1,3 @@
-/* ============================================================
-   home.css — the homepage (index.php / index.html), page CSS on top of storefront.css
-   ============================================================ */
-
-/* HERO: the range on the stage. Three cut-outs from hero_banners across the wrap, on the page's own
-   ground (no box, no gradient), each one a link to its product. The head row is the product hero's
-   (layout.css 3), written here for a stage that holds links instead of one img. */
 .hero--product .hero__stage.ck-range {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gutter);
   margin-top: var(--s-6); margin-bottom: calc(var(--s-5) - var(--hpadb, 64px));
@@ -16,27 +9,21 @@
   .hero--product:has(.ck-range) .hero__head { grid-template-rows: auto auto; row-gap: var(--s-5); }
   .hero--product:has(.ck-range) .hero__head > :first-child { display: contents; }
   .hero--product:has(.ck-range) .hero__head h1 { grid-column: 1 / span 6; grid-row: 1 / span 2; align-self: end; margin: 0; }
-  /* the lead and the buttons on the page's split line (column 7), the line About's photograph and the close's email card share */
   .hero--product:has(.ck-range) .hero__head .hero__lead { grid-column: 7 / -1; grid-row: 1; align-self: end; margin: 0; max-width: 46ch; }
   .hero--product:has(.ck-range) .hero__head > .btn-row { grid-column: 7 / -1; grid-row: 2; justify-content: flex-start; }
 }
-/* a phone: the first piece large, the other two beside each other under it */
 @media (max-width: 639px) {
   .hero--product .hero__stage.ck-range { grid-template-columns: 1fr 1fr; grid-template-rows: 3fr 2fr; row-gap: var(--s-3); margin-bottom: 0;
     flex: none; min-height: 0; height: clamp(220px, calc(100svh - 500px), 380px); }
   .ck-range__item:first-child { grid-column: 1 / -1; }
 }
 
-/* BEST SELLERS: two rows of four cards in one screen */
 #products .ck-cards { row-gap: var(--card-gap); }
 @media (max-width: 1023px) { #products .ck-card.span-3 { grid-column: span 6; } }
 @media (max-width: 639px) {
   #products .ck-card .product-card-title { font-size: 16px; }
 }
-/* the quote list's add button: "+ Add to quote list" across the foot of each card (storefront.css .ck-add);
-   the picture's height fills the section's screens around it */
 #products .ck-card .ck-card__img { --p-h: var(--ck-pimg, 148px); }
-/* from 1280: one screen; the section's foot and the head's gap tighten so the cards keep a fair picture */
 @media (min-width: 1280px) {
   #products { --padb: 40px; --head-gap: 28px; --ck-pimg: clamp(150px, calc(100svh - 816px), 200px); }
   #products .ck-card .ck-card__img img { padding: var(--s-3); }
@@ -45,7 +32,6 @@
   #products .ck-card .product-card-desc + .product-card-price { margin-top: 8px; }
   #products .ck-add { margin-top: var(--s-2); }
 }
-/* 1024-1279: four rows of two, each card its picture left and its words right, over two screens */
 @media (min-width: 1024px) and (max-width: 1279px) {
   #products { --h: 2; --ck-pimg: calc((200svh - 717px) / 4); }
   #products .ck-card.span-3 { grid-column: span 6; }
@@ -57,30 +43,22 @@
 @media (min-width: 640px) and (max-width: 1023px) { #products { --h: 2; --ck-pimg: 208px; } }
 @media (max-width: 639px) {
   #products { --hm: 2; --ck-pimg: 100px; }
-  /* the price and the button each keep to one line in a half-width phone card */
   #products .ck-add { width: 100%; margin-inline: 0; font-size: 13px; gap: 4px; padding: 0 4px; white-space: nowrap; }
   #products .ck-add::before { font-size: 17px; }
   #products .ck-card .product-card-price { font-size: 13px; padding: 3px 8px; white-space: nowrap; }
 }
 
-/* HOW AN ORDER WORKS: the cut-outs sit whole on the warm surface inside the moment's frame */
 #how .mo-pc__visual--lit { background: var(--p-surface); }
 #how .mo-pc__visual--lit > img { object-fit: scale-down; }
-/* a phone shows the three steps standing (no pin): they fill the section's two screens */
 @media (max-width: 639px) { #how { min-height: calc(2 * 100lvh); } #how .mo-pc__visual > img { max-height: 30svh; } }
 
-/* ABOUT: the brand band, flat orange; the story and two white cards left, the range photograph right in
-   the kit's photo frame (system.css .frame--photo; the motion layer zooms it on hover). The pair sits in
-   the middle of the screen, both columns on one top line. */
 .ck-about { background: var(--p-accent); }
 #about > .wrap.grid { align-content: center; }
 .ck-about h2 { max-width: 16ch; hyphens: manual; }
 @media (min-width: 1024px) and (max-width: 1279px) { .ck-about__text { grid-column: 1 / span 6; } }
 .ck-about .t-lead { max-width: 44ch; }
-.ck-about__media { margin: 0; align-self: start; box-shadow: 0 24px 48px -24px rgba(31, 43, 77, .45); }   /* the photo's own shape (--ratio): never stretched to the text's height and cropped */
+.ck-about__media { margin: 0; align-self: start; box-shadow: 0 24px 48px -24px rgba(31, 43, 77, .45); }
 .ck-about__cards { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); }
-/* stacked (under 1024px) the pair is one white panel across the column, split by a hairline, so it keeps
-   to the column's two edges */
 @media (max-width: 1023px) {
   .ck-about__cards { gap: 0; background: #fff; border-radius: var(--r-lg); overflow: clip; }
   .ck-about__cards > .ck-tile { background: transparent; border-radius: 0; box-shadow: none; }
@@ -93,9 +71,8 @@
 .ck-pay__marks img { display: block; width: 100%; height: 28px; object-fit: contain; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(31, 43, 77, .12); }
 .ck-fb { text-decoration: none; justify-content: space-between; transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
 .ck-fb:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -12px rgba(31, 43, 77, .5); }
-.ck-fb__icon { font-size: 32px; color: #1877f2; }   /* Facebook's own blue */
+.ck-fb__icon { font-size: 32px; color: #1877f2; }
 .ck-fb .m-arrow { width: 16px; height: 16px; fill: none; stroke: #1f2b4d; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-/* stacked (under 1024px): the story, then the photograph under it */
 @media (max-width: 1023px) {
   #about > .wrap.grid { row-gap: var(--s-5); align-content: start; }
   .ck-about .ck-tile { padding: var(--s-4); gap: var(--s-3); }
@@ -104,17 +81,13 @@
 @media (min-width: 640px) and (max-width: 1023px) { .ck-about .t-lead { max-width: 60ch; } .ck-about__text { gap: var(--s-4); } }
 @media (max-width: 639px) { .ck-fb__icon { font-size: 26px; } }
 
-/* ================================================================ the restyle: orange, white and navy */
-/* the h1's promise underlined with an orange marker (the words stay navy: 5.5:1 on the marker) */
 .ck-hl { background: linear-gradient(transparent 58%, #ffb27a 58%, #ffb27a 92%, transparent 92%); padding: 0 .06em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-/* the hero's three pieces, each on its own ground: peach, navy, sky */
 .ck-range__item { background: var(--ck-peach); transition: transform var(--dur) var(--ease); }
 .ck-range__item:nth-child(2) { background: var(--ck-navy); }
 .ck-range__item:nth-child(3) { background: var(--ck-sky); }
 .ck-range__item img { padding: 6% 6% 2%; transition: transform 400ms var(--ease); }
 .ck-range__item:hover img { transform: scale(1.03); }
 
-/* HOW AN ORDER WORKS: the steps numbered in orange, the pictures on the peach tint (the page keeps three grounds: white, orange, navy) */
 #how .mo-pc__steps { counter-reset: ck-step; }
 #how .mo-pc__step { counter-increment: ck-step; position: relative; padding-left: 56px; border-left: 0 !important; }
 #how .mo-pc__step::before {
@@ -125,10 +98,8 @@
 #how.is-live .mo-pc__step.is-on::before, #how:not(.is-live) .mo-pc__step::before { background: #ff6b00; border-color: #ff6b00; color: #111; }
 #how .mo-pc__visual--lit, #how .mo-pc__visuals.frame { background: var(--ck-peach); }
 
-#about.ground-brand { --ink: #000; --muted: #000; }   /* black on the orange: 8.3:1, over the 7:1 body text needs */
+#about.ground-brand { --ink: #000; --muted: #000; }
 
-/* a phone: Mona Sans at its narrower width so a two-line h1 holds up to 40 characters; the stage gives 30px back to the fold;
-   the three steps spread over the two screens of #how, so it has no empty foot */
 @media (max-width: 639px) {
   :root { --display-stretch: 90%; }
   .hero--product .hero__stage.ck-range { height: clamp(200px, calc(100svh - 530px), 360px); }
@@ -139,7 +110,6 @@
 }
 
 
-/* ABOUT on a laptop and wider: the text column carries as much height as the photograph beside it */
 @media (min-width: 1280px) {
   .ck-about__text { gap: var(--s-6); }
   .ck-about .ck-tile { padding: var(--s-6); gap: var(--s-5); }

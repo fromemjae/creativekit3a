@@ -1,34 +1,17 @@
 <?php
-/**
- * product/car-charger-adapters.php — Product Items / Variants Page (database-driven)
- *
- * One template serves every product that has rows in product_variants.
- * The product, its variants and related products are read from the single
- * creativekit3a_db database through config/db.php; car-charger-adapters.js
- * only renders what this file prints into window.ITEMS_DATA / SIBLING_DATA.
- *
- * URL example:
- *   /product/car-charger-adapters.php?cat=accessories-gadgets&subcat=car-accessories&item=car-charger-adapter
- *
- * SQL used: SELECT, WHERE, ORDER BY, AS, INNER JOIN, LEFT JOIN, CONCAT()
- */
-
 require_once __DIR__ . '/../config/db.php';
 
 $item_slug    = trim($_GET['item'] ?? 'car-charger-adapter');
-$items_data   = [];   // { catSlug: { itemSlug: { name, eyebrow, price, heroImg, desc, catName, variantTypes[], items[] } } }
-$sibling_data = [];   // { catSlug: [ { name, price, img, url } ] }
+$items_data   = [];
+$sibling_data = [];
 $product      = null;
 
-/** Format a DECIMAL price the way the storefront shows it */
 function ck_price_label(float $price): string {
     return $price > 0 ? 'From ₱' . number_format($price, 2) : 'Ask for Quote';
 }
 
 if ($pdo) {
     try {
-        // 1. The product with its subcategory and main category
-        //    (INNER JOIN to subcategory, LEFT JOIN to parent in case it is top-level)
         $stmt = $pdo->prepare(
             "SELECT p.id, p.name, p.slug, p.description, p.price_min, p.image,
                     sc.name AS subcat_name, sc.slug AS subcat_slug,
@@ -45,7 +28,6 @@ if ($pdo) {
         $product = $stmt->fetch() ?: null;
 
         if ($product) {
-            // 2. Variants of this product (CONCAT builds the price label)
             $vstmt = $pdo->prepare(
                 "SELECT v.id, v.name, v.specs, v.description, v.price, v.image, v.badge,
                         v.variant_type, v.variant_label,
@@ -91,8 +73,6 @@ if ($pdo) {
                 'items'        => $items,
             ];
 
-            // 3. Related products: other active products in the same main category
-            //    (LEFT JOIN + COUNT so products with variants are listed first)
             $rstmt = $pdo->prepare(
                 "SELECT p.name, p.slug, p.price_min, p.image, sc.slug AS subcat_slug,
                         COUNT(v.id) AS variant_count
@@ -126,7 +106,6 @@ if ($pdo) {
     }
 }
 
-// Unknown / inactive product → back to its category when the address names one, else the catalogue
 if (!$product) {
     $back_cat = preg_match('/^[a-z0-9-]{1,80}$/', (string)($_GET['cat'] ?? '')) ? $_GET['cat'] : '';
     set_flash('warning', "That product isn't available right now.");
@@ -147,12 +126,6 @@ include __DIR__ . '/../includes/topbar.php';
 include __DIR__ . '/../includes/navbar.php';
 ?>
 
-  <!-- ============================================================
-       BREADCRUMB BAR
-       JS fills in: Home > Category > Subcategory > Item Name
-       ============================================================ -->
-  <!-- PRODUCT: the product big beside its name, price and the quote button; then its variants
-       (car-charger-adapters.js renders the filter and the groups from ITEMS_DATA); then more from the category -->
   <section class="section ck-catalog ck-item" id="item-hero" aria-labelledby="item-h1">
     <div class="wrap">
       <nav class="ck-crumbs items-breadcrumb" aria-label="Breadcrumb">
@@ -186,7 +159,7 @@ include __DIR__ . '/../includes/navbar.php';
       <h2 class="ck-item__variants" id="variants-h">Variants and prices</h2>
       <div class="ck-toolbar">
         <div class="item-variants-tabs-wrapper" id="item-variants-tabs-wrapper">
-          <div class="ck-filter" id="item-variants-tabs-container" role="group" aria-label="Filter variants"><!-- filter buttons from car-charger-adapters.js --></div>
+          <div class="ck-filter" id="item-variants-tabs-container" role="group" aria-label="Filter variants"></div>
         </div>
         <div class="items-sort-right ck-sort">
           <label for="items-sort-select">Sort</label>
@@ -200,16 +173,15 @@ include __DIR__ . '/../includes/navbar.php';
         </div>
       </div>
       <p class="items-sort-left ck-showing" aria-live="polite">Showing <strong id="items-showing-count">all</strong> variants of <strong id="items-showing-name"><?= e($product['name']) ?></strong></p>
-      <div class="cat-product-grid items-grid" id="items-grid"><!-- variant groups from car-charger-adapters.js --></div>
+      <div class="cat-product-grid items-grid" id="items-grid"></div>
 
       <div class="related-section ck-related" id="related-section">
         <h2 class="related-heading">More from <?= e($product['cat_name']) ?></h2>
-        <div class="ck-grid related-grid" id="related-grid"><!-- related cards from car-charger-adapters.js --></div>
+        <div class="ck-grid related-grid" id="related-grid"></div>
       </div>
     </div>
   </section>
 
-  <!-- Item data from MySQL (creativekit3a_db) for car-charger-adapters.js -->
   <script>
     window.ITEMS_DATA   = <?= json_encode($items_data, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
     window.SIBLING_DATA = <?= json_encode($sibling_data, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;

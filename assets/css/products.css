@@ -1,15 +1,7 @@
-/**
- * ============================================================
- * assets/css/products.css — Dedicated Styles for Product Management
- * Paired with: /admin/products.php
- * ============================================================
- */
-
 .products-wrapper {
   padding: 35px 0 70px;
 }
 
-/* ---- Page Header ---- */
 .page-header {
   display: flex;
   align-items: flex-start;
@@ -32,7 +24,6 @@
   font-size: 0.9375rem;
 }
 
-/* ---- Filter Card ---- */
 .filter-card {
   background: var(--white);
   border-radius: var(--radius-lg);
@@ -80,7 +71,6 @@
   color: var(--black);
 }
 
-/* ---- Results Count Bar ---- */
 .results-bar {
   display: flex;
   align-items: center;
@@ -104,7 +94,6 @@
   animation: pulseGlow 2s infinite;
 }
 
-/* ---- Table Card ---- */
 .table-card {
   background: var(--white);
   border-radius: var(--radius-lg);
@@ -145,7 +134,6 @@
   background: var(--white-off);
 }
 
-/* Product thumbnail */
 .prod-thumb-wrap {
   width: 52px;
   height: 52px;
@@ -231,14 +219,12 @@
   font-size: 1rem;
 }
 
-/* ---- Action Buttons ---- */
 .action-buttons {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
-/* ---- Responsive Layouts ---- */
 @media (max-width: 1024px) {
   .filter-form {
     grid-template-columns: 1fr 1fr;
@@ -261,7 +247,6 @@
   }
 }
 
-/* page links under the product table (25 a page) */
 .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; padding: 18px 12px; border-top: 1px solid var(--grey-border, #e5e7eb); }
 .pager__num, .pager__step { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 40px; height: 40px; padding: 0 12px; border: 1px solid #d6dae4; border-radius: 8px; background: #fff; color: #1f2b4d; font-weight: 600; font-size: 0.875rem; text-decoration: none; }
 .pager__num:hover, .pager__step:hover { border-color: #ff6b00; background: #fff4eb; }

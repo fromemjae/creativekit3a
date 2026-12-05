@@ -1,6 +1,4 @@
 <?php
-
-
 if (!defined('BASE_URL')) {
     $ck_app_root = realpath(__DIR__ . '/..');
     $ck_doc_root = !empty($_SERVER['DOCUMENT_ROOT']) ? realpath($_SERVER['DOCUMENT_ROOT']) : false;
@@ -31,10 +29,6 @@ if (!function_exists('product_url')) {
 }
 
 if (!function_exists('safe_return_to')) {
-    /**
-     * Validate a "return to" URL from a form: only same-site paths under
-     * BASE_URL are allowed (prevents open redirects). Falls back to the homepage.
-     */
     function safe_return_to(?string $target): string {
         $target = (string)$target;
         $prefix = BASE_URL . '/';
@@ -47,11 +41,6 @@ if (!function_exists('safe_return_to')) {
 }
 
 if (!function_exists('asset')) {
-    /**
-     * URL for a local CSS/JS file with a cache-busting version
-     * (?v=<file modified time>). Every edit changes the URL, so browsers
-     * always load the current file instead of a stale cached copy.
-     */
     function asset(string $path): string {
         $file = realpath(__DIR__ . '/..' . $path);
         $v = $file ? filemtime($file) : null;
@@ -60,10 +49,6 @@ if (!function_exists('asset')) {
 }
 
 if (!function_exists('url')) {
-    /**
-     * Prefix a root-relative path with BASE_URL.
-     * External URLs (https://…, //cdn…), anchors and empty strings are returned unchanged.
-     */
     function url(?string $path): string {
         $path = (string)$path;
         if ($path === '' || $path[0] !== '/' || (isset($path[1]) && $path[1] === '/')) {

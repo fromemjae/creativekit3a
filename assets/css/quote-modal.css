@@ -1,11 +1,3 @@
-/* ============================================================
-   quote-modal.css
-   Styles for the "Request a Quote" modal ONLY.
-   Extends the existing .lm-* modal styles in style.css
-   without modifying any shared styles.
-   ============================================================ */
-
-/* ── Absolute hidden override (crucial for panels and messages) ── */
 [hidden],
 .qm-panel[hidden],
 .qm-success-panel[hidden],
@@ -13,7 +5,6 @@
   display: none !important;
 }
 
-/* ── Modal width override (slightly wider than auth modal) ── */
 .qm-modal {
   max-width: 540px;
 }
@@ -25,7 +16,6 @@
   background: var(--white, #ffffff);
 }
 
-/* ── Header ─────────────────────────────────────────────── */
 .qm-header {
   background: var(--gradient-hero, linear-gradient(135deg, #FF6B00 0%, #FF8C42 50%, #FFD28A 100%));
   padding: 24px 28px 18px;
@@ -87,7 +77,6 @@
   transform: scale(1.08);
 }
 
-/* ── Step Indicator ─────────────────────────────────────── */
 .qm-steps {
   display: flex;
   align-items: flex-start;
@@ -132,7 +121,6 @@
   transition: color 0.25s ease;
 }
 
-/* Active step */
 .qm-step.active .qm-step-dot {
   background: var(--orange-primary, #FF6B00);
   color: #ffffff;
@@ -145,7 +133,6 @@
   color: var(--orange-primary, #FF6B00);
 }
 
-/* Completed step */
 .qm-step.done .qm-step-dot {
   background: #ffffff;
   color: var(--orange-primary, #FF6B00);
@@ -156,7 +143,6 @@
   color: var(--orange-primary, #FF6B00);
 }
 
-/* Connector line between steps */
 .qm-step-line {
   flex: 1;
   height: 2px;
@@ -170,7 +156,6 @@
   background: var(--orange-primary, #FF6B00);
 }
 
-/* ── Panel (each step's form) ───────────────────────────── */
 .qm-panel {
   padding: 22px 26px 26px;
   display: flex;
@@ -178,7 +163,6 @@
   gap: 13px;
 }
 
-/* Two-column layout */
 .lm-field-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -211,7 +195,6 @@
   font-size: 0.72rem;
 }
 
-/* ── Inputs, Selects & Date fields ──────────────────────── */
 .qm-panel input[type="text"],
 .qm-panel input[type="email"],
 .qm-panel input[type="tel"],
@@ -251,7 +234,6 @@
   box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.12);
 }
 
-/* ── Textarea ────────────────────────────────────────────── */
 .qm-textarea {
   padding: 10px 13px;
   border: 1.5px solid var(--orange-pale, #FFE0B2);
@@ -273,7 +255,6 @@
   font-size: 0.82rem;
 }
 
-/* ── Checkbox grid ───────────────────────────────────────── */
 .qm-checkboxes {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -316,14 +297,12 @@
   color: var(--orange-primary, #FF6B00);
 }
 
-/* ── Required asterisk ───────────────────────────────────── */
 .qm-req {
   color: var(--orange-primary, #FF6B00);
   font-size: 0.75rem;
   margin-left: 2px;
 }
 
-/* ── Error & message boxes ───────────────────────────────── */
 .lm-msg {
   padding: 9px 13px;
   border-radius: var(--radius-sm, 6px);
@@ -343,7 +322,6 @@
   border: 1px solid #c5e1a5;
 }
 
-/* ── Back + Next button row ─────────────────────────────── */
 .qm-btn-row {
   display: flex;
   gap: 10px;
@@ -397,7 +375,6 @@
   box-shadow: 0 6px 20px rgba(255, 107, 0, 0.35);
 }
 
-/* ── Success panel ───────────────────────────────────────── */
 .qm-success-panel {
   padding: 32px 26px 28px;
   display: flex;
@@ -478,7 +455,6 @@
   text-decoration: underline;
 }
 
-/* ── Responsive ─────────────────────────────────────────── */
 @media (max-width: 480px) {
   .qm-steps       { padding: 12px 16px 10px; }
   .qm-step-line   { min-width: 16px; }
@@ -488,7 +464,6 @@
   .lm-field-row   { grid-template-columns: 1fr; }
 }
 
-/* maintenance mode notice (system setting, admin/super-admin.php) */
 .qm-maintenance {
   display: flex; align-items: flex-start; gap: 10px;
   margin: 0 0 18px; padding: 12px 14px; border-radius: 12px;

@@ -1,42 +1,21 @@
-/**
- * assets/js/quote-list.js — the quote list (the storefront's cart)
- *
- * Shoppers add products or variants with any [data-quote-add] button, keep browsing, tick the items they want
- * priced, then send one quote request. The list lives in this browser (localStorage, key ck_quote_list);
- * nothing is sent until the quote form (includes/quote-modal.php) is sent.
- *
- * The quote form, however it is opened (the header's Request a quote, the hero, the close, or the list's own
- * button), shows the ticked items at the top of its Product step, with a box to leave them out; when they are in,
- * quote-modal.js puts their lines (QuoteList.formLines()) above the customer's own words in "details", and the
- * quantity range and category are picked for them. "Quote just this one" (openQuoteFor) opens the form for that
- * one product with the list left out. After a successful send (the ck:quote-sent event) the sent items leave the list.
- *
- * Markup it reads:
- *   [data-quote-add]  data-product-id, data-variant-id (optional), data-name, data-variant (optional),
- *                     data-img, data-price — adds that item (or opens the list when it is already on it)
- *   [data-quote-open] opens the list
- *   .cart-count       the count in the header (the number of items on the list)
- */
 (function () {
   'use strict';
 
   const KEY  = 'ck_quote_list';
   const BASE = window.BASE_URL || '';
-  const MIN  = Math.max(1, parseInt(window.CK_MIN_QTY, 10) || 10);   // the shop's minimum per item (system setting)
+  const MIN  = Math.max(1, parseInt(window.CK_MIN_QTY, 10) || 10);
   const esc  = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  /* ── storage ─────────────────────────────────────────────── */
   let items = [];
   try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); items = Array.isArray(v) ? v : []; } catch (e) { items = []; }
   items.forEach((i) => { if (i.sel === undefined) i.sel = true; i.qty = Math.max(MIN, parseInt(i.qty, 10) || MIN); });
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) { /* private mode: the list lasts this page */ } };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {  } };
   const keyOf = (d) => (d.variantId ? 'v' + d.variantId : 'p' + d.productId);
   const has = (key) => items.some((i) => i.key === key);
   const chosen = () => items.filter((i) => i.sel);
   const pieces = (list) => list.reduce((n, i) => n + (parseInt(i.qty, 10) || 0), 0);
   const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
-  /* ── the panel (built once) ───────────────────────────────── */
   let root, panel, list, foot, countEl, lastFocus;
 
   function build() {
@@ -97,10 +76,8 @@
   }
 
   function render() {
-    // the header count: the number of items on the list
     document.querySelectorAll('.cart-count').forEach((el) => { el.textContent = items.length; el.dataset.count = items.length; });
     document.querySelectorAll('.ck-cart').forEach((el) => el.setAttribute('aria-label', `Quote list, ${plural(items.length, 'item', 'items')}`));
-    // every add button says whether its item is on the list
     document.querySelectorAll('[data-quote-add]').forEach(syncButton);
     renderForm();
     if (!root) return;
@@ -120,7 +97,6 @@
       return;
     }
     const sel = chosen();
-    // "Select all": ticks or clears every item at once
     allBox.hidden = items.length < 2;
     allBox.innerHTML = `<label class="ck-ql__allrow"><input type="checkbox" id="ck-ql-all-box"${sel.length === items.length ? ' checked' : ''}> Select all <span>${sel.length} of ${items.length} ticked</span></label>`;
     const ab = allBox.querySelector('input');
@@ -165,8 +141,7 @@
     if (label) label.textContent = on ? 'On your quote list' : 'Add to quote list';
   }
 
-  /* ── the quote form: the ticked items at the top of its Product step ── */
-  let include = true;          // the list goes into this request (false after "Quote just this one")
+  let include = true;
   let sentFromList = false;
 
   function renderForm() {
@@ -186,7 +161,6 @@
     box.querySelector('#qm-cart-use').addEventListener('change', (e) => { include = e.target.checked; renderForm(); if (include) preset(); });
   }
 
-  /** Pick the form's category, product and quantity range from the ticked items (only fields still empty) */
   function preset(force) {
     const sel = chosen();
     if (!sel.length) return;
@@ -204,7 +178,6 @@
     if (qty && (force || !qty.value) && qty.querySelector(`option[value="${range}"]`)) qty.value = range;
   }
 
-  // every opening of the quote form shows the list; "Quote just this one" (openQuoteFor) leaves it out
   let single = false;
   const origOpen = window.openModal;
   window.openModal = function (id) {
@@ -221,7 +194,6 @@
     window.openQuoteFor = function () { single = true; return origFor.apply(this, arguments); };
   }
 
-  /* ── actions ─────────────────────────────────────────────── */
   function add(d) {
     const key = keyOf(d);
     if (!has(key)) {
@@ -239,7 +211,7 @@
   function step(key, dir) {
     const it = items.find((i) => i.key === key);
     if (!it) return;
-    it.qty = Math.max(MIN, (parseInt(it.qty, 10) || MIN) + dir);   // one piece at a time
+    it.qty = Math.max(MIN, (parseInt(it.qty, 10) || MIN) + dir);
     save(); render();
     root.querySelector(`[data-key="${CSS.escape(key)}"] [data-ql-${dir > 0 ? 'plus' : 'minus'}]`)?.focus();
   }
@@ -256,13 +228,11 @@
   function close() {
     if (!root || root.hidden) return;
     root.classList.remove('is-open');
-    // the quote form may be open under the list ("Edit the list"): keep the page locked for it
     if (!document.querySelector('.lm-modal.open')) document.body.style.overflow = '';
     setTimeout(() => { root.hidden = true; }, 220);
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
-  /** Close the list and open the quote form with the ticked items in it */
   function requestQuote() {
     if (!chosen().length) return;
     close();
@@ -271,7 +241,6 @@
     preset(true);
   }
 
-  /** The ticked items as lines for the request's details (read by quote-modal.js when it sends) */
   function formLines() {
     const sel = chosen();
     if (!include || !sel.length) { sentFromList = false; return ''; }
@@ -279,7 +248,6 @@
     return `Items from my quote list:\n${sel.map((i) => `• ${i.name}${i.variant ? ' (' + i.variant + ')' : ''}: ${i.qty} pcs`).join('\n')}\n\n`;
   }
 
-  /* a short notice under the header after an add, with a way into the list */
   let noticeEl, noticeTimer;
   function notice(name) {
     if (!noticeEl) {
@@ -298,7 +266,6 @@
   }
   function hideNotice() { noticeEl && noticeEl.classList.remove('is-on'); }
 
-  /* ── wiring ──────────────────────────────────────────────── */
   document.addEventListener('click', (e) => {
     const addBtn = e.target.closest('[data-quote-add]');
     if (addBtn) {
@@ -308,20 +275,16 @@
       return add({ productId: d.productId, variantId: d.variantId, name: d.name, variant: d.variant, img: d.img, price: d.price });
     }
     if (e.target.closest('[data-quote-open]')) { e.preventDefault(); open(); return; }
-    // the account menu closes when the click lands outside it
     document.querySelectorAll('.ck-acct[open]').forEach((d) => { if (!d.contains(e.target)) d.removeAttribute('open'); });
   }, true);
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') document.querySelectorAll('.ck-acct[open]').forEach((d) => { d.removeAttribute('open'); d.querySelector('summary').focus(); });
   });
-  // a request sent with the list in it takes the sent (ticked) items off the list
   document.addEventListener('ck:quote-sent', () => {
     if (sentFromList) { items = items.filter((i) => !i.sel); save(); render(); }
     sentFromList = false;
   });
-  // another tab changed the list
   window.addEventListener('storage', (e) => { if (e.key === KEY) { try { items = JSON.parse(e.newValue || '[]') || []; } catch (er) { items = []; } render(); } });
-  // cards drawn later by a page script (category and product pages) get their state too
   new MutationObserver(() => document.querySelectorAll('[data-quote-add]:not([aria-label])').forEach(syncButton))
     .observe(document.body, { childList: true, subtree: true });
 

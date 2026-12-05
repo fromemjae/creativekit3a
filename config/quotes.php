@@ -1,5 +1,4 @@
 <?php
-
 const QUOTE_CUSTOMIZATIONS = [
     'logo-print' => 'Logo Printing',
     'laser-engrave' => 'Laser Engraving',

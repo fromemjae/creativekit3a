@@ -1,14 +1,8 @@
-/**
- * assets/css/super-admin.css — the super admin console (admin/super-admin.php)
- * The storefront's colours on white: navy #1f2b4d, orange #ff6b00, peach #fff1e6.
- * One type family (Mona Sans), one radius scale (10 / 16 / 999), one button pair.
- */
-
 .sa, .sa-dialog {
   --sa-navy: #1f2b4d;
   --sa-navy-2: #2c3859;
   --sa-orange: #ff6b00;
-  --sa-orange-ink: #b84a00;      /* orange text on white: 4.6:1 */
+  --sa-orange-ink: #b84a00;
   --sa-peach: #fff1e6;
   --sa-sky: #e8edf7;
   --sa-ink: #1f2b4d;
@@ -36,7 +30,6 @@ body.admin-body:has(.sa) { background: #f6f7fa; }
 .sa-muted { color: var(--sa-muted); }
 .sa-nowrap { white-space: nowrap; }
 
-/* ------------------------------------------------------------ buttons */
 .sa-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 44px; padding: 0 18px; border: 1.5px solid transparent; border-radius: 999px;
@@ -62,14 +55,12 @@ body.admin-body:has(.sa) { background: #f6f7fa; }
 .sa-icon-btn:active { transform: translateY(1px); }
 .sa :focus-visible, .sa-dialog :focus-visible { outline: 3px solid var(--sa-navy); outline-offset: 2px; }
 
-/* ------------------------------------------------------------ flash */
 .sa-flash { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-radius: var(--sa-r-s); font-size: 15px; font-weight: 500; }
 .sa-flash--success { background: var(--sa-good-bg); color: var(--sa-good); }
 .sa-flash--info { background: var(--sa-sky); color: var(--sa-navy); }
 .sa-flash--warning { background: var(--sa-warn-bg); color: var(--sa-warn); }
 .sa-flash--danger { background: var(--sa-bad-bg); color: var(--sa-bad); }
 
-/* ------------------------------------------------------------ overview */
 .sa-hero { padding: 40px; border-radius: var(--sa-r-m); background: var(--sa-navy); color: #fff; }
 .sa-hero > .wrap { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 40px; align-items: start; }
 .sa-hero h1 { color: #fff; font-size: 36px; font-weight: 650; line-height: 1.08; }
@@ -101,7 +92,6 @@ body.admin-body:has(.sa) { background: #f6f7fa; }
 .sa-stat--alert .sa-stat__label, .sa-stat--alert .sa-stat__note { color: var(--sa-warn); }
 .sa-stat--alert .sa-stat__label i, .sa-stat--alert .sa-stat__value { color: var(--sa-warn); }
 
-/* jump links to the four parts */
 .sa-jump { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; border: 1px solid var(--sa-line); border-radius: 999px; background: rgba(255, 255, 255, .94); backdrop-filter: blur(8px); align-self: flex-start; }
 .sa-jump a {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px;
@@ -111,7 +101,6 @@ body.admin-body:has(.sa) { background: #f6f7fa; }
 .sa-jump a i { color: var(--sa-orange-ink); }
 .sa-jump a span { min-width: 24px; padding: 2px 8px; border-radius: 999px; background: var(--sa-sky); font-size: 13px; text-align: center; }
 
-/* ------------------------------------------------------------ sections */
 .sa-section { scroll-margin-top: calc(var(--admin-topbar-h, 68px) + 16px); padding: 24px 0; }
 .sa-section > .wrap { display: flex; flex-direction: column; gap: 20px; }
 .sa-section__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
@@ -119,7 +108,6 @@ body.admin-body:has(.sa) { background: #f6f7fa; }
 .sa-sub { margin-top: 6px !important; font-size: 15px; line-height: 1.5; color: var(--sa-muted); max-width: 72ch; }
 .sa-card { padding: 24px; border: 1px solid var(--sa-line); border-radius: var(--sa-r-m); background: var(--sa-bg); }
 
-/* users */
 .sa-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .sa-search { position: relative; flex: 1 1 320px; max-width: 460px; }
 .sa-search i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--sa-muted); }
@@ -170,7 +158,6 @@ body.admin-body:has(.sa) { background: #f6f7fa; }
 @media (max-width: 1399px) { .sa-self-note { max-width: none; text-align: left; } }
 .sa-empty { padding: 28px 20px; text-align: center; color: var(--sa-muted); }
 
-/* organizations */
 .sa-orgs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
 .sa-org {
   display: flex; flex-direction: column; gap: 18px; padding: 22px; border: 1px solid var(--sa-line); border-radius: var(--sa-r-m); background: #fff;
@@ -192,7 +179,6 @@ body.admin-body:has(.sa) { background: #f6f7fa; }
 .sa-org__actions form { display: contents; }
 .sa-house-note { font-size: 14px; }
 
-/* settings */
 .sa-settings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
 .sa-settings fieldset { margin: 0; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 .sa-settings legend { float: left; width: 100%; margin-bottom: 4px; padding: 0; font-size: 17px; font-weight: 600; color: var(--sa-ink); }
@@ -217,7 +203,6 @@ body.admin-body:has(.sa) { background: #f6f7fa; }
 .sa-switch input:checked + label::after { transform: translateX(22px); }
 .sa-switch input:focus-visible + label::before { outline: 3px solid var(--sa-navy); outline-offset: 2px; }
 
-/* change log */
 .sa-log { margin: 0; padding: 8px 24px; list-style: none; border: 1px solid var(--sa-line); border-radius: var(--sa-r-m); background: #fff; }
 .sa-log li { display: flex; align-items: flex-start; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--sa-line); }
 .sa-log li:last-child { border-bottom: 0; }
@@ -227,7 +212,6 @@ body.admin-body:has(.sa) { background: #f6f7fa; }
 .sa-log__text small { font-size: 13px; color: var(--sa-muted); }
 .sa-log-empty { color: var(--sa-muted); }
 
-/* ------------------------------------------------------------ dialogs */
 .sa-dialog { margin: auto; width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: var(--sa-r-m); background: #fff; box-shadow: 0 30px 60px -20px rgba(31, 43, 77, .45); }
 .sa-dialog::backdrop { background: rgba(31, 43, 77, .55); }
 .sa-dialog[open] { animation: sa-pop .22s var(--sa-ease); }
@@ -253,7 +237,6 @@ body.admin-body:has(.sa) { background: #f6f7fa; }
 .sa-dialog--confirm p { margin: 0 0 20px; font-size: 17px; line-height: 1.5; color: var(--sa-ink); }
 .sa-dialog--confirm .sa-dialog__row { justify-content: flex-end; }
 
-/* ------------------------------------------------------------ widths */
 @media (max-width: 1279px) {
   .sa-hero { padding: 32px; }
   .sa-hero > .wrap { grid-template-columns: 1fr; gap: 28px; }
@@ -261,10 +244,9 @@ body.admin-body:has(.sa) { background: #f6f7fa; }
   .sa-settings fieldset:last-of-type { grid-column: 1 / -1; }
 }
 
-/* under 1400 (the table needs ~1070px beside the sidebar): each user row becomes a card with labelled cells */
 @media (max-width: 1399px) {
   .sa-table-wrap { border: 0; background: transparent; overflow: visible; }
-  .sa-table thead { display: none; }   /* each cell carries its column name (data-label) */
+  .sa-table thead { display: none; }
   .sa-person__text small { overflow-wrap: anywhere; }
   .sa-table, .sa-table tbody, .sa-table tr, .sa-table td { display: block; width: 100%; }
   .sa-table tbody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -306,11 +288,9 @@ body.admin-body:has(.sa) { background: #f6f7fa; }
 }
 @media (max-width: 1399px) { .sa-table td[data-label="User"], .sa-table td.sa-nowrap { min-width: 0; } }
 
-/* a focused control scrolls clear of the sticky top bar */
 html:has(.sa) { scroll-padding-top: calc(var(--admin-topbar-h, 68px) + 24px); }
 .sa-table td.sa-nowrap { white-space: normal; min-width: 130px; }
 
-/* ---------- Catalogue section */
 .sa-cat-stats { list-style: none; margin: 0 0 20px; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
 .sa-cat-stats li { padding: 16px; border: 1px solid var(--sa-line); border-radius: 14px; background: var(--sa-bg); color: var(--sa-muted); font-size: 14px; line-height: 1.4; }
 .sa-cat-stats strong { display: block; font-size: 28px; line-height: 1.1; color: var(--sa-ink); margin-bottom: 4px; }
@@ -338,7 +318,6 @@ html:has(.sa) { scroll-padding-top: calc(var(--admin-topbar-h, 68px) + 24px); }
   .sa-cat-table td:last-child { text-align: left; padding-top: 8px; }
 }
 
-/* ---------- Staff dashboard (admin/dashboard.php), built from the console's parts */
 .dash-pipeline { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
 .dash-stage { display: flex; flex-direction: column; gap: 12px; height: 100%; padding: 18px; border: 1px solid var(--sa-line); border-radius: 14px; background: #fff; color: var(--sa-ink); text-decoration: none; transition: border-color .2s, transform .2s; }
 .dash-stage:hover { border-color: var(--sa-navy); transform: translateY(-2px); }
@@ -354,7 +333,6 @@ html:has(.sa) { scroll-padding-top: calc(var(--admin-topbar-h, 68px) + 24px); }
 @media (max-width: 1279px) { .dash-pipeline { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 767px) { .dash-pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dash-filter { flex: 1 1 100%; max-width: none; } }
 
-/* ---------- Management portal (admin/index.php): the three systems as tabs, inside the console look */
 body.admin-body.adm-portal { font-size: 16px; background: #f6f7fa; }
 .adm-portal .sa-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .adm-portal .sa-stat { grid-column: span 1; }
@@ -378,5 +356,4 @@ body.admin-body.adm-portal .sa-hero h1 { color: #fff; }
 
 @media (max-width: 767px) { .adm-portal .sa-stat:first-child { grid-column: 1 / -1; } }
 
-/* a section head with two actions side by side (the catalogue: the product list, Add a product) */
 .sa-section__actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }

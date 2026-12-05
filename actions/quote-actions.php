@@ -1,16 +1,4 @@
 <?php
-/**
- * actions/quote-actions.php — Quote Request Processing Handler (POST)
- * Demonstrates:
- *   - $_POST handling
- *   - switch statement for action dispatch
- *   - if-else statement for status validation
- *   - Dual client & server-side validation
- *   - Prepared PDO statements (INSERT, UPDATE, DELETE)
- *   - Role-Based Access Control
- *   - Activity logging
- */
-
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../config/quotes.php';
 
@@ -19,7 +7,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-// Support raw JSON payloads as well as standard FormData
 $raw_json = file_get_contents('php://input');
 if (!empty($raw_json)) {
     $json_data = json_decode($raw_json, true);
@@ -30,7 +17,6 @@ if (!empty($raw_json)) {
 
 $action = $_POST['action'] ?? '';
 
-// the staff actions need a signed-in admin or staff account (auth/guard.php); 'submit' is the public quote form
 if (in_array($action, ['update_status', 'assign', 'delete', 'bulk'], true)) {
     require_once __DIR__ . '/../auth/guard.php';
 }
@@ -46,7 +32,6 @@ if (!$pdo) {
     exit;
 }
 
-// Every form that posts here must come from this site (CSRF token, config/db.php)
 if (!csrf_valid()) {
     if (isset($_POST['is_ajax']) && $_POST['is_ajax'] === '1') {
         header('Content-Type: application/json');
@@ -58,14 +43,8 @@ if (!csrf_valid()) {
     exit;
 }
 
-// -------------------------------------------------------------
-// Action Routing using switch statement (Required PHP Construct)
-// -------------------------------------------------------------
 switch ($action) {
 
-    // =========================================================
-    // 1. PUBLIC QUOTE SUBMISSION (From Modal or Contact Form)
-    // =========================================================
     case 'submit':
         $customer_name = trim($_POST['name'] ?? $_POST['customer_name'] ?? '');
         $company       = trim($_POST['company'] ?? '');
@@ -84,7 +63,6 @@ switch ($action) {
         $source = $_POST['source'] ?? '';
         $source = is_string($source) && isset(QUOTE_SOURCES[$source]) ? $source : null;
 
-        // Server-Side Validation (Dual Validation: Server Side)
         $errors = [];
         if (mb_strlen($customer_name, 'UTF-8') < 2) {
             $errors['name'] = 'Enter at least two characters for your full name.';
@@ -114,7 +92,6 @@ switch ($action) {
                 }
             }
         }
-        // the same rules as the quote form (quote-modal.js) and the columns' own limits; each error names its field
         if (mb_strlen($company) > 100) {
             $errors['company'] ??= 'Your company name must be 100 characters or fewer.';
         }
@@ -138,12 +115,10 @@ switch ($action) {
         if (mb_strlen($details) > 5000) {
             $errors['details'] ??= 'Keep the details under 5,000 characters (it has ' . number_format(mb_strlen($details)) . ').';
         }
-        // system settings (admin/super-admin.php): the minimum order and the maintenance switch
         $min_qty = max(1, (int)setting('quote_min_qty'));
         if ($quantity < $min_qty || $quantity > 2147483647) {
             $errors['quantity'] = 'Choose a valid quantity of at least ' . number_format($min_qty) . ' pieces.';
         }
-        // the customer's logo (optional): PNG, JPG, WEBP or PDF up to 5 MB, the type read from the file itself
         $logo_upload = null;
         if (!empty($_FILES['logo']) && ($_FILES['logo']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
             $f = $_FILES['logo'];
@@ -179,7 +154,6 @@ switch ($action) {
             exit;
         }
 
-        // Only link to a product that actually exists (FK quote_requests.product_id → products.id)
         if ($product_id !== null) {
             $chk = $pdo->prepare('SELECT id FROM products WHERE id = :id LIMIT 1');
             $chk->execute([':id' => $product_id]);
@@ -188,7 +162,6 @@ switch ($action) {
             }
         }
 
-        // Store the logo under a random name (uploads/quote-logos/, where nothing can run)
         $logo_file = null;
         if ($logo_upload) {
             $dir = __DIR__ . '/../uploads/quote-logos';
@@ -199,7 +172,6 @@ switch ($action) {
             }
         }
 
-        // Insert quote using prepared statement (INSERT requirement)
         $sql = 'INSERT INTO quote_requests
             (product_id, customer_name, company, organization_id, email, phone, product_type, quantity,
              quantity_range, budget, deadline, details, customization, referral_source, logo_file, status)
@@ -210,7 +182,6 @@ switch ($action) {
         try {
             $pdo->beginTransaction();
 
-            // Create or reuse the organization in the same transaction as the inquiry.
             $org_id = null;
             if ($company !== '') {
                 $org = $pdo->prepare("INSERT INTO organizations (name, type, contact_email)
@@ -252,7 +223,6 @@ switch ($action) {
             ]);
             $pdo->commit();
         } catch (PDOException $error) {
-            // the database refused the request: undo it, drop the stored logo, tell the customer plainly
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
             }
@@ -280,9 +250,6 @@ switch ($action) {
         header('Location: ' . BASE_URL . '/index.php?quote=success');
         exit;
 
-    // =========================================================
-    // 2. UPDATE QUOTE STATUS (Admin & Staff)
-    // =========================================================
     case 'update_status':
         $quote_id = (int)($_POST['id'] ?? 0);
         $new_status = $_POST['status'] ?? '';
@@ -302,11 +269,9 @@ switch ($action) {
             exit;
         }
 
-        // UPDATE quote status using prepared statement
         $update = $pdo->prepare('UPDATE quote_requests SET status = :status WHERE id = :id');
         $update->execute([':status' => $new_status, ':id' => $quote_id]);
 
-        // Audit log
         $log = $pdo->prepare('INSERT INTO activity_log (user_id, action, entity_type, entity_id, details, ip_address) VALUES (:uid, :act, :type, :eid, :details, :ip)');
         $log->execute([
             ':uid'     => $current_user_id,
@@ -321,9 +286,6 @@ switch ($action) {
         header('Location: ' . BASE_URL . '/admin/quotes.php');
         exit;
 
-    // =========================================================
-    // 3. ASSIGN QUOTE TO STAFF (Admin Only)
-    // =========================================================
     case 'assign':
         if ($current_user_role !== 'admin') {
             set_flash('danger', 'Only administrators can assign quotes.');
@@ -341,7 +303,6 @@ switch ($action) {
             header('Location: ' . BASE_URL . '/admin/quotes.php');
             exit;
         }
-        // quotes go to the sales team only: an active admin or staff account, never a customer
         if ($assigned_to !== null) {
             $who = $pdo->prepare("SELECT id FROM users WHERE id = :id AND role IN ('admin','staff') AND is_active = 1");
             $who->execute([':id' => $assigned_to]);
@@ -355,7 +316,6 @@ switch ($action) {
         $update = $pdo->prepare('UPDATE quote_requests SET assigned_to = :assigned WHERE id = :id');
         $update->execute([':assigned' => $assigned_to, ':id' => $quote_id]);
 
-        // Audit log
         $log = $pdo->prepare('INSERT INTO activity_log (user_id, action, entity_type, entity_id, details, ip_address) VALUES (:uid, :act, :type, :eid, :details, :ip)');
         $log->execute([
             ':uid'     => $current_user_id,
@@ -370,9 +330,6 @@ switch ($action) {
         header('Location: ' . BASE_URL . '/admin/quotes.php');
         exit;
 
-    // =========================================================
-    // 4. DELETE QUOTE (Admin Only)
-    // =========================================================
     case 'delete':
         if ($current_user_role !== 'admin') {
             set_flash('danger', 'Only administrators can delete quote records.');
@@ -390,7 +347,6 @@ switch ($action) {
         $del = $pdo->prepare('DELETE FROM quote_requests WHERE id = :id');
         $del->execute([':id' => $quote_id]);
 
-        // Audit log
         $log = $pdo->prepare('INSERT INTO activity_log (user_id, action, entity_type, entity_id, details, ip_address) VALUES (:uid, :act, :type, :eid, :details, :ip)');
         $log->execute([
             ':uid'     => $current_user_id,
@@ -405,9 +361,6 @@ switch ($action) {
         header('Location: ' . BASE_URL . '/admin/quotes.php');
         exit;
 
-    // =========================================================
-    // 5. BULK ACTIONS (the checklist on the quote tables): status (everyone), assign and delete (admin only)
-    // =========================================================
     case 'bulk':
         require_once __DIR__ . '/../auth/guard.php';
         $back = safe_return_to($_POST['return_to'] ?? '');
@@ -445,7 +398,6 @@ switch ($action) {
         if (!$ids) { set_flash('warning', 'Those quote requests no longer exist.'); header('Location: ' . $back); exit; }
         $in = implode(',', array_fill(0, count($ids), '?'));
 
-        // the logos uploaded with deleted requests go with them
         $logos = [];
         if ($kind === 'delete') {
             $lg = $pdo->prepare("SELECT logo_file FROM quote_requests WHERE id IN ($in) AND logo_file IS NOT NULL");
@@ -481,9 +433,6 @@ switch ($action) {
         header('Location: ' . $back);
         exit;
 
-    // =========================================================
-    // DEFAULT: UNKNOWN ACTION
-    // =========================================================
     default:
         set_flash('danger', 'Unknown quote action.');
         header('Location: ' . BASE_URL . '/admin/quotes.php');

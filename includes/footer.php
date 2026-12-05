@@ -1,31 +1,18 @@
 <?php
-/**
- * includes/footer.php — Site footer, Sign In / Register modals, quote modal,
- * and script loader (CreativeKit3A Main UI). Always the LAST include in <body>.
- *
- * Optional variable:
- *   $extra_js (array) — page-specific scripts, loaded after the shared ones
- */
 $extra_js = $extra_js ?? [];
 
-// Where the auth modals send the user back to (current page, same site only)
 $return_to = $_SERVER['REQUEST_URI'] ?? (BASE_URL . '/');
 
-// Errors / old input from a failed modal sign-in or registration (set by auth/*.php)
 $login_errors    = $_SESSION['login_errors']    ?? [];
 $login_email     = $_SESSION['login_email']     ?? '';
 $register_errors = $_SESSION['register_errors'] ?? [];
 $register_old    = $_SESSION['register_old']    ?? [];
-$login_as        = $_SESSION['login_as']        ?? 'customer';   // the Sign in as choice (User / Admin) to restore
+$login_as        = $_SESSION['login_as']        ?? 'customer';
 unset($_SESSION['login_errors'], $_SESSION['login_email'], $_SESSION['register_errors'], $_SESSION['register_old'], $_SESSION['login_as']);
 require_once __DIR__ . '/login-role.php';
 
-// Storefront pages don't render flash alerts themselves → show them as a toast
 $footer_flash = function_exists('get_flash') ? get_flash() : null;
 ?>
-<!-- ============================================================
-     SITE FOOTER — footer.closing: row 1 the close (Request a quote), row 2 the company links, the address and the legal row
-     ============================================================ -->
 </main>
 <footer class="footer footer--dark ground-inverse closing" id="contact" aria-labelledby="contact-heading">
   <div class="wrap">
@@ -77,12 +64,8 @@ $footer_flash = function_exists('get_flash') ? get_flash() : null;
   </div>
 </footer>
 
-<!-- ============================================================
-     AUTH MODALS — Sign In & Register (POST to auth/login.php / auth/register.php)
-     ============================================================ -->
 <div class="lm-overlay" id="lm-overlay" onclick="closeAllModals()" aria-hidden="true"></div>
 
-<!-- ── LOGIN MODAL ──────────────────────────────────────────── -->
 <div class="lm-modal" id="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title">
   <div class="lm-card">
     <button class="lm-close" onclick="closeModal('login-modal')" aria-label="Close">&times;</button>
@@ -142,7 +125,6 @@ $footer_flash = function_exists('get_flash') ? get_flash() : null;
   </div>
 </div>
 
-<!-- ── REGISTER MODAL ───────────────────────────────────────── -->
 <div class="lm-modal" id="register-modal" role="dialog" aria-modal="true" aria-labelledby="register-title">
   <div class="lm-card">
     <button class="lm-close" onclick="closeModal('register-modal')" aria-label="Close">&times;</button>
@@ -240,16 +222,12 @@ $footer_flash = function_exists('get_flash') ? get_flash() : null;
   </div>
 </div>
 
-<!-- Reusable Request a Quote Modal Partial -->
 <?php include __DIR__ . '/quote-modal.php'; ?>
 
-<!-- Shared JavaScript: modal controller, sidenav, sticky nav, search, image fallback, auth modals -->
 <script src="<?= htmlspecialchars(asset('/assets/js/global.js')) ?>"></script>
 <script src="<?= htmlspecialchars(asset('/assets/js/quote-modal.js')) ?>"></script>
-<!-- the quote list (the storefront's cart): add items, then one quote request for all of them -->
 <script>window.CK_MIN_QTY = <?= function_exists('setting') ? max(1, (int)setting('quote_min_qty')) : 10 ?>;</script>
 <script src="<?= htmlspecialchars(asset('/assets/js/quote-list.js')) ?>"></script>
-<!-- the design system: nav sheet, moments (system.js), hovers and presses (motion.js), the hero (layout.js) -->
 <script type="module" src="<?= htmlspecialchars(asset('/assets/kit/system.js')) ?>"></script>
 <script type="module" src="<?= htmlspecialchars(asset('/assets/kit/motion/motion.js')) ?>"></script>
 <script type="module" src="<?= htmlspecialchars(asset('/assets/kit/layout/layout.js')) ?>"></script>
@@ -264,7 +242,6 @@ $footer_flash = function_exists('get_flash') ? get_flash() : null;
 </script>
 <?php endif; ?>
 
-<!-- Dedicated Per-Page JavaScript Files -->
 <?php foreach ($extra_js as $js): ?>
   <script src="<?= htmlspecialchars(asset($js)) ?>"></script>
 <?php endforeach; ?>

@@ -1,20 +1,8 @@
 <?php
-/**
- * includes/quote-modal.php
- * ─────────────────────────────────────────────────────────────
- * Request a Quote multi-step modal component.
- * Included inside includes/footer.php.
- *
- * The category and product dropdowns are filled from the single
- * creativekit3a_db database (categories + products tables) through
- * config/db.php — nothing is hardcoded. The selected product's id is
- * submitted so quote_requests.product_id links to products.id.
- * ─────────────────────────────────────────────────────────────
- */
 require_once __DIR__ . '/../config/quotes.php';
 
-$qm_groups   = [];   // main category name => [ [id, name], ... ] subcategories
-$qm_products = [];   // [ { id, name, cat } ] active products (cat = subcategory id)
+$qm_groups   = [];
+$qm_products = [];
 $qm_pdo = function_exists('get_db') ? get_db() : null;
 if ($qm_pdo) {
     try {
@@ -40,37 +28,12 @@ if ($qm_pdo) {
     }
 }
 ?>
-<!-- ============================================================
-     REQUEST A QUOTE MODAL  (#quote-modal)
-     ============================================================
-     HOW TO USE:
-       1. Paste this block anywhere before </body> (alongside your
-          existing login/register modals).
-       2. Add quote-modal.css to your <head>.
-       3. Add quote-modal.js before </body> (after global.js).
-       4. The "Request a Quote" button in navbar already has class
-          .btn-chat — just add onclick="openModal('quote-modal')"
-          to it (see the btn-chat snippet below).
-
-     NAVBAR BUTTON CHANGE (in includes/navbar.php):
-       BEFORE:
-         <button class="btn-chat" aria-label="Request a Quote">Request a Quote</button>
-       AFTER:
-         <button class="btn-chat" onclick="openModal('quote-modal')" aria-label="Request a Quote">Request a Quote</button>
-
-     Backend endpoint expected:
-       POST actions/quote-actions.php (action=submit)
-       Body: { name, company, email, phone, product_type, quantity, budget, deadline, details }
-       Response: { success: true } | { success: false, message: '...' }
-     ============================================================ -->
 
 <div class="lm-modal qm-modal" id="quote-modal" role="dialog" aria-modal="true" aria-labelledby="quote-modal-title">
   <div class="lm-card qm-card">
 
-    <!-- Close button -->
     <button class="lm-close" onclick="closeModal('quote-modal')" aria-label="Close">&times;</button>
 
-    <!-- ── Header ─────────────────────────────────────────── -->
     <div class="lm-header qm-header">
       <span class="lm-brand">CreativeKit3A</span>
       <p id="quote-modal-title" class="qm-title">Request a Quote</p>
@@ -78,11 +41,9 @@ if ($qm_pdo) {
     </div>
 
     <?php if (function_exists('setting_on') && setting_on('maintenance_mode') && !in_array($_SESSION['user_role'] ?? '', ['admin', 'staff'], true)): ?>
-    <!-- Maintenance mode (system setting): the desk takes no new requests until it is switched off -->
     <p class="qm-maintenance" role="status"><i class="fas fa-screwdriver-wrench" aria-hidden="true"></i> <?= htmlspecialchars(setting('maintenance_message')) ?></p>
     <?php endif; ?>
 
-    <!-- ── Step indicator ─────────────────────────────────── -->
     <div class="qm-steps" aria-label="Form progress">
       <div class="qm-step active" id="qm-step-dot-1">
         <div class="qm-step-dot">1</div>
@@ -100,7 +61,6 @@ if ($qm_pdo) {
       </div>
     </div>
 
-    <!-- ── STEP 1: Contact Info ────────────────────────────── -->
     <div class="lm-panel qm-panel" id="qm-panel-1">
 
       <div class="lm-field-row">
@@ -134,10 +94,8 @@ if ($qm_pdo) {
 
     </div>
 
-    <!-- ── STEP 2: Product Info ────────────────────────────── -->
     <div class="lm-panel qm-panel" id="qm-panel-2" hidden>
 
-      <!-- the items from the quote list (assets/js/quote-list.js fills it; hidden while the list is empty) -->
       <div class="qm-cart" id="qm-cart" hidden></div>
 
       <div class="lm-field">
@@ -155,7 +113,6 @@ if ($qm_pdo) {
         </select>
       </div>
 
-      <!-- Backend hook: product id set by openQuoteFor() so the quote links to products.id -->
       <input type="hidden" id="qm-product" value="">
       <input type="hidden" id="qm-csrf" value="<?= e(csrf_token()) ?>">
       <script>
@@ -194,7 +151,6 @@ if ($qm_pdo) {
         <label for="qm-deadline"><i class="fas fa-calendar-alt"></i> Needed By <span class="lm-optional">(optional)</span></label>
         <input type="date" id="qm-deadline" class="qm-date"
                min="<?php echo date('Y-m-d', strtotime('+3 days')); ?>">
-        <!-- If using plain HTML (no PHP), set min via JS in quote-modal.js -->
       </div>
 
       <div class="lm-msg lm-msg--error" id="qm-err-2" role="alert" hidden></div>
@@ -210,7 +166,6 @@ if ($qm_pdo) {
 
     </div>
 
-    <!-- ── STEP 3: Details & Submit ────────────────────────── -->
     <div class="lm-panel qm-panel" id="qm-panel-3" hidden>
 
       <div class="lm-field">
@@ -222,7 +177,6 @@ if ($qm_pdo) {
                   placeholder="Describe your customization needs, logo placement, color preferences, event date, or anything else we should know..."></textarea>
       </div>
 
-      <!-- the customer's logo (optional): sent with the request as "logo" (actions/quote-actions.php) -->
       <div class="lm-field qm-upload">
         <label for="qm-logo"><i class="fas fa-image"></i> Your logo <span class="lm-optional">(optional)</span></label>
         <label class="qm-drop" for="qm-logo">
@@ -233,7 +187,6 @@ if ($qm_pdo) {
         <p class="qm-file" id="qm-file" hidden><i class="fas fa-file-image" aria-hidden="true"></i> <span id="qm-file-name"></span> <button type="button" class="qm-file__remove" id="qm-file-remove">Remove</button></p>
       </div>
 
-      <!-- Customization options checkboxes -->
       <div class="lm-field">
         <label><i class="fas fa-paint-brush"></i> Customization Needed</label>
         <div class="qm-checkboxes">
@@ -243,7 +196,6 @@ if ($qm_pdo) {
         </div>
       </div>
 
-      <!-- How did you hear about us -->
       <div class="lm-field">
         <label for="qm-source">
           <i class="fas fa-map-marker-alt"></i> How did you find us?
@@ -271,7 +223,6 @@ if ($qm_pdo) {
 
     </div>
 
-    <!-- ── SUCCESS STATE ───────────────────────────────────── -->
     <div class="qm-panel qm-success-panel" id="qm-panel-success" hidden>
       <div class="qm-success-icon">
         <i class="fas fa-circle-check"></i>
@@ -291,5 +242,5 @@ if ($qm_pdo) {
       </button>
     </div>
 
-  </div><!-- /.lm-card -->
-</div><!-- /#quote-modal -->
+  </div>
+</div>
