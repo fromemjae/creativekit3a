@@ -38,7 +38,8 @@
 #products .ck-card .ck-card__img { --p-h: var(--ck-pimg, 148px); }
 /* from 1280: one screen; the section's foot and the head's gap tighten so the cards keep a fair picture */
 @media (min-width: 1280px) {
-  #products { --padb: 40px; --head-gap: 28px; --ck-pimg: clamp(44px, calc(100svh - 816px), 180px); }
+  #products { --padb: 40px; --head-gap: 28px; --ck-pimg: clamp(150px, calc(100svh - 816px), 200px); }
+  #products .ck-card .ck-card__img img { padding: var(--s-3); }
   #products .ck-card .product-card-title { margin-top: var(--s-2); }
   #products .ck-card .product-card-desc { font-size: 13px; }
   #products .ck-card .product-card-desc + .product-card-price { margin-top: 8px; }

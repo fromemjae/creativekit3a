@@ -76,8 +76,70 @@ function ck_variant_store_upload(array $upload, string $ext, string $cat_slug, s
         $file = $base . '-' . $n . '.' . $ext;
     }
     if (!move_uploaded_file($upload['tmp_name'], $dir_abs . '/' . $file)) return null;
+    ck_product_image_normalize($dir_abs . '/' . $file, $ext);
     @chmod($dir_abs . '/' . $file, 0666);
     return $dir_rel . '/' . $file;
+}
+
+/**
+ * Rescale a product photo in place to match the catalogue: an 800x800 square.
+ * Transparent photos are trimmed to the product and centred with it filling 88% of the square,
+ * like every supplied photo. Photos with a solid background are centre-cropped to a square.
+ * Leaves the file untouched when GD cannot read it (WebP on this server). Returns true when rescaled.
+ */
+function ck_product_image_normalize(string $path, string $ext, int $size = 800, float $fill = 0.88): bool {
+    if (!function_exists('imagecreatetruecolor')) return false;
+    $src = null;
+    if ($ext === 'png' && function_exists('imagecreatefrompng'))                       $src = @imagecreatefrompng($path);
+    elseif ($ext === 'jpg' && function_exists('imagecreatefromjpeg'))                  $src = @imagecreatefromjpeg($path);
+    elseif ($ext === 'webp' && function_exists('imagecreatefromwebp') && imagetypes() & IMG_WEBP) $src = @imagecreatefromwebp($path);
+    if (!$src) return false;
+    if (!imageistruecolor($src)) imagepalettetotruecolor($src);
+
+    $w = imagesx($src); $h = imagesy($src);
+
+    // Find the product's bounds from its alpha, on a small copy so large photos stay quick
+    $scan = max(1, (int)ceil(max($w, $h) / 400));
+    $sw = max(1, intdiv($w, $scan)); $sh = max(1, intdiv($h, $scan));
+    $probe = imagecreatetruecolor($sw, $sh);
+    imagealphablending($probe, false);
+    imagesavealpha($probe, true);
+    imagecopyresampled($probe, $src, 0, 0, 0, 0, $sw, $sh, $w, $h);
+    $x0 = $sw; $y0 = $sh; $x1 = -1; $y1 = -1; $clear = 0;
+    for ($y = 0; $y < $sh; $y++) {
+        for ($x = 0; $x < $sw; $x++) {
+            $a = (imagecolorat($probe, $x, $y) >> 24) & 0x7F;   // 0 opaque … 127 transparent
+            if ($a > 120) { $clear++; continue; }
+            if ($x < $x0) $x0 = $x; if ($x > $x1) $x1 = $x;
+            if ($y < $y0) $y0 = $y; if ($y > $y1) $y1 = $y;
+        }
+    }
+    imagedestroy($probe);
+    if ($x1 < 0) { imagedestroy($src); return false; }   // fully transparent: nothing to fit
+
+    $dst = imagecreatetruecolor($size, $size);
+    imagealphablending($dst, false);
+    imagesavealpha($dst, true);
+    imagefill($dst, 0, 0, imagecolorallocatealpha($dst, 0, 0, 0, 127));
+
+    if ($clear > 0.02 * $sw * $sh) {
+        // Transparent background: trim to the product, then fit it at $fill of the square
+        $cx = max(0, ($x0 - 1) * $scan);           $cy = max(0, ($y0 - 1) * $scan);
+        $cw = min($w, ($x1 + 2) * $scan) - $cx;   $ch = min($h, ($y1 + 2) * $scan) - $cy;
+        $k  = ($size * $fill) / max($cw, $ch);
+        $dw = max(1, (int)round($cw * $k));       $dh = max(1, (int)round($ch * $k));
+        imagecopyresampled($dst, $src, intdiv($size - $dw, 2), intdiv($size - $dh, 2), $cx, $cy, $dw, $dh, $cw, $ch);
+    } else {
+        // Solid background: centre-crop to a square so it fills the frame instead of shrinking to a strip
+        $side = min($w, $h);
+        imagecopyresampled($dst, $src, 0, 0, intdiv($w - $side, 2), intdiv($h - $side, 2), $size, $size, $side, $side);
+    }
+    imagedestroy($src);
+
+    $ok = $ext === 'png'  ? imagepng($dst, $path, 9)
+        : ($ext === 'jpg' ? imagejpeg($dst, $path, 88) : imagewebp($dst, $path, 88));
+    imagedestroy($dst);
+    return (bool)$ok;
 }
 
 /** The type's key and position: reused when the product already has that type, else the next one */
